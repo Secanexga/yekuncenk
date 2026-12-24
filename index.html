@@ -372,7 +372,7 @@ const SITES=[
 ['Forty Maidens’ Lake','Kırk Kızlar Gölü',42.3,39.05,'Suyun üstünde kırk ayrı ayak izi var.'],
 ['Hidden Harbor','Sinop Kalesi',34.95,41.6,'Fener yanıyor ama fenerci yüz yıl önce ölmüş.']];
 const TR={ // hizip huyları
-vampir:{t:['Kazanılan savaştan sonra kayıpların %30 fazlası geri kalkar','Fethedilen şehirler hemen %50 daha az direnir'],raise:.3},
+vampir:{t:['Kazanılan savaştan sonra kayıpların %40 fazlası geri kalkar','Bakım gideri %15 ucuz','Fethedilen şehirler hemen %50 daha az direnir'],raise:.4,upkeep:.85},
 iskelet:{t:['Ordu bakımı %30 ucuz','Ordular düşman toprağında da yavaşça toparlanır'],upkeep:.7,healAny:1},
 ejder:{t:['Yağmadan %60 fazla altın','Her demir ve altın kaynağı +70 gelir'],loot:1.6,ore:70},
 deniz:{t:['Denize ücretsiz açılır, denizde %50 hızlı','Ticaret geliri %60 fazla'],sea:1,trade:1.6},
@@ -752,7 +752,7 @@ function budget(f){const c=citiesOf(f),e=eff(f);const city=c.reduce((s,i)=>s+cit
   let vs=0;for(const g of live())if(fac(g).lord===f)vs+=Math.round(citiesOf(g).reduce((s,i)=>s+cityInc(i),0)*.25);const mult=(1+e.income)/(1+.05*Math.max(0,c.length-4)),ai=LV[S.level][f===S.you?'inc':'ai'],od=live().reduce((s,g)=>{const o=g!==f&&R(f,g).ode;return o?s+(o.f===f?-o.n:o.n):s},0);const inc=Math.round(((city+base)*mult+tr)*ai)+vs,pay=fac(f).lord?Math.round(city*.25):0,up=upkeep(f);return{city:Math.round(city*mult),base,tr,vs,pay,up,od,net:inc-up-pay+od,inc}}
 const armyCap=f=>Math.min(6,1+Math.floor((citiesOf(f).length+1)/4)+(citiesOf(f).length>=2?1:0));
 // --- ilişkiler
-const PAIR=[['bogaz','vampir',-8],['derin','deniz',-6],['mahzen','iskelet',-10],['sis','dev',15],['yigit','dev',-25],['vampir','pegasus',-20],['iskelet','yigit',-15],['ejder','dev',-15],['deniz','pegasus',12],['vampir','iskelet',18],['yigit','pegasus',10],['ejder','iskelet',-10],['deniz','vampir',-12]];
+const PAIR=[['bogaz','vampir',-4],['derin','deniz',-6],['mahzen','iskelet',-6],['sis','dev',15],['yigit','dev',-25],['vampir','pegasus',-6],['iskelet','yigit',-6],['ejder','dev',-6],['deniz','pegasus',12],['vampir','iskelet',18],['yigit','pegasus',10],['ejder','iskelet',-4],['deniz','vampir',-4]];
 const war=(a,b)=>a!==b&&(!isF(a)||!isF(b)||R(a,b).war),friend=(a,b)=>a===b||isF(a)&&isF(b)&&(R(a,b).ally||fac(a).lord===b||fac(b).lord===a),atWar=f=>live().filter(g=>g!==f&&R(f,g).war);
 // İlişki sayısı (v) kalıcı sebeplerin toplamına (dayanak) doğru yavaşça gider. Olaylar onu bir anda oynatır ve r.ani içinde hatırlanır
 const bump=(a,b,v,n)=>{if(!isF(a)||!isF(b)||a===b)return;const r=R(a,b);r.v=clamp(r.v+v,-100,100);if(n&&v){const L=r.ani=r.ani||[];if(L[0]&&L[0][2]===n&&S.turn-L[0][0]<4){L[0][1]+=v;L[0][0]=S.turn}else L.unshift([S.turn,v,n]);if(L.length>5)L.pop()}};
