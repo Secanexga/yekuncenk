@@ -53,7 +53,7 @@ const set=(o,k,el,v)=>{if(o[k]!==v){o[k]=v;return true}return false};
 function buildHud(){const s=innerWidth,L=S.lords[0];const y=S.spec.yer,pl=S.spec.place;$('.plate b').textContent=(y&&y.ad)||(pl&&pl.name)||SCNAME[S.spec.scene]||'Savaş Alanı';
  // Tarihi meydan: küçük haritanın üstünde adı ve yılı
  $('.meydan').hidden=!y;if(y){$('.meydan b').textContent=y.ad+(y.yil?' · '+y.yil:'');$('.meydan small').textContent=y.tarih!==y.yil?y.tarih:''}
- $('.n0').textContent=FACT[0].name;$('.n1').textContent=FACT[1].name;
+ for(const i of[0,1])$('.n'+i).textContent=S.spec.sides[i].ad||FACT[i].name;
  $('.lead .yz').innerHTML=face(FACT[0].id)||`<img alt="" src="${PICS(FACT[0].id+'_lider',200)}">`;$('.lead .ad').textContent=L?L.name:FACT[0].name;$('.lead').classList.toggle('uzun',(L?L.name:FACT[0].name).length>12);
  const box=$('.cards');S.reds.forEach((u,i)=>{if(u.lord)return;const d=document.createElement('div');d.className='kart';d.innerHTML=`<i class="res"></i><b class="no">${i<9?i+1:''}</b><em class="yl">${'★'.repeat(u.stars||0)}</em><span class="ad">${esc(u.name)}</span><span class="sy"></span><i class="cb"><u></u></i><i class="mb"><u></u></i>`;d._u=u;box.append(d);UI.cards.push({d,u,res:d.querySelector('.res'),sy:d.querySelector('.sy'),cb:d.querySelector('.cb u'),mb:d.querySelector('.mb u'),c:{}})});
  const pw=$('.pows');if(L){LEGD.factions[L.fac].lord.powers.forEach((p,i)=>{const d=document.createElement('div');d.className='guc g'+i;d.innerHTML=`<i class="hl"></i><i class="ic">${svgI(PWI[soy(L.fac)][i])}</i><b class="sn"></b><kbd>${'TYU'[i]}</kbd>`;d._p=i;pw.append(d);UI.pow.push({d,sn:d.querySelector('.sn'),p,c:{}})})}

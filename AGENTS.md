@@ -33,6 +33,9 @@
 - Sesler: `ev('ad',{x,z})` olayı koy, `game.js` `sounds()` içinde var olan bir sese bağla: `ates boru buyu carpma dalga darbe davul deprem kalkan kanat kaya kilic kukreme ok okisabet olum tok uluma yaylim`. Ses dosyası bu dalda yoktur, `snd` sessizce geçer.
 - Tarayıcı testleri tuvali `#legb>canvas` ile seçmeli, ikinci tuval küçük haritadır.
 
+- Savunma, üstünlük ve hız etkilerini alay düzeyinde `u.b` (atk, def, spd, arrow, tgt) ile ver; `unitStep` her adımda sıfırdan kurar, etkiyi orada ekle.
+- `ui.js` ve `game.js` tarihi savaş ekranı için sık değişir: başlamadan dalı güncelle, değişikliğini küçük tut.
+
 ## Bitirmeden
 1. `python3 bundle.py`, `node test/ayni.js`, `node test/mek.js`, üç `tarayici-*.js`, `node test/cizim-hizi.js` (öncesi ve sonrası).
 2. `test/mek.js` listesine mekaniğin kaydını ve özel denetimlerini ekle.
