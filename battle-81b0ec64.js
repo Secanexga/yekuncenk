@@ -55,13 +55,15 @@ function addUnit(team,sp,x,z,files){const side=S.spec.sides[team],D=sp.lord?{fac
     m.px=m.x;m.pz=m.z;m.pyaw=m.yaw;m.pph=m.phase;m.pact=0;u.men.push(m);S.men.push(m)}
   return u}
 // Diziliş: piyade ortada, mızrak kanatlarda, okçu arkada, süvari uçlarda
-function deploy(t){const side=S.spec.sides[t],d=t?1:-1,L=side.regiments.filter(r=>LEGD.units[r.unit]&&r.n!==0).slice(0,9).map(r=>({r,c:LEGD.units[r.unit].cls,D:LEGD.units[r.unit]}));
+// Senaryolar: side.dizi (hilal: kanatlar önde, sari: atlılar yanlarda, dar: derin ve dar), side.onde: hattın önüne konan sınıflar
+function deploy(t){const side=S.spec.sides[t],d=t?1:-1,on=side.onde||[],put=(r,x,z,f,c)=>{let q=Math.abs(z);if(on.includes(c))q=c==='suvari'?36:32;
+    if(side.dizi==='hilal')q-=15*Math.min(1,(x/85)**2);else if(side.dizi==='sari'&&c==='suvari'){q=q>40?20:q;x=Math.sign(x||1)*Math.min(100,Math.abs(x)+18)}else if(side.dizi==='dar')x*=.8;return addUnit(t,r,x,d*q,f)};const L=side.regiments.filter(r=>LEGD.units[r.unit]&&r.n!==0).slice(0,9).map(r=>({r,c:LEGD.units[r.unit].cls,D:LEGD.units[r.unit]}));
   const W=o=>{const hg=soy(side.faction)==='dev'&&(o.c==='kilic'||o.c==='mizrak'||o.c==='seckin'),bg=o.c==='suvari'||o.r.unit==='pegasus_seckin',n=o.r.n==null?o.D.n:o.r.n;const f=o.c==='canavar'?1:clamp(bg?Math.round(n/4):hg?Math.round(n/4):Math.round(n/6),4,26);o.f=f;return o.c==='canavar'?8:f*(bg?2.1:hg?2.2:T[o.c].sx)};
   L.forEach(o=>o.w=W(o));const inf=L.filter(o=>['kilic','mizrak','seckin'].includes(o.c)&&o.r.unit!=='pegasus_seckin'),sp=inf.filter(o=>o.c==='mizrak'),ot=inf.filter(o=>o.c!=='mizrak'),line=[];ot.forEach((o,i)=>i%2?line.push(o):line.unshift(o));sp.forEach((o,i)=>i%2?line.unshift(o):line.push(o));
-  const row=(a,z)=>{const g=a.length>5?3:5,tot=a.reduce((s,o)=>s+o.w+g,-g);let x=-tot/2;for(const o of a){addUnit(t,o.r,x+o.w/2,z,o.f);x+=o.w+g}return tot/2};
+  const row=(a,z)=>{const g=a.length>5?3:5,tot=a.reduce((s,o)=>s+o.w+g,-g);let x=-tot/2;for(const o of a){put(o.r,x+o.w/2,z,o.f,o.c);x+=o.w+g}return tot/2};
   let half=0;if(line.length>6){const back=line.splice(1,1).concat(line.splice(line.length-2,1));half=row(line,d*44);row(back,d*57)}else half=row(line,d*44);
   row(L.filter(o=>o.c==='okcu'),d*(line.length>6?70:61));row(L.filter(o=>o.c==='canavar'),d*(inf.length?53:46));
-  L.filter(o=>o.c==='suvari'||o.r.unit==='pegasus_seckin').forEach((o,i)=>addUnit(t,o.r,(i%2?-1:1)*Math.min(98,half+14+(i>>1)*24),d*49,o.f));
+  L.filter(o=>o.c==='suvari'||o.r.unit==='pegasus_seckin').forEach((o,i)=>put(o.r,(i%2?-1:1)*Math.min(98,half+14+(i>>1)*24),d*49,o.f,'suvari'));
   if(side.lord&&side.lord.hp!==0)addUnit(t,{id:'lord',lord:true,hp:side.lord.hp},L.some(o=>o.c==='canavar')?-13:0,d*(inf.length?52:46))}
 // Isınma: küçük bir savaşı hızla oynatır ki tarayıcı hesabı baştan derlesin, asıl savaşta takılma olmasın
 function warm(){const a=(f,q)=>({faction:f,lord:{level:1,hp:1},regiments:['kilic','mizrak','okcu','suvari','seckin','canavar'].map((k,i)=>({id:i,unit:f+'_'+k,n:k==='canavar'?1:16}))});for(const[x,y]of[['ejder','iskelet'],['dev','pegasus']]){newBattle({seed:3,level:'zor',sides:[a(x),a(y)]});for(let i=0;i<800&&!S.over;i++){step();if(i%30===0)aiStep(S.t,0)}}}
@@ -250,7 +252,7 @@ function helpStep(){const R=S.lv.help;if(!R)return;for(const u of S.reds){if(!is
 function aiStep(t,side=BLU){const me=side?S.blues:S.reds,en=(side?S.reds:S.blues).filter(e=>e.alive&&!e.gone),live=en.filter(fighting),dir=side?-1:1;if(!live.length)return;
   const st=S.aiState[side]||(S.aiState[side]={go:false,flank:{}}),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),near=(u,f)=>{let b=null,bd=1e9;for(const e of f){const d=dist(u,e);if(d<bd){bd=d;b=e}}return[b,bd]};
   const inf=me.filter(u=>(isInf(u)||u.type==='canavar')&&fighting(u)),eInf=live.filter(isInf),hurtBy=me.reduce((a,u)=>a+u.n0-u.alive,0);
-  if(!st.go&&(t>S.lv.go*(S.spec.attacker===1-side?1.8:1)||hurtBy>S.lv.hurt||inf.some(u=>near(u,live)[1]<48)))st.go=true;
+  if(!st.go&&(t>(S.spec.sides[side].bekle??S.lv.go*(S.spec.attacker===1-side?1.8:1))||hurtBy>S.lv.hurt||inf.some(u=>near(u,live)[1]<48)))st.go=true;
   if(!st.go)return;
   const taken=new Map();for(const u of inf)if(u.target)taken.set(u.target,(taken.get(u.target)||0)+1);
   const line=inf.length?inf.reduce((a,u)=>a+u.z,0)/inf.length:0;
@@ -495,7 +497,7 @@ const set=(o,k,el,v)=>{if(o[k]!==v){o[k]=v;return true}return false};
 function buildHud(){const s=innerWidth,L=S.lords[0];const y=S.spec.yer,pl=S.spec.place;$('.plate b').textContent=(y&&y.ad)||(pl&&pl.name)||SCNAME[S.spec.scene]||'Savaş Alanı';
  // Tarihi meydan: küçük haritanın üstünde adı ve yılı
  $('.meydan').hidden=!y;if(y){$('.meydan b').textContent=y.ad+(y.yil?' · '+y.yil:'');$('.meydan small').textContent=y.tarih!==y.yil?y.tarih:''}
- $('.n0').textContent=FACT[0].name;$('.n1').textContent=FACT[1].name;
+ for(const i of[0,1])$('.n'+i).textContent=S.spec.sides[i].ad||FACT[i].name;
  $('.lead .yz').innerHTML=face(FACT[0].id)||`<img alt="" src="${PICS(FACT[0].id+'_lider',200)}">`;$('.lead .ad').textContent=L?L.name:FACT[0].name;$('.lead').classList.toggle('uzun',(L?L.name:FACT[0].name).length>12);
  const box=$('.cards');S.reds.forEach((u,i)=>{if(u.lord)return;const d=document.createElement('div');d.className='kart';d.innerHTML=`<i class="res"></i><b class="no">${i<9?i+1:''}</b><em class="yl">${'★'.repeat(u.stars||0)}</em><span class="ad">${esc(u.name)}</span><span class="sy"></span><i class="cb"><u></u></i><i class="mb"><u></u></i>`;d._u=u;box.append(d);UI.cards.push({d,u,res:d.querySelector('.res'),sy:d.querySelector('.sy'),cb:d.querySelector('.cb u'),mb:d.querySelector('.mb u'),c:{}})});
  const pw=$('.pows');if(L){LEGD.factions[L.fac].lord.powers.forEach((p,i)=>{const d=document.createElement('div');d.className='guc g'+i;d.innerHTML=`<i class="hl"></i><i class="ic">${svgI(PWI[soy(L.fac)][i])}</i><b class="sn"></b><kbd>${'TYU'[i]}</kbd>`;d._p=i;pw.append(d);UI.pow.push({d,sn:d.querySelector('.sn'),p,c:{}})})}
@@ -1323,7 +1325,7 @@ function setPause(p){if(S.over)return;paused=p;ui()}function setSkin(s){G.skin=O
 function ui(){for(const[k,v]of[['skin',G.skin],['crt',G.crt],['speed',speed]])root.querySelectorAll('[data-'+k+']').forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===String(v)));$('.pause').setAttribute('aria-pressed',paused);$('.pause').textContent=paused?'Devam et':'Duraklat';$('.auto').setAttribute('aria-pressed',auto);const mu=typeof LegSes!=='undefined'&&LegSes.muted;$('.mute').textContent=mu?'Ses kapalı':'Ses açık'}
 function help(){if(S.over)return;$('#menu').hidden=false;setPause(true);$('.go').textContent=started?'Savaşa dön':'Savaşı başlat';$('.flee').hidden=!started;keys.clear()}
 function setAuto(a){auto=a;log(a?'Komutan yönetiyor, istediğin an sen de emir verebilirsin':'Emirler yine sende','g');ui()}
-function begin(){$('#menu').hidden=true;if(!started){snd('fx','boru');$('.hud').hidden=false;sizeHud()}started=true;setPause(false)}
+function begin(){$('#menu').hidden=true;if(!started){snd('fx','boru');if(S.spec.hedef)log('Hedefin: '+S.spec.hedef,'y');$('.hud').hidden=false;sizeHud()}started=true;setPause(false)}
 // Çıkış: savaş yarım bırakılır, sonuç yerine {quit:true} döner
 let cikP=false;function cikis(){if(S.over)return;cikP=paused;setPause(true);keys.clear();$('#cik p').textContent=S.spec.cikis||'Savaş yarım kalır.';$('#cik').hidden=false;$('.hayir').focus()}
 function hayir(){$('#cik').hidden=true;setPause(cikP)}
@@ -1364,9 +1366,9 @@ function frame(now){resize();let dt=Math.min(.1,(now-last)/1000||0);last=now;tim
 let raf=0,dead=false,oldSay=null;if(typeof LegSes!=='undefined'){oldSay=LegSes.onsay||null;LegSes.onsay=r=>{if(r&&r.text){talk={s:r.text,t:time};oldSay&&oldSay(r)}}}
 function loop(n){if(dead)return;try{frame(n)}catch(e){console.error(e);close(null,e);return}raf=requestAnimationFrame(loop)}
 function close(r,err){if(dead)return;dead=true;cancelAnimationFrame(raf);for(const[t,k,f,o]of LIS)t.removeEventListener(k,f,o);snd('battle',{drums:0,melee:0,march:0,gallop:0,arrows:0});snd('scene',null);if(typeof LegSes!=='undefined')LegSes.onsay=oldSay;try{gl.getExtension('WEBGL_lose_context')?.loseContext()}catch{}cv.width=cv.height=1;root.remove();err?fail(err):done(r)}
-{const t=S.spec.attacker,L=S.lords[0],P=S.lords.map((l,i)=>FACT[i]);$('#menu h1').innerHTML=face(P[0].id)+P[0].name+'<span>⚔</span>'+P[1].name+face(P[1].id);$('.who').textContent=(L?`Ordunun başında ${L.name} var. `:'Bu orduda lider yok. ')+(S.walls[0]?'Surların önünü savunuyorsun. ':S.walls[1]?'Düşman surlarının önünü savunuyor. ':'')+(t===1?'Zamana karşı dayanmak da kazandırır.':'Düşmanın moralini kır, hepsi kaçınca savaş biter.');
- $('.pas').textContent='';if(S.spec.yer){const y=S.spec.yer,p=document.createElement('p'),b=document.createElement('b');b.textContent=`${y.ad}, ${y.tarih}. `;b.style.color='#ffcf72';p.append(b,y.not);$('.who').before(p)}
-[0,1].forEach(i=>{const f=FACT[i];if(!f.passive)return;const d=document.createElement('p'),b=document.createElement('b');b.textContent=(i?'Düşman':'Sen')+': '+f.passive.name+'. ';b.style.color=i?'#ff8a7c':'#54e1cb';d.append(b,f.passive.tr+'.');$('.pas').append(d)})}
+{const t=S.spec.attacker,L=S.lords[0],P=S.lords.map((l,i)=>FACT[i]);$('#menu h1').innerHTML=face(P[0].id)+(S.spec.sides[0].ad||P[0].name)+'<span>⚔</span>'+(S.spec.sides[1].ad||P[1].name)+face(P[1].id);$('.who').textContent=(L?`Ordunun başında ${L.name} var. `:'Bu orduda lider yok. ')+(S.walls[0]?'Surların önünü savunuyorsun. ':S.walls[1]?'Düşman surlarının önünü savunuyor. ':'')+(t===1?'Zamana karşı dayanmak da kazandırır.':'Düşmanın moralini kır, hepsi kaçınca savaş biter.');
+ $('.pas').textContent='';if(S.spec.hedef){$('.who').textContent='Hedefin: '+S.spec.hedef}if(S.spec.yer){const y=S.spec.yer,p=document.createElement('p'),b=document.createElement('b');b.textContent=`${y.ad}, ${y.tarih}. `;b.style.color='#ffcf72';p.append(b,y.not);$('.who').before(p)}
+[0,1].forEach(i=>{const f=FACT[i];if(!f.passive)return;const d=document.createElement('p'),b=document.createElement('b');b.textContent=(i?'Düşman':'Sen')+(S.spec.sides[i].ad?', '+f.name:'')+': '+f.passive.name+'. ';b.style.color=i?'#ff8a7c':'#54e1cb';d.append(b,f.passive.tr+'.');$('.pas').append(d)})}
 snd('scene',S.spec.scene||'cayir');resize(true);buildHud();paintBanners();document.fonts?.load?.('700 31px "Alegreya Sans"','Şğı').then(f=>{if(f.length&&!dead)paintBanners()}).catch(()=>{});ui();if(TEST)Object.assign(window.LBT={get aimP(){return aimP}},{S,G,frame,view,goal,begin,help,finish,sel,only,cast,ground,setSkin,setCrt,result,close,step,aiStep,usePow,castAt,ptr,proj,height,pick,issue,movePlan,flee,LK});else raf=requestAnimationFrame(loop);
 }catch(e){wipe();throw e}}
 // Birlik resimleri: LegBattle.unitPic(birlik, en) -> 3:4 data URL. Oyunun kendi modellerinden, savaş açık olmadan da çizilir.
