@@ -307,7 +307,7 @@ return{factions,units,power,CLS,order:list.map(f=>f.id),playable:list.filter(f=>
 if(typeof module!=='undefined'){module.exports=LEG;Object.assign(globalThis,{clans,soy})}
 
 </script>
-<script src="battle-a67c138f.js" onerror="EKSIK=1"></script>
+<script src="battle-deae6c88.js" onerror="EKSIK=1"></script>
 <script src="ses-86ba8695.js" onerror="EKSIK=1"></script>
 <script>
 const ONDEN=['portre-1-e93ea0e9.webp', 'portre-2-600d56b5.webp', 'simge-4796fc22.webp', 'amblem-eb79227e.webp', 'cadir-5d19c353.webp', 'lider-yigit-b0826088.webp', 'kapak-1-a9f0b692.webp', 'kapak-2-04410c31.webp', 'kapak-3-f16877ea.webp', 'kapak-4-1d27a09d.webp', 'kapak-10-e3094b83.webp', 'kapak-5-68058d88.webp', 'kapak-6-92230651.webp', 'kapak-11-783d7d55.webp', 'kapak-9-de12fd01.webp'],MUZIK={'acilis': ['muzik-acilis-699ce4ab.mp3'], 'harita': ['muzik-harita-1-e66cdf20.mp3', 'muzik-harita-2-af6258cf.mp3', 'muzik-harita-3-a7cb343a.mp3', 'muzik-harita-4-bd633542.mp3', 'muzik-harita-5-5b443daa.mp3', 'muzik-harita-6-cb29499a.mp3'], 'savas': ['muzik-savas-1-f8398cfe.mp3', 'muzik-savas-2-323f19e7.mp3', 'muzik-savas-3-51239986.mp3', 'muzik-savas-4-8d51aa1a.mp3', 'muzik-savas-5-75670631.mp3']},ORTAM={'col': 'ortam-col-56e55e2e.mp3', 'dag': 'ortam-dag-a869094a.mp3', 'deniz': 'ortam-deniz-d8cf182d.mp3', 'firtina': 'ortam-firtina-59d95752.mp3', 'gok1': 'ortam-gok1-593efeed.mp3', 'gok2': 'ortam-gok2-c0b0cb41.mp3', 'kar': 'ortam-kar-51567db0.mp3', 'nehir': 'ortam-nehir-382fbf92.mp3', 'orman': 'ortam-orman-e3e97947.mp3', 'ova': 'ortam-ova-5e2ac6c2.mp3', 'yagmur': 'ortam-yagmur-64d97ebf.mp3'};
@@ -712,7 +712,7 @@ const senSavas=(m,ben)=>{const s=SENARYO[m.ad];return{...meySavas(m),player:ben,
 let S=null;
 const rnd=()=>{let t=S.rng=S.rng+0x6D2B79F5|0;t=Math.imul(t^t>>>15,1|t);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},pickR=a=>a[rnd()*a.length|0];
 // Zorluk: kurallar herkese aynı, fark yalnız burada yazandır ve hizip seçme ekranında aynen yazar
-const LV={kolay:{inc:1.25,you:1.1,ai:1,sulh:16,gold:1600,t:'Gelirin %25, askerlerinin gücü %10 fazla. Kasan 1600 altınla açılır, rakiplerinki 1100. İlk 16 tur hiçbir hizip sana savaş açmaz.'},orta:{inc:1,you:1,ai:1,sulh:0,gold:1100,t:'Herkes eşit: gelir, asker, kasa ve kurallar aynı.'},zor:{inc:1,you:1,ai:1.15,sulh:0,gold:1100,t:'Rakip hiziplerin geliri %15 fazla. Başka fark yok.'}};
+const LV={kolay:{inc:1.25,you:1.1,ai:1,sulh:16,gold:1600,t:'Gelirin %25, askerlerinin gücü %10 fazla. Kasan 1600 altınla açılır, rakiplerinki 1100. İlk 16 tur hiçbir hizip sana savaş açmaz. Savaş alanında düşman %32 zayıf vurur ve ağır davranır.'},orta:{inc:1,you:1,ai:1,sulh:0,gold:1100,t:'Haritada herkes eşit: gelir, asker, kasa ve kurallar aynı. Savaş alanında düşman %14 zayıf vurur.'},zor:{inc:1,you:1,ai:1.15,sulh:0,gold:1100,t:'Rakip hiziplerin geliri %15 fazla. Savaş alanında kimseye yardım yok.'}};
 const INC={cap:[0,100,150,210,280],min:[0,35,60,90]},POP=[0,0,6,13,22],UPG=[0,0,450,950,1700],MAXR=8;
 const fac=f=>S.fac[f],isF=f=>f&&f!=='harami',FN=f=>LEG.factions[f].name,cityS=i=>S.city[i],live=()=>S.order.filter(f=>fac(f).alive);
 const citiesOf=f=>W.city.filter(t=>S.city[t.i].own===f).map(t=>t.i),armiesOf=f=>S.army.filter(a=>a.f===f),capOf=f=>{const c=citiesOf(f);return c.includes(fac(f).home)?fac(f).home:c.sort((a,b)=>S.city[b].tier-S.city[a].tier)[0]};
