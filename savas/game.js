@@ -72,7 +72,10 @@ on(window,'keydown',e=>{if(!started)return;const c=e.code,dg=/^(?:Digit|Numpad)(
   if(!$('#cik').hidden){if(c==='Escape'&&!e.repeat)hayir();return}
   if(!$('#menu').hidden){if(c==='Escape'&&!e.repeat)begin();return}
   keys.add(c);if(e.repeat)return;if(dg)group(+dg[1],e.shiftKey);
-  ({KeyP:()=>setPause(!paused),Escape:()=>aimP>=0?aimP=-1:help(),KeyO:()=>setAuto(!auto),KeyT:()=>usePow(0),KeyY:()=>usePow(1),KeyU:()=>usePow(2),Digit0:()=>S.lords[0]&&pick(S.lords[0]),Enter:()=>sel.clear(),NumpadEnter:()=>sel.clear(),Backspace:stop,KeyH:stop,KeyR:toggleRun,KeyK:()=>setSkin(G.skin==='ascii'?'smooth':'ascii'),KeyL:()=>setCrt((G.crt+1)%3),KeyF:full})[c]?.()});
+  ({KeyG:()=>toggleBow(mine()),KeyP:()=>setPause(!paused),Escape:()=>aimP>=0?aimP=-1:help(),KeyO:()=>setAuto(!auto),KeyT:()=>usePow(0),KeyY:()=>usePow(1),KeyU:()=>usePow(2),Digit0:()=>S.lords[0]&&pick(S.lords[0]),Enter:()=>sel.clear(),NumpadEnter:()=>sel.clear(),Backspace:stop,KeyH:stop,KeyR:toggleRun,KeyK:()=>setSkin(G.skin==='ascii'?'smooth':'ascii'),KeyL:()=>setCrt((G.crt+1)%3),KeyF:full})[c]?.()});
+function toggleBow(list){
+  const a=list.filter(u=>u.bow&&u.ammo&&fighting(u)&&!u.panic);if(!a.length)return;
+  const on=!a.every(u=>u.ranged);for(const u of a)bowMode(u,on);log(on?'Uzaktan vur':'Hücum','g')}
 function toggleRun(){const o=mine().filter(u=>u.order),run=!o.every(u=>u.order.run);o.forEach(u=>u.order.run=run)}
 function full(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}
 function setPause(p){if(S.over)return;paused=p;ui()}function setSkin(s){G.skin=OPT.skin=s;saveOpt();resize(true);ui()}function setCrt(c){G.crt=OPT.crt=c;saveOpt();resize(true);ui()}function setSpeed(s){speed=s;ui()}
@@ -96,7 +99,7 @@ let lastSay=-9;function say(us,e){const u=us.find(fighting);if(!u||time-lastSay<
 let sndT=0;const voc={};
 function sounds(dt){for(const e of S.ev){const u=e.u,o=u?{side:u.team,...panOf(u.cx??u.x,u.cz??u.z)}:e.x!=null?panOf(e.x,e.z):{};
     if(e.k==='takviye')snd('fx','boru',o);else if(e.k==='guc'){snd('lord',u.fac,'guc'+e.i,o);snd('fx',{vampir0:'kanat',ejder0:'ates',ejder2:'kukreme',deniz0:'dalga',deniz2:'boru',yigit1:'kukreme',dev1:'deprem',dev2:'kukreme'}[u.fac+e.i]||'buyu',o)}else if(e.k==='kac'||e.k==='toparlan')u.lord?snd('lord',u.fac,e.k,o):snd('say',u.uid,e.k,o);else if(e.k==='dusen'){u.lord?snd('lord',u.fac,'olum',o):snd('fx','kukreme',o);snd('fx','carpma',o)}else if(e.k==='alev')snd('fx','ates',o);else if(e.k==='kaya'){snd('fx','kaya',o)}else if(e.k==='vurus'){snd('fx',rnd2()<.32?'darbe':rnd2()<.5?'kilic':'kalkan',{...o,vol:o.vol*.66})}else if(e.k==='ok')snd('fx','ok',o);else if(e.k==='son'){const L=S.lords[0];if(L)snd('lord',L.fac,e.win?'zafer':'yenilgi',{side:0});snd('fx',e.win?'boru':'davul',{})}}S.ev.length=0;
-  sndT+=dt;if(sndT<.33)return;sndT=0;let me=0,ma=0,ga=0,ar=0;for(const u of S.units){if(!u.alive||u.gone)continue;const v=panOf(u.cx,u.cz).vol,w=u.alive*v;me+=u.eng*w;if(u.vel>.8)u.big?ga+=w:u.air<.1&&(ma+=w);if(u.type==='okcu'&&u.aim)ar+=w;const ch=u.vel>4&&u.target&&!u.rout&&u.order&&u.order.type==='attack'&&Math.hypot(u.target.cx-u.cx,u.target.cz-u.cz)<34;if(ch&&!(voc[u.id]>S.t-20)){voc[u.id]=S.t;snd('fx','carpma',{...panOf(u.cx,u.cz),vol:.52});snd(u.lord?'lord':'say',u.lord?u.fac:u.uid,'hucum',{side:u.team,...panOf(u.cx,u.cz)})}}
+  sndT+=dt;if(sndT<.33)return;sndT=0;let me=0,ma=0,ga=0,ar=0;for(const u of S.units){if(!u.alive||u.gone)continue;const v=panOf(u.cx,u.cz).vol,w=u.alive*v;me+=u.eng*w;if(u.vel>.8)u.big?ga+=w:u.air<.1&&(ma+=w);if((u.type==='okcu'||u.ranged)&&u.aim)ar+=w;const ch=!u.ranged&&u.vel>4&&u.target&&!u.rout&&u.order&&u.order.type==='attack'&&Math.hypot(u.target.cx-u.cx,u.target.cz-u.cz)<34;if(ch&&!(voc[u.id]>S.t-20)){voc[u.id]=S.t;snd('fx','carpma',{...panOf(u.cx,u.cz),vol:.52});snd(u.lord?'lord':'say',u.lord?u.fac:u.uid,'hucum',{side:u.team,...panOf(u.cx,u.cz)})}}
   const q=paused?0:1;snd('battle',{drums:clamp(1-(S.t-4)/14,0,1)*q*.8,melee:clamp(me/160,0,1)*q,march:clamp(ma/500,0,1)*q,gallop:clamp(ga/70,0,1)*q,arrows:clamp(ar/160,0,1)*q})}
 const rnd2=Math.random;
 // --- zemindeki işaretler

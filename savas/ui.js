@@ -52,10 +52,15 @@ const SCNAME={cayir:'Bozkır',orman:'Orman Kıyısı',dag:'Dağ Geçidi',col:'Ç
 const set=(o,k,el,v)=>{if(o[k]!==v){o[k]=v;return true}return false};
 function buildCards(){
  UI.revision=S.revision;UI.cards=[];$('.cards').textContent='';UI.hov=UI.tip=null;
- const box=$('.cards');S.reds.forEach((u,i)=>{if(u.lord)return;const d=document.createElement('div');d.className='kart';d.innerHTML=`<i class="res"></i><b class="no">${i<9?i+1:''}</b><em class="yl">${'★'.repeat(u.stars||0)}</em><span class="ad">${esc(u.name)}</span><span class="sy"></span><i class="cb"><u></u></i><i class="mb"><u></u></i>`;d._u=u;box.append(d);UI.cards.push({d,u,res:d.querySelector('.res'),sy:d.querySelector('.sy'),cb:d.querySelector('.cb u'),mb:d.querySelector('.mb u'),c:{}})});
+ const box=$('.cards');S.reds.forEach((u,i)=>{if(u.lord)return;const d=document.createElement('div');d.className='kart';d.innerHTML=`<i class="res"></i><b class="no">${i<9?i+1:''}</b><em class="yl">${'★'.repeat(u.stars||0)}</em><span class="ad">${esc(u.name)}</span><span class="sy"></span><i class="cb"><u></u></i><i class="mb"><u></u></i>`;if(u.bow){
+   const g=document.createElement('button');g.className='yay';g.innerHTML=svgI('bow')+'G';g.title='Uzaktan vur / Hücum (G)';
+   g.onmousedown=e=>e.stopPropagation();g.onclick=()=>toggleBow([u]);d.append(g)}
+ d._u=u;box.append(d);UI.cards.push({d,u,res:d.querySelector('.res'),sy:d.querySelector('.sy'),cb:d.querySelector('.cb u'),mb:d.querySelector('.mb u'),c:{}})});
  const todo=[...new Set(S.reds.filter(u=>!u.lord).map(u=>u.uid))];const nx=()=>{const id=todo.shift();if(!id||dead)return;const p=PICS(id,150);for(const c of UI.cards)if(c.u.uid===id)c.res.style.backgroundImage=`url(${p})`;setTimeout(nx,TEST?0:30)};setTimeout(nx,60);
 }
-function buildHud(){const s=innerWidth,L=S.lords[0];const y=S.spec.yer,pl=S.spec.place;$('.plate b').textContent=(y&&y.ad)||(pl&&pl.name)||SCNAME[S.spec.scene]||'Savaş Alanı';
+function buildHud(){
+ if(S.units.some(u=>u.bow))$('#menu dl').insertAdjacentHTML('beforeend','<dt>G</dt><dd>Atlı okçu, uzaktan vur veya hücum et</dd>');
+ const s=innerWidth,L=S.lords[0];const y=S.spec.yer,pl=S.spec.place;$('.plate b').textContent=(y&&y.ad)||(pl&&pl.name)||SCNAME[S.spec.scene]||'Savaş Alanı';
  // Tarihi meydan: küçük haritanın üstünde adı ve yılı
  $('.meydan').hidden=!y;if(y){$('.meydan b').textContent=y.ad+(y.yil?' · '+y.yil:'');$('.meydan small').textContent=y.tarih!==y.yil?y.tarih:''}
  for(const i of[0,1])$('.n'+i).textContent=S.spec.sides[i].ad||FACT[i].name;
@@ -71,7 +76,7 @@ function buildHud(){const s=innerWidth,L=S.lords[0];const y=S.spec.yer,pl=S.spec
 function sizeHud(){const u=clamp(Math.min(innerWidth/1600,innerHeight/900),.6,1.7);root.style.setProperty('--u',u+'px');const n=UI.cards.length||1,av=innerWidth-(260+300+70)*u;root.style.setProperty('--k',Math.max(34*u,Math.min(84*u,av/n-7*u))+'px')}
 on(window,'resize',()=>sizeHud());
 function tipShow(){const t=$('.ipucu'),k=UI.tip;if(!k||!started){t.hidden=true;return}let h='';if(k._p!=null){const p=UI.pow[k._p].p,cd=S.cd[0][k._p];h=`<b>${esc(p.name)}</b><p>${esc(p.tr)}.</p><small>${cd>0?Math.ceil(cd)+' sn sonra hazır':'Hazır'} · ${'TYU'[k._p]} tuşu</small>`}else{const u=UI.hov;if(!u){t.hidden=true;return}const D=u.lord?null:LEGD.units[u.uid],[m]=moral(u);
-  h=`<b>${esc(u.name)}</b>${D?`<p>${esc(D.tr)}</p>`:''}<small>${u.solo?'Can '+Math.min(100,Math.ceil(hpOf(u)*100-.05)):u.alive+' / '+u.n0+' savaşçı'}${u.type==='okcu'?' · '+u.ammo+' ok':''}<br>Moral: ${m} · ${stateOf(u)}<br>Düşürdüğü: ${u.kills}${u.stars?' · '+u.stars+' yıldız':''}</small>`}
+  h=`<b>${esc(u.name)}</b>${D?`<p>${esc(D.tr)}</p>`:''}<small>${u.solo?'Can '+Math.min(100,Math.ceil(hpOf(u)*100-.05)):u.alive+' / '+u.n0+' savaşçı'}${u.type==='okcu'||u.bow?' · '+u.ammo+' ok':''}<br>Moral: ${m} · ${stateOf(u)}${u.bow?`<br>Atlı okçu · ${u.range} m · ${u.ranged?"Uzaktan vur":"Hücum"} (G)`:""}<br>Düşürdüğü: ${u.kills}${u.stars?' · '+u.stars+' yıldız':''}</small>`}
  if(t._h!==h){t.innerHTML=h;t._h=h}t.hidden=false;const r=k.getBoundingClientRect(),w=t.offsetWidth;t.style.left=clamp(r.left+r.width/2-w/2,8,innerWidth-w-8)+'px';t.style.top=Math.max(8,r.top-t.offsetHeight-12)+'px'}
 // --- küçük harita: boyanan zeminin kendisi
 const M2=256,toMap=(x,z)=>[(.5-x/(2*MAPR))*M2,(1-(z-MZ0)/(MZ1-MZ0))*M2];
@@ -89,7 +94,8 @@ function hudFrame(sel,hover,paused,al,dt){if(UI.revision!==S.revision){buildCard
  const rp=S.left?S.left[0]*S.size[0]:1,bp=S.left?S.left[1]*S.size[1]:1,q=Math.round(rp/(rp+bp||1)*1000)/10;if(set(C,'q',0,q))$('.denge').style.setProperty('--q',q+'%');const a=count(S.reds),b=count(S.blues);if(set(C,'a',0,a))$('.c0').textContent=a;if(set(C,'b',0,b))$('.c1').textContent=b;
  const mm=paused&&started?'DURAKLATILDI':String(S.t/60|0).padStart(2,'0')+':'+String((S.t|0)%60).padStart(2,'0');const clock=S.end?mm+' · '+Math.max(0,Math.ceil(S.end.an-S.t-1e-8))+' sn':mm;if(set(C,'m',0,clock))$('.saat').textContent=clock;
  if(S.end&&S.end.tur==='baris'&&S.end.karart&&S.end.an-S.t<40)cv.style.filter='brightness('+(1-.72*sst(S.end.an-40,S.end.an,S.t))+')';
- for(const k of UI.cards){const u=k.u,c=k.c,off=!u.alive||u.gone,cls='kart'+(sel.has(u)?' sec':'')+(hover===u?' ust':'')+(off?' yok':'')+(u.rout||u.panic?' kac':'')+(!off&&u.eng>.06&&fighting(u)?' dov':'');if(set(c,'k',0,cls))k.d.className=cls;const t=u.panic?'Ürktü':u.wait?Math.ceil(Math.max(0,(u.wait.an??60)-S.t-1e-8))+' sn':off?(u.alive?'Kaçtı':'Öldü'):u.solo?Math.min(100,Math.ceil(hpOf(u)*100-.05))+'%':u.type==='okcu'?u.alive+' ➶'+u.ammo:''+u.alive;if(set(c,'t',0,t))k.sy.textContent=t;const h=Math.round((off?0:hpOf(u))*100);if(set(c,'h',0,h))k.cb.style.width=h+'%';const m=off||u.rout?0:Math.round(clampN(u.morale)*100);if(set(c,'mo',0,m))k.mb.style.width=m+'%'}
+ for(const k of UI.cards){const u=k.u,c=k.c,off=!u.alive||u.gone,cls='kart'+(sel.has(u)?' sec':'')+(hover===u?' ust':'')+(off?' yok':'')+(u.rout||u.panic?' kac':'')+(!off&&u.eng>.06&&fighting(u)?' dov':'');if(set(c,'k',0,cls))k.d.className=cls;
+   if(u.bow){const g=k.d.querySelector('.yay');g.disabled=off||u.rout||!u.ammo;g.setAttribute('aria-pressed',u.ranged);g.title=u.ranged?'Hücuma geç (G)':u.ammo?'Uzaktan vur (G)':'Ok kalmadı'}const t=u.panic?'Ürktü':u.wait?Math.ceil(Math.max(0,(u.wait.an??60)-S.t-1e-8))+' sn':off?(u.alive?'Kaçtı':'Öldü'):u.solo?Math.min(100,Math.ceil(hpOf(u)*100-.05))+'%':u.type==='okcu'||u.bow?u.alive+' ➶'+u.ammo:''+u.alive;if(set(c,'t',0,t))k.sy.textContent=t;const h=Math.round((off?0:hpOf(u))*100);if(set(c,'h',0,h))k.cb.style.width=h+'%';const m=off||u.rout?0:Math.round(clampN(u.morale)*100);if(set(c,'mo',0,m))k.mb.style.width=m+'%'}
  const L=S.lords[0];if(L){const h=Math.round(clampN(hpOf(L))*100);if(set(C,'l',0,h))$('.lead .cr').style.setProperty('--p',h+'%');const lc='lead'+(L.name.length>12?' uzun':'')+(sel.has(L)?' sec':'')+(fighting(L)?'':' yok');if(set(C,'lc',0,lc))$('.lead').className=lc;
   UI.pow.forEach((p,i)=>{const cd=S.cd[0][i],on=canCast(0,i),cl='guc g'+i+(aimP===i?' nis':on?' haz':' bek');if(set(p.c,'k',0,cl))p.d.className=cl;const s=cd>0&&fighting(L)?Math.ceil(cd):'';if(set(p.c,'s',0,s))p.sn.textContent=s;const v=Math.round((1-cd/(p.p.cd||1))*100);if(set(p.c,'v',0,v))p.d.style.setProperty('--v',v+'%')})}
  const lg=S.log.filter(m=>S.t-m.t<8).map(m=>`<p class="lg-${m.c}">${esc(m.s)}</p>`).join('');if(set(UI,'log',0,lg))$('.olay').innerHTML=lg;

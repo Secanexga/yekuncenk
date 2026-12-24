@@ -72,6 +72,7 @@ void main(){p=aP;n=aN;int b=int(aB.x+.5),m=int(aB.y+.5);
  if(b==25){rx(.97,-.14,((mo?1.2:.1)+am*.35+.08*sin(uT*1.9+sd*40.))*aW.y);p.x+=(sin(uT*1.7+sd*50.-aW.y*2.)*.1+sin(ph)*am*.12)*aW.y*aW.y;}
  if(b==28){float q=aW.y;p.x+=sin(uT*2.+ph*.5+sd*50.-q*4.)*(.05+.16*min(am*1.6,1.))*q;}
  if(up)rx(.95,0.,lean+br);
+ if(up&&mo&&arch&&ac==2){float a=iC.x*smoothstep(0.,.45,abs(act)),c=cos(a),s=sin(a);p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s);n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s);}
  if(mer)p.x+=sin(uT*2.+ph*.5+sd*50.)*.05*min(am*1.6,1.);
  if(!mo&&!mer)p.y+=abs(sin(ph))*am*.09;
  if(mo){p*=uWg.z;p+=vec3(0.,uSt.xy);rx(uB1.x,0.,-cos(ph)*am*.09);p.y+=sin(ph+.8)*am*.13;}

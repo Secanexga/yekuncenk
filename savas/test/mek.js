@@ -4,7 +4,18 @@ const army=(f,t)=>({faction:f,lord:{level:1,hp:1},regiments:['kilic','kilic','mi
 const kur=(mek,o={})=>{c.newBattle({seed:o.tohum||11,level:'zor',attacker:0,scene:o.sahne||'cayir',walls:o.sur||0,sides:[army(o.a||'yigit',0),army(o.b||'vampir',1)],mek});return c.S};
 const adim=(sn,iki=true)=>{const S=c.S;for(let i=0;i<sn*30&&!S.over;i++){c.step();S.ev.length=0;if(iki&&S.step%30===0&&!S.over)c.aiStep(S.t,0)}return S};
 // ad, mek değeri, seçenekler, özel denetim(S) (isteğe bağlı)
+function duello(mek,f='yigit',level='zor'){
+  return c.newBattle({seed:77,level,mek,sides:[{faction:f,regiments:[{id:'a',unit:f+'_suvari'}]},
+    {faction:'yigit',bekle:300,regiments:[{id:'b',unit:'yigit_kilic'}]}]})}
 const LISTE=[
+ {ad:'atliOkcu',mek:{atliOkcu:{taraf:0,kim:['a5'],ok:20,menzil:60}},ozel(){
+   for(const f of ['yigit','dev','pegasus']){
+     const s=duello({atliOkcu:{taraf:0,ok:4}},f),u=s.reds[0],e=s.blues[0];c.orderAttack(u,e);
+     adim(12,false);T(f+' hareketli atış',u.kills>0&&u.eng===0&&u.vel>4&&u.ammo===3);
+     T(f+' sınıf',u.big&&u.type==='suvari'&&u.range<92);
+     adim(16,false);T(f+' ok bitti',!u.ranged&&!u.ammo&&u.target===e);
+     adim(5,false);T(f+' hücum',u.eng>.1||s.over)}
+   const s=duello({atliOkcu:true}),u=s.reds[0];c.bowMode(u,false);T('elle hücum',!u.ranged);c.bowMode(u,true);T('elle yay',u.ranged)}},
  {ad:'bitis',mek:{bitis:{tur:'dayan',taraf:0,an:75}},ozel(){
    const s=kur({bitis:{tur:'baris',an:5,karart:true}}),u=s.reds[0];u.rout=true;u.men[0].gone=true;u.alive--;
    adim(6);const r=c.result();T('barış ve dönüş',r.baris&&r.sides[0].regiments.find(a=>a.id===u.rid).n===u.n0&&Math.abs(r.time-5)<.001);

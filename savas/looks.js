@@ -69,7 +69,7 @@ function kits(out,list,l,H){const o=mb();lite=l===2;kit=true;for(const k of list
   for(let i=0;i<v.length;i+=8){const m=v[i+7],b=v[i+6],x=v[i],p=m>=100?PAL[m-100]:null;let w2=1;if(b===B.wl||b===B.wr)w2=Math.min(1,Math.max(0,(Math.abs(x)-.2)/2.2))**.8;if(b===B.fish)w2=clamp((1-v[i+1])*.5+Math.max(0,-v[i+2])*.6,0,1.3);
     out.i.push(out.v.length/14);out.v.push(x,v[i+1],v[i+2],v[i+3],v[i+4],v[i+5],b,p?2:m,...(p||[0,0,0]),p?0:-1,1,w2)}}
 const PH={arm:.55,hx:.29,hip:.92,knee:.49,sho:1.46,H:1.9},PB={hip:1.1,knee:.59,zf:.62,zr:-.62,ny:1.36,nz:.63,ty:1.45,tz:-.84,wx:.22,wy:1.5};
-function makeLook(uid,flag,only=3){const L=LOOK[uid],lod=[];let hp=PH,bp=PB;for(let l=0;l<only;l++){const o={v:[],i:[]};
+function makeLook(uid,flag,only=3,bow=false){const base=LOOK[uid],L=bow?{...base,w:2,kit:['bow',...base.kit.filter(k=>k==='turban'||k==='crest')]}:base,lod=[];let hp=PH,bp=PB;for(let l=0;l<only;l++){const o={v:[],i:[]};
     if(L.b)bp={...PB,...part(o,L.b,l,{tint:L.t})};
     if(L.mt){const sc=L.mt.s||1;bp={...PB,...part(o,L.mt.m,l,{tint:L.mt.t,scale:sc,cut:L.mt.hip?(b,y,z)=>b===19||b===20||b===16||z<-.3&&b===10:null})};for(const k of['hip','knee','zf','zr','ny','nz','ty','tz'])bp[k]*=sc;if(L.mt.hip)kits(o,['hippo'],l);if(L.wg){bp.wx=.22;bp.wy=1.5;kits(o,['wings'],l)}}
     if(L.m)hp={...PH,...part(o,L.m,l,{ride:!!L.mt,tint:L.t,cut:L.mer?(b,y)=>(b===7||b===8)&&y<.93||b===0&&y<.8:null})};
