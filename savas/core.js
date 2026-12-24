@@ -436,7 +436,7 @@ function aiStep(t,side=BLU){const me=side?S.blues:S.reds,en=(side?S.reds:S.blues
     if(!st.flank[u.id]){st.flank[u.id]=1;orderMove(u,s*92,e.z,side?PI:0,0,true)}else if(!u.order||dist(u,e)<40)orderAttack(u,e)}
   const L=S.lords[side];if(L&&fighting(L)&&!L.dive){const[e,d]=near(L,live.filter(q=>!q.big));const hp=L.men[0].hp/L.hp0;
     if(hp<.35&&inf.length){if(!L.order||L.order.type!=='move'){const z=line-dir*26;orderMove(L,0,z,side?PI:0,0,true)}}
-    else if(clash&&e&&d<45){if(!L.target)orderAttack(L,e)}else if(inf.length&&!L.order){const z=line-dir*14;if(Math.abs(z-L.z)>7)orderMove(L,0,z,side?PI:0,0,false)}else if(!inf.length&&e&&!L.target)orderAttack(L,e);
+    else if(clash&&e&&d<45){if(!L.target)orderAttack(L,e)}else if(inf.length&&!L.order){const z=line-dir*14;if(Math.abs(z-L.z)>7)orderMove(L,0,z,side?PI:0,0,false)}else if(!inf.length&&!L.target)orderAttack(L,e||near(L,live)[0]); // yalnız atlı kaldıysa lider ona da gider
     aiPower(side,L,live,me,clash)}
 }
 // Bilgisayarın lider güçlerini kullanması
