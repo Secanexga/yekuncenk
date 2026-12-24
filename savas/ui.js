@@ -96,12 +96,13 @@ function degerHtml(u){
  let h=`<h3>${esc(u.name)}<em>${u.team?'Düşman':'Bizim'}${st?' · '+'★'.repeat(st):''}</em></h3><p>${SINIF[u.type]||''}${u.lord||!D.tr?'':' · '+esc(D.tr)}</p><div class="st">`;
  h+=yuz(u.solo?'Can':'Asker',hp,u.solo?Math.min(100,Math.ceil(hp*100-.05))+'%':u.alive+' / '+u.n0)+yuz('Moral',u.rout?0:u.morale,mt);
  h+=sat('Saldırı',a0*B.atk*(.6+.4*u.morale),a0)+sat('Savunma',d0/B.def,d0)+sat('Hız',h0*B.spd,h0);
- if(D.huc)h+=sat('Hücum',D.huc,D.huc);if(D.zrh)h+=sat('Oka karşı zırh',D.zrh/B.arrow,D.zrh);h+='</div><ul>';
+ if(D.huc)h+=sat('Hücum',D.huc,D.huc);if(D.zrh)h+=sat('Oka karşı zırh',D.zrh/B.arrow,D.zrh);if(D.mor&&!u.solo)h+=sat('Cesaret',D.mor,D.mor);h+='</div><ul>';
  const li=(s,c='')=>h+=`<li class="${c}">${s}</li>`,tus=(k,s)=>li(`<kbd>${k}</kbd> ${s}`);
  li(stateOf(u)+(u.kills?' · düşürdüğü: '+u.kills:''));
  if(u.type==='okcu'||u.bow)li(`Menzil ${Math.round(u.range)} m · ${u.gun?'gülle':'ok'} ${u.ammo}`+(u.gun&&u.gun.min?` · en yakın ${u.gun.min} m`:''));
  if(u.gun)li(`${u.gun.pieces.length} silah, ${u.gun.high?13:9} sn doldurma. Durunca 3 sn'de kurulur, dostu da vurur`);
  // o andaki etkiler
+ if(TEP.length&&u.air<.3&&fighting(u)){if(u.dty>2)li('Yüksekte: sert vurur, morali sağlam, oku uzağa gider','iyi');else if(u.dty<-2)li('Düşman yüksekte: vuruşu ve morali zayıf','kotu');if(u.vel>.5&&u.egim>.08)li('Yokuş yukarı: yavaş','kotu');else if(u.vel>.5&&u.egim<-.08)li('Yokuş aşağı: hızlı','iyi')}
  if(u.su>.15)li('Suda: yavaş ve savunmasız','kotu');
  if(u.siper&&u.siper.taraf===u.team)li(u.siper.araba?'Arabalar önden koruyor':'Siper önden koruyor','iyi');
  if(u.genNear)li('Lideri yakında, daha kararlı','iyi');
@@ -129,6 +130,7 @@ function mapPic(){const c=document.createElement('canvas');c.width=c.height=M2;c
   for(let k=0;k<3;k++){const v=MAPPX[s+k]/255;let q=Math.pow(1-Math.exp(-v/1.4*GK[k]*2.5),.8);if(S.spec.scene!=='gece')q=q*.9+.04;d.data[o+k]=clamp(q*sl*ct,0,1)*255}d.data[o+3]=255}x.putImageData(d,0,0);
  x.fillStyle='#3c4a2e';if(RIV||S.spec.scene!=='col'){seedRng(9);for(let i=0;i<220;i++){const X=rr(-178,178),Z=rr(-158,198);if(Math.abs(X)<125&&Math.abs(Z)<112||RIV&&Math.abs(X-rivX(Z))<24)continue;const p=toMap(X,Z);x.globalAlpha=.5;x.beginPath();x.arc(p[0],p[1],rr(1.5,3.6),0,7);x.fill()}}x.globalAlpha=1;hatCiz(x);return c}
 function hatCiz(x){
+ for(const q of TEP){const p=toMap(q.x,q.z),k=Math.abs(toMap(1,0)[0]-toMap(0,0)[0]);for(const[a,c]of[[.92,.34],[.68,.42],[.42,.5]]){if(a<.5&&q.h<7)continue;x.lineWidth=2;x.strokeStyle=`rgba(74,44,18,${c+.2})`;x.fillStyle='rgba(255,226,160,.13)';x.beginPath();x.arc(p[0],p[1],q.r*k*a,0,7);x.fill();x.stroke()}}
  if(IRM){const cz=(w,c,a,b)=>{x.lineWidth=w;x.strokeStyle=c;x.beginPath();for(let X=a;X<=b;X+=2){const p=toMap(X,irmZ(X));X===a?x.moveTo(...p):x.lineTo(...p)}x.stroke()},k=Math.abs(toMap(0,0)[1]-toMap(0,IRM.en*2)[1]);x.lineCap='butt';cz(k+2,'#22414b',-MAPR,MAPR);cz(k,'#3f7f92',-MAPR,MAPR);for(const g of IRM.g)cz(k+3,'#d9bd84',g.x-g.L,g.x+g.L)}
  for(const h of HAT){x.lineWidth=h.araba?4:3;x.strokeStyle=h.araba?'#4a2f18':'#33261a';x.setLineDash(h.araba?[5,3]:[]);x.beginPath();x.moveTo(...toMap(...hatXZ(h,0,-h.L)));x.lineTo(...toMap(...hatXZ(h,0,h.L)));x.stroke()}x.setLineDash([])}
 function drawMap(sel){const x=UI.mx;x.drawImage(UI.base,0,0);

@@ -115,6 +115,16 @@ const LISTE=[
    let ic=0,kir=0;for(let i=0;i<6;i++){const w=kur({siper:[{taraf:0,z:-30,en:56,tur:'araba'},{taraf:1,z:34,en:50,tur:'araba'}]},{tohum:50+i,a:L.playable[i],b:L.playable[i+4]}),iz=new Map();
      for(let k=0;k<2400&&!w.over;k++){adim(.1);for(const a of w.esya)for(const m of w.men)if(m.alive&&!m.gone&&m.u.big&&!m.u.solo&&!m.u.fly&&Math.abs(m.x-a.x)<1.6&&Math.abs(m.z-a.z)<3){const q=a.id??(a.id=w.esya.indexOf(a)),y=Math.sign(m.z-a.z),e=iz.get(m);if(a.hp>0&&e&&e[0]===q&&e[1]!==y&&w.t-e[2]<.3)ic++;iz.set(m,[q,y,w.t])}}kir+=w.esya.filter(a=>a.hp<=0).length;T('araba savaşı biter',!!w.over||w.t>239)}
    T('atlı sağlam arabayı aşamaz '+ic,ic<3);console.log('  kırılan araba',kir)}},
+ {ad:'tepe',mek:{tepe:[{x:0,z:36,r:50,h:10},{x:-60,z:-20,r:30,h:6}]},ozel(){const tek=[{x:0,z:0,r:40,h:10}];let S=kur({tepe:tek});
+   T('tepe yüksekliği',Math.abs(c.tepY(0,0)-10)<.01&&c.tepY(41,0)===0&&c.height(0,0)>8);
+   const kos=(z0,z1)=>{const S=duello({tepe:tek});S.lv={...S.lv,ai:999999};const u=S.reds[0];kaydir(u,0,z0);u.yaw=z1>z0?0:Math.PI;c.orderMove(u,0,z1,u.yaw,0,true);let t=0;while(t++<1200&&Math.abs(u.cz-z1)>6){c.step();S.ev.length=0}return t/30};
+   const yuk=kos(-38,-4),as=kos(-4,-38);T('yokuş yukarı yavaş '+yuk.toFixed(1)+' / '+as.toFixed(1),yuk>as*1.15);
+   // eşit iki alay: tepedeki kazanır
+   let w=0,ka=0,kb=0;for(let i=0;i<20;i++){const d=i&1,S=c.newBattle({seed:i*17+3,level:'zor',mek:{tepe:[{x:0,z:0,r:40,h:10}]},sides:[0,1].map(t=>({faction:'yigit',regiments:[{id:t?'b':'a',unit:'yigit_kilic'}]}))});S.lv={...S.lv,ai:999999,atk:1,mb:0,mr:0};
+     const u=S.units.find(q=>q.team===d),e=S.units.find(q=>q.team!==d);kaydir(u,0,d?4:-4);kaydir(e,0,d?-34:34);u.yaw=d?Math.PI:0;c.orderAttack(e,u,true);adim(120,false);ka+=u.alive;kb+=e.alive}
+   T('tepedeki alay daha az kayıp verir '+ka+'/'+kb,ka>kb);
+   // sırtın arkasına ok
+   S=c.newBattle({seed:4,level:'zor',mek:{tepe:tek},sides:[0,1].map(t=>({faction:'yigit',regiments:[{id:t?'b':'a',unit:'yigit_'+(t?'kilic':'okcu')}]}))});S.lv={...S.lv,ai:999999};const[o]=S.reds,[k]=S.blues;kaydir(o,0,-38);kaydir(k,0,30);k.yaw=Math.PI;const n=k.alive;c.orderAttack(o,k,false);adim(40,false);T('ok sırtı aşar '+(n-k.alive),n-k.alive>4)}},
  {ad:'irmak',mek:{irmak:{z:4,en:14,gecit:[{x:-30},{x:45,en:16}]}},ozel(){let w=kur({irmak:{z:0,gecit:[{x:0,en:20}]}});
    T('derin yer çukur',c.height(60,c.irmZ(60))<-1.2);T('geçit sığ',c.height(0,c.irmZ(0))>-.7&&c.height(0,c.irmZ(0))<-.35);T('alanın dışında da akar',c.height(-300,c.irmZ(-300))<-1);
    T('kimse suda başlamaz',w.men.every(m=>c.suDer(m.x,m.z)<.05));T('uzak geçit yerine düz geçilir',!c.suGecit(100,-20,100,20)||Math.abs(c.suGecit(100,-20,100,20)[0])<20);
