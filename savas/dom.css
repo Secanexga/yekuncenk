@@ -48,3 +48,7 @@
 #legb .meydan[hidden]{display:none}
 #legb .meydan b{display:block;font:700 calc(var(--u)*21)/1.15 var(--al);color:#ffe2a6}
 #legb .meydan small{display:block;font-size:calc(var(--u)*14);line-height:1.25;color:#d9cba8}
+#legb .balon{position:absolute;left:calc(var(--u)*60);bottom:calc(var(--u)*270);max-width:calc(var(--u)*350);display:flex;gap:calc(var(--u)*9);align-items:center;padding:calc(var(--u)*10) calc(var(--u)*18);border:2px solid #a8783a;border-radius:calc(var(--u)*18);background:linear-gradient(#fff6df,#f3dfb4);box-shadow:0 6px 18px #0008;color:#33200f;font:700 calc(var(--u)*20)/1.25 var(--al);pointer-events:none;transform-origin:calc(var(--u)*30) calc(100% + var(--u)*50);animation:legbalon .2s cubic-bezier(.3,1.4,.5,1)}
+#legb .balon .ava{flex:none;width:calc(var(--u)*40);height:calc(var(--u)*40);border-radius:50%}
+#legb .balon:before,#legb .balon:after{content:"";position:absolute;left:calc(var(--u)*24);top:100%;border:solid #0000;border-width:calc(var(--u)*52) calc(var(--u)*22) 0 calc(var(--u)*4);border-top-color:#a8783a}#legb .balon:after{left:calc(var(--u)*27);margin-top:-2px;border-width:calc(var(--u)*45) calc(var(--u)*17) 0 calc(var(--u)*3);border-top-color:#f3dfb4}
+@keyframes legbalon{from{transform:scale(.2);opacity:0}}

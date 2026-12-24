@@ -43,7 +43,7 @@ Alan: `x` -112..112, `z` -108..92, birim yaklaşık metre. Oyuncu her zaman 0. t
 
 ```
 spec  = {seed, level:'kolay'|'orta'|'zor', player, attacker, scene:'cayir'|'orman'|'dag'|'col'|'kar'|'kiyi'|'gece', walls:0-3,
-         hedef, yer:{ad,tarih,yil,not}, place:{name,note,river,snow,trees}, mek,
+         hedef, altyazi, yer:{ad,tarih,yil,not}, place:{name,note,river,snow,trees}, mek,
          sides:[{faction, ad, lord:{level,hp}, mods, dizi, onde, bekle, regiments:[{id,unit,n,stars,name,atk}]}, ...]}
 sonuç = {winner:0|1, time, retreated, sides:[{lord:{hp,kills,fell}, regiments:[{id,unit,n,n0,kills,routed}]}, ...]}
 ```
