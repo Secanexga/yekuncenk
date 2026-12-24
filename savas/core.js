@@ -50,7 +50,8 @@ function addUnit(team,sp,x,z,files){const side=S.spec.sides[team],D=sp.lord?{fac
 function deploy(t){const side=S.spec.sides[t],d=t?1:-1,on=side.onde||[],put=(r,x,z,f,c)=>{let q=Math.abs(z);if(on.includes(c))q=c==='suvari'?36:32;
     if(side.dizi==='hilal')q-=15*Math.min(1,(x/85)**2);else if(side.dizi==='sari'&&c==='suvari'){q=q>40?20:q;x=Math.sign(x||1)*Math.min(100,Math.abs(x)+18)}else if(side.dizi==='dar')x*=.8;return addUnit(t,r,x,d*q,f)};const L=side.regiments.filter(r=>LEGD.units[r.unit]&&r.n!==0).slice(0,9).map(r=>({r,c:LEGD.units[r.unit].cls,D:LEGD.units[r.unit]}));
   const W=o=>{const hg=soy(side.faction)==='dev'&&(o.c==='kilic'||o.c==='mizrak'||o.c==='seckin'),bg=o.c==='suvari'||o.r.unit==='pegasus_seckin',n=o.r.n==null?o.D.n:o.r.n;const f=o.c==='canavar'?1:clamp(bg?Math.round(n/4):hg?Math.round(n/4):Math.round(n/6),4,26);o.f=f;return o.c==='canavar'?8:f*(bg?2.1:hg?2.2:T[o.c].sx)};
-  const yedek=[],kayit=mekL('takviye');
+  const yedek=[],kayit=mekL('takviye').filter(q=>q.kim); // kim yoksa kayıt sayılmaz
+ 
   for(let i=L.length-1;i>=0&&kayit.length;i--){const o=L[i],q=kayit.find(k=>mekKim(k,{team:t,rid:o.r.id,type:o.c}));
     if(q){W(o);yedek.unshift({o,q});L.splice(i,1)}}
   L.forEach(o=>o.w=W(o));const inf=L.filter(o=>['kilic','mizrak','seckin'].includes(o.c)&&o.r.unit!=='pegasus_seckin'),sp=inf.filter(o=>o.c==='mizrak'),ot=inf.filter(o=>o.c!=='mizrak'),line=[];ot.forEach((o,i)=>i%2?line.push(o):line.unshift(o));sp.forEach((o,i)=>i%2?line.unshift(o):line.push(o));
@@ -67,7 +68,7 @@ function newBattle(spec){seedRng(spec.seed||7);SEA=spec.scene==='kiyi';VAL=spec.
   if(spec.walls&&spec.attacker!=null)S.walls[1-spec.attacker]=spec.walls;
   const end=mekL('bitis')[0];S.end=end?{tur:'baris',an:240,taraf:0,...end}:null;
   deploy(0);deploy(1);
-  for(const q of mekL('safDegis'))for(const u of S.units)if(!u.lord&&!u.swap&&mekKim(q,u)){u.swap=q;S.changes.push(u)}
+  for(const q of mekL('safDegis').filter(q=>q.kim))for(const u of S.units)if(!u.lord&&!u.swap&&mekKim(q,u)){u.swap=q;S.changes.push(u)}
   for(const q of mekL('urkme'))for(const u of S.units)if(!u.lord&&(u.big||u.type==='canavar')&&mekKim(q,u)){u.fear=q;u.pressure=0}
   teams();return S}
 function teams(){S.reds=S.units.filter(u=>!u.team);
