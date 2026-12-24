@@ -68,6 +68,16 @@ function vaoDr({f,I}){
 const lin=h=>hex(h).map(v=>Math.pow(v,2.2)*1.05+.012),FACT=S.spec.sides.map(s=>LEGD.factions[s.faction]),COLS=FACT.map((f,t)=>{let c=[f.color,f.alt,f.dark,f.trim];if(t&&FACT[0]===f)c=[f.alt,f.color,f.dark,f.trim];return new Float32Array(c.flatMap(lin))});
 const LK=[],LKI=new Map();for(const u of S.units)for(const fl of[0,1]){if(fl&&!u.men.some(m=>m.flag))continue;const id=u.uid+(u.bow?"/yay":""),key=id+u.team+fl;if(!LKI.has(key)){const same=u.team&&LKI.get(id+'0'+fl);LKI.set(key,LK.length);const k=same!=null&&same!==0?LK[same].k:makeLook(u.uid,fl,3,u.bow);LK.push({k,team:u.team,solo:u.solo?1:0,b:[0,1,2].map(()=>({a:new Float32Array(256*12),n:0}))})}if(fl)u.lkF=LKI.get(key);else u.lk=LKI.get(key);u.vis=LK[u.lk].k.big}
 //@scene2
+// Aynı türün iki tarafı da ortak ağ ve örnek tamponu kullanır.
+const guns=new Map();
+for(const p of S.toplar){
+  const high=p.u.gun.high;if(guns.has(high))continue;
+  const v=gunMesh(high),a=[],I=[];
+  for(let j=0;j<v.length;j+=8){I.push(j/8);a.push(...v.slice(j,j+8),0,0,0,-1,0,0)}
+  const mesh=vaoDr({f:new Float32Array(a),I:new Uint16Array(I)});
+  const k={w:9,hp:PH,bp:PB,rs:1,seat:0,sz:0,s:1,big:1,mo:false,beast:false,biped:0,mer:0,lod:[mesh,mesh,mesh]};
+  const group={k,team:0,solo:1,b:[0,1,2].map(()=>({a:new Float32Array(S.toplar.length*12),n:0}))};
+  LK.push(group);guns.set(high,group.b[0])}
 const STAT=vaoOf(terrain(S.spec.scene));let idata=new Float32Array(4096*12);
 const QB=gl.createBuffer(),qv=gl.createVertexArray();gl.bindVertexArray(qv);gl.bindBuffer(gl.ARRAY_BUFFER,QB);[[3,0],[4,12],[3,28]].forEach(([n,o],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,40,o)});gl.bindVertexArray(null);
 // --- kamera
@@ -91,12 +101,16 @@ function line(a,b,w,col){const d=sub(b,a),v=sub(a,cam.p),n=nrm(cross(d,v)),l=Mat
 const flat=(x,z,s,col,k)=>{const n=s>3?6:1;for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(qn+60>QA.length)return;const p=(a,b)=>{const u=a/n*2-1,w=b/n*2-1,X=x+u*s,Z=z+w*s;vx([X,height(X,Z)+.13,Z],col,u,w,k)};p(i,j);p(i+1,j);p(i+1,j+1);p(i,j);p(i+1,j+1);p(i,j+1)}};
 function flushQ(){if(!qn)return;gl.useProgram(pQ.p);gl.uniformMatrix4fv(pQ.u.uVP,false,cam.m);gl.bindVertexArray(qv);gl.bindBuffer(gl.ARRAY_BUFFER,QB);gl.bufferData(gl.ARRAY_BUFFER,QA.subarray(0,qn),gl.STREAM_DRAW);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,qn/10);gl.depthMask(true);gl.disable(gl.BLEND);qn=0}
 function dynamics(al){const back=(al-1)*DT,t=S.t+back;
+  for(const a of S.gulleler){
+    const x=a.px+(a.x-a.px)*al,y=a.py+(a.y-a.py)*al,z=a.pz+(a.z-a.pz)*al,r=a.high?.45:.29;
+    line([a.px,a.py,a.pz],[x,y,z],.08,[.74,.62,.46,.5]);bill(x,y,z,r,[.08,.06,.045,1],0);
+    bill(x,y+r*.28,z,r*.43,[.55,.47,.38,.85])}
   for(const s of S.stuck){const d=Math.hypot(s.x-cam.p[0],s.z-cam.p[2]);if(d<70)line([s.x,s.y,s.z],[s.x-s.dx*.75,s.y-s.dy*.75,s.z-s.dz*.75],.02,[.32,.25,.18,1]);
     const f=s.fire?clamp(1-s.t/6,0,1):0;if(f>0){const k=.75+.25*Math.sin(t*23+s.x*9);bill(s.x,s.y+.25,s.z,.22*f*k+.05,[1.8,.75,.15,-1],1,.42*f*k+.05);bill(s.x,s.y+.2,s.z,1.1*f,[.16*f,.06*f,.012,-1])}}
   for(const a of S.arrows){const X=a.x+a.vx*back,Y=a.y+a.vy*back,Z=a.z+a.vz*back,v=Math.hypot(a.vx,a.vy,a.vz),n=a.fire?1.5:.95,q=[a.vx/v,a.vy/v,a.vz/v],e=[X-q[0]*n,Y-q[1]*n,Z-q[2]*n];
     if(soy(a.u.fac)==='dev'){bill(X,Y,Z,.17,[.3,.28,.26,1]);continue}if(a.fire){line([X,Y,Z],e,.035,[1.7,.62,.12,-1]);line(e,[X-q[0]*3.6,Y-q[1]*3.6,Z-q[2]*3.6],.03,[.4,.12,.02,-1]);const l=Math.hypot(X-cam.p[0],Y-cam.p[1],Z-cam.p[2]);bill(X,Y,Z,Math.max(.16,l*.0026),[2.4,1.1,.3,-1])}else line([X,Y,Z],e,.025,[.8,.86,1,1])}
   for(const p of S.parts){const d=(p.x-cam.p[0])*cam.f[0]+(p.y-cam.p[1])*cam.f[1]+(p.z-cam.p[2])*cam.f[2];if(d<1)continue;const X=p.x+p.vx*back,Y=p.y+p.vy*back,Z=p.z+p.vz*back;
-    if(p.k===2){const f=clamp((p.t+back)/p.life,0,1),a=(1-f)*Math.min(1,f*8);bill(X,Y,Z,p.s*(.35+f*1.1),[2.2*a,(1.1-.7*f)*a,.18*a*(1-f),-1])}else if(p.k===3){const f=clamp((p.t+back)/p.life,0,1),a=1-f;bill(X,Y,Z,p.s*(1-f*.5),[p.c[0]*a,p.c[1]*a,p.c[2]*a,-1])}else if(p.k===1)line([X,Y,Z],[X-p.vx*.04,Y-p.vy*.04,Z-p.vz*.04],.012,[2,1.4,.6,-1]);else{const f=clamp((p.t+back)/p.life,0,1),a=p.a*Math.min(1,f*6)*(1-f)*clamp((d-1)/4,0,1);bill(X,Y+f*.5,Z,p.s*(.6+f*1.3),[DUST[0],DUST[1],DUST[2],a])}}drawFx(al,t)}
+    if(p.k===4){const f=clamp((p.t+back)/p.life,0,1);bill(X,Y,Z,p.s*(.6+f*2),[.99,.97,.93,p.a*(1-f)])}else if(p.k===2){const f=clamp((p.t+back)/p.life,0,1),a=(1-f)*Math.min(1,f*8);bill(X,Y,Z,p.s*(.35+f*1.1),[2.2*a,(1.1-.7*f)*a,.18*a*(1-f),-1])}else if(p.k===3){const f=clamp((p.t+back)/p.life,0,1),a=1-f;bill(X,Y,Z,p.s*(1-f*.5),[p.c[0]*a,p.c[1]*a,p.c[2]*a,-1])}else if(p.k===1)line([X,Y,Z],[X-p.vx*.04,Y-p.vy*.04,Z-p.vz*.04],.012,[2,1.4,.6,-1]);else{const f=clamp((p.t+back)/p.life,0,1),a=p.a*Math.min(1,f*6)*(1-f)*clamp((d-1)/4,0,1);bill(X,Y+f*.5,Z,p.s*(.6+f*1.3),[DUST[0],DUST[1],DUST[2],a])}}drawFx(al,t)}
 // Güçlerin görüntüsü
 function ring(x,z,r,c,k=3){const y=height(x,z);for(let i=0;i<20;i++){const a=i*.31416,b=a+.31416,p=(t,q)=>{const X=x+Math.cos(t)*q,Z=z+Math.sin(t)*q;return[X,height(X,Z)+.18,Z]};qq(p(a,r),p(b,r),p(b,r*.94),p(a,r*.94),c,0)}if(k)flat(x,z,r,[c[0]*.25,c[1]*.25,c[2]*.25,-1],1)}
 function drawFx(al,t){for(const f of S.fx){const q=f.t/f.dur,a=Math.min(1,f.t*3)*Math.min(1,(f.dur-f.t)*1.5),sx=f.u?f.u.cx:f.x,sz=f.u?f.u.cz:f.z,h=sx!=null?height(sx,sz):0;
@@ -126,6 +140,10 @@ function drawScene(al,time,decals){const asc=G.skin==='ascii',sm=asc?0:1,t=T_,C=
     const w=m0[3]*x+m0[7]*y+m0[11]*z+m0[15];if(w<-R)continue;if(w>8+R){const X=(m0[0]*x+m0[4]*y+m0[8]*z+m0[12])/w,Y=(m0[1]*x+m0[5]*y+m0[9]*z+m0[13])/w,e=R/w;if(X<-1-e||X>1+e||Y<-1-e*2||Y>1+e*2)continue}
     const ws=w/(u.solo?u.vis*2:Math.sqrt(u.vis)),b=LK[m.flag&&u.lkF!=null?u.lkF:u.lk].b[ws<14*lod?0:ws<34*lod?1:2];let a=b.a,n=b.n;if(n+12>a.length){a=new Float32Array(a.length*2);a.set(b.a);b.a=a}
     a[n]=x;a[n+1]=y;a[n+2]=z;a[n+3]=m.pyaw+wrap(m.yaw-m.pyaw)*al;a[n+4]=m.pph+(m.phase-m.pph)*al;a[n+5]=m.sp;a[n+6]=m.action;a[n+7]=m.pact+(m.act-m.pact)*al;a[n+8]=u.ranged&&u.aim?wrap(Math.atan2(u.aim.cx-x,u.aim.cz-z)-m.yaw):0;a[n+9]=m.seed;a[n+10]=m.dead?(m.pdead||0)+(m.dead-(m.pdead||0))*al:m.rise>0?m.rise:0;a[n+11]=air;b.n=n+12}
+  for(const p of S.toplar)if(p.placed){
+    const b=guns.get(p.u.gun.high),a=b.a,n=b.n,c=COLS[p.u.team],x=p.px+(p.x-p.px)*al,z=p.pz+(p.z-p.pz)*al;
+    a[n]=x;a[n+1]=height(x,z);a[n+2]=z;a[n+3]=p.pyaw+wrap(p.yaw-p.pyaw)*al;
+    a[n+4]=c[0];a[n+7]=c[1];a[n+8]=c[2];a[n+9]=.5;b.n+=12}
   let off=0;const jobs=[];LK.forEach((k,i)=>k.b.forEach((b,l)=>{if(b.n){if(off+b.n>idata.length){const q=new Float32Array((off+b.n)*2);q.set(idata.subarray(0,off));idata=q}idata.set(b.a.subarray(0,b.n),off);jobs.push([k,l,off*4,b.n/12]);off+=b.n}}));
   gl.bindBuffer(gl.ARRAY_BUFFER,IB);gl.bufferData(gl.ARRAY_BUFFER,idata.subarray(0,off),gl.STREAM_DRAW);
   gl.useProgram(pMen.p);gl.uniformMatrix4fv(pMen.u.uVP,false,C.m);gl.uniform3fv(pMen.u.uEye,C.p);gl.uniform1f(pMen.u.uT,time);gl.uniform1f(pMen.u.uSm,sm);gl.uniform3fv(pMen.u['uSc[0]'],SCU);

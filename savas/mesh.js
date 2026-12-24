@@ -76,3 +76,37 @@ function terrain(sc){const keep=_s;seedRng((S.spec.arazi||S.spec.seed||7)+99);co
   bx(0,0,0,58,11*k,4);for(let i=-9;i<=9;i++)bx(i*3.1,11*k,0,1.6,1.6,4);
   for(const[x,h0,w]of[[-29,19,8],[29,19,8],[-7,17,7],[7,17,7],[2,31,11]]){const h=h0*k;bx(x,0,x===2?(back?-12:12):0,w,h,w);const zz=x===2?(back?-12:12):0;for(const i of[-1,0,1])bx(x+i*w*.4,h,zz,w*.2,1.8,w);m.limb([cx+x,ch+h+1,cz+zz],[cx+x,ch+h+w,cz+zz],w*.42,.05,6,0,M.stone)}}
   _s=keep;const r=new Float32Array(o.length+m.v.length);r.set(o);r.set(m.v,o.length);return r}
+
+// İki tekerlekli tunç top ve dört tekerlekli ahşap mancınık. Ön yön +z.
+function gunMesh(high){
+  const o=mb(),wood=M.wood,iron=M.leather,bronze=M.gold,b=B.rleg;
+  const box=(p,s,m=wood)=>o.box(p,s,b,m),rod=(a,z,r,m=wood,n=5)=>o.limb(a,z,r,r,n,b,m);
+  for(const side of [-1,1]){
+    const x=side*.9,r=high?.43:.69;
+    for(const z of high?[-1.1,1.1]:[0]){
+      rod([x-.12,r,z],[x+.12,r,z],r,iron,10);
+      rod([x-.14,r,z],[x+.14,r,z],r*.83,wood,9);
+      rod([x-.19,r,z],[x+.19,r,z],.14,bronze,6);
+      if(!high)for(let i=0;i<3;i++){
+        const a=Math.PI*i/3,y=Math.sin(a)*.57,d=Math.cos(a)*.57;
+        rod([side*1.05,r-y,z-d],[side*1.05,r+y,z+d],.049,iron,4)}}
+    if(high){
+      box([side*.65,.63,0],[.25,.28,3.55]);box([side*.65,1.43,.35],[.24,1.8,.24]);
+      rod([side*.65,.7,-1.42],[side*.65,2.12,.35],.13,wood,4)}
+    else rod([side*.5,1,.62],[side*.34,.17,-2.15],.22,wood,4)}
+  if(high){
+    for(const z of [-1.1,1.1])box([0,.48,z],[1.85,.22,.24],iron);
+    rod([-.9,1.93,.35],[.9,1.93,.35],.18,iron);
+    rod([0,1.15,1.45],[0,3.45,-1.58],.18,wood,4);
+    box([0,1.1,1.3],[.88,.65,.68]);box([0,3.43,-1.58],[.95,.23,.88],iron);
+    o.ell([0,3.72,-1.58],[.37,.35,.37],6,3,b,M.steel)}
+  else{
+    box([0,.73,0],[1.95,.24,.26],iron);box([0,.3,-1.65],[1,.22,.36]);
+    o.limb([0,1.09,-1.15],[0,1.49,1.86],.49,.34,10,b,bronze);
+    for(const z of [-.94,-.25,1.74]){
+      const y=1.24+z*.133;rod([0,y,z-.09],[0,y+.025,z+.09],z>0?.416:.52,iron,10)}
+    rod([0,1.48,1.83],[0,1.5,1.91],.26,iron,10)}
+  rod([-.63,.5,-1],[-.63,2.75,-1],.044,wood,4);
+  o.tri([-.63,2.7,-1],[-.63,2.08,-1],[-.66,2.35,-2.23],b,M.flag);
+  o.tri([-.63,2.7,-1],[-.66,2.35,-2.23],[-.63,2.08,-1],b,M.flag);
+  return o.v}

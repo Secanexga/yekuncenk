@@ -56,3 +56,6 @@
 #legb .kart button.kacis,#legb .kart button.yay{position:absolute;z-index:2;left:2px;top:calc(var(--u)*20);display:flex;align-items:center;padding:1px 3px;font-size:max(10px,calc(var(--u)*12))}
 #legb .yay svg{width:1.2em;height:1.2em}#legb .kart button:disabled{opacity:.55;cursor:default}
 #legb .kart button.kacis{left:auto;right:2px;top:calc(var(--u)*43)}
+
+#legb .kart .makine{display:grid;place-items:center;color:#f9d18a;background:radial-gradient(ellipse at 50% 32%,#48556a,#0b182b 80%)}
+#legb .makine svg{width:68%;margin-top:-18%;filter:drop-shadow(0 2px 2px #040b14)}

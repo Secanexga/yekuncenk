@@ -92,6 +92,7 @@ void main(){p=aP;n=aN;int b=int(aB.x+.5),m=int(aB.y+.5);
  float di=length(iA.xyz-uEye);{float g=dot(k,vec3(.3,.55,.15));k=mix(vec3(g)*vec3(1.05,1.,.93),k,mix(1.,solo?.92:.68,uSm))*mix(1.,solo?.95:.8,uSm);}
  if(!solo&&m<5)k=mix(k,SF*.95,((m==1?.22:0.)+(dr?.3+.2*aC.w:mix(.6,.38,uSm)))*smoothstep(18.,75.,di));
  k*=(.8+.34*fract(sd*13.))*(1.+mix(1.5,.18,uSm)*smoothstep(22.,75.,di));if(iC.z>0.)k*=mix(1.,.45,min(iC.z,1.));
+ if(uK==9){if(m==8)k=vec3(iB.x,iB.w,iC.x);else if(m==10)k=vec3(.61,.37,.13);else if(m==4)k=vec3(.11,.09,.075);else if(m==1)k=vec3(.34,.32,.29);}
  vC=k;vN=n;vW=p;vA=vec2(mix(.3,1.,smoothstep(.1,hgt,ly)),float(m));gl_Position=hide?vec4(2,2,2,1):uVP*vec4(p,1);}`;
 //@men
 const pMen=prog(MEN_V,FRAG_LIT);
