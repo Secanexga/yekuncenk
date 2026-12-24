@@ -63,3 +63,7 @@
 #legb .deger .st span{color:#d9bd86}#legb .deger .st b{text-align:right;color:#fff}#legb .deger .st b.az{color:#ff9c90}#legb .deger .st b.cok{color:#8cefdf}
 #legb .deger .st i{display:block;position:relative;height:calc(var(--u)*7);background:#25323f}#legb .deger .st i u{display:block;height:100%;background:#dba94e;text-decoration:none}#legb .deger .st i u.cz{background:linear-gradient(#7df3e0,#36b5a5)}
 #legb .deger ul{list-style:none;margin:0;padding:5px 0 0;border-top:1px solid #c4955255}#legb .deger li{margin:0 0 2px;color:#f0e2c4}#legb .deger li.kotu{color:#ff9c90}#legb .deger li.iyi{color:#8cefdf}#legb .deger li kbd{display:inline-grid;margin-right:4px}
+#legb .surd{display:flex;justify-content:center;align-items:center;gap:calc(var(--u)*18);margin:calc(var(--u)*4) auto 0;width:max-content;max-width:100%;padding:calc(var(--u)*5) calc(var(--u)*16);background:#0d1a2be0;border:1px solid #8d6426;border-radius:3px;font:600 calc(var(--u)*16)/1.2 var(--al);color:#f0e2c0}
+#legb .surd[hidden]{display:none}
+#legb .surd b{color:#ffe2a6}#legb .surd .kotu b{color:#ff8b73}#legb .surd .iyi b{color:#6fe3cf}
+#legb .surd button{pointer-events:auto;font:600 calc(var(--u)*15)/1.1 var(--al);padding:calc(var(--u)*4) calc(var(--u)*10);color:#ffe9bd;background:#1d3a5a;border:1px solid #c79a45;border-radius:3px;cursor:pointer}

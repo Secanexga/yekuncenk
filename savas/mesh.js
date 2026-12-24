@@ -57,12 +57,13 @@ function terrain(sc){const keep=_s;seedRng((S.spec.arazi||S.spec.seed||7)+99);co
   const nrm=(x,z)=>{const e=1,a=height(x-e,z)-height(x+e,z),b=height(x,z-e)-height(x,z+e),l=Math.hypot(a,2*e,b);return[a/l,2*e/l,b/l]};
   // siperin altındaki seyrek ızgara çöker, yerini aşağıdaki sık şerit alır
   const cok=(x,z)=>HAT.some(h=>{const f=hatF(h,x,z);return!h.araba&&f>-3.4&&f<6.6&&Math.abs(hatL(h,x,z))<h.L-.2})?1.6:0;
-  const VX=[];for(let i=0;i<=NX;i++)for(let j=0;j<=NZ;j++)VX.push([xs[i],height(xs[i],zs[j])-cok(xs[i],zs[j]),zs[j],...nrm(xs[i],zs[j]),0,M.ground]);
+  const surA=(x,z)=>{if(!SUR)return 0;const s=surS(z);return s>-4&&s<2.4&&Math.abs(x)>=5?surY(x,z):0};
+  const VX=[];for(let i=0;i<=NX;i++)for(let j=0;j<=NZ;j++)VX.push([xs[i],height(xs[i],zs[j])-cok(xs[i],zs[j])-surA(xs[i],zs[j]),zs[j],...nrm(xs[i],zs[j]),0,M.ground]);
   const V=(i,j)=>{const a=VX[i*(NZ+1)+j];for(let k=0;k<8;k++)o.push(a[k])};
   for(let i=0;i<NX;i++)for(let j=0;j<NZ;j++){V(i,j);V(i,j+1);V(i+1,j+1);V(i,j);V(i+1,j+1);V(i+1,j)}
   const m=mb(),grass={col:1200,kar:1800,dag:4500,kiyi:3500,gece:7000}[sc]||9000;
   for(let i=0;i<grass;i++){const x=rr(-120,120),z=rr(-95,75),h=height(x,z),s=rr(.12,.4),a=rr(0,3.14),c=Math.cos(a)*.05,q=Math.sin(a)*.05,l=rr(-.12,.12);
-    if(IRM&&Math.abs(z-irmZ(x))<IRM.en)continue;m.v.push(x-c,h,z-q,0,1,0,1,M.ground,x+c,h,z+q,0,1,0,1,M.ground,x+l,h+s,z+l,0,1,0,2,M.ground)}
+    if(IRM&&Math.abs(z-irmZ(x))<IRM.en||SUR&&Math.abs(surS(z)-1)<5)continue;m.v.push(x-c,h,z-q,0,1,0,1,M.ground,x+c,h,z+q,0,1,0,1,M.ground,x+l,h+s,z+l,0,1,0,2,M.ground)}
   const pl=S.spec.place||{},wd=(x,z)=>.5+.5*Math.sin(x*.034+1.7)*Math.cos(z*.041+.4)+.25*Math.sin(x*.09+z*.07),wet=(x,z)=>IRM&&Math.abs(z-irmZ(x))<IRM.en+2||RIV&&Math.abs(x-rivX(z))<22,out=(x,z)=>!((Math.abs(x)<126&&z<115&&z>-128)||(Math.abs(x+20)<46&&z<230&&z>-200)||sc==='kiyi'&&z>92||wet(x,z));
   const nt=({col:40,orman:950,dag:260,kiyi:150,gece:300}[sc]||330)*(pl.trees!=null?.15+pl.trees*1.7:1)|0,palm=sc==='kiyi'||sc==='col';
   for(let i=0;i<nt;i++){let x,z,n=0;do{x=rr(-300,300);z=rr(-230,330);n++}while(n<60&&(!out(x,z)||wd(x,z)<(sc==='orman'?.35:.8)));
@@ -87,10 +88,42 @@ function terrain(sc){const keep=_s;seedRng((S.spec.arazi||S.spec.seed||7)+99);co
   if(RIV){const y=-1.75;let p=null;for(let z=-140;z<610;z+=7){const x=rivX(z),d=(rivX(z+2)-rivX(z-2))/4,l=Math.hypot(1,d),w=(17+z*.012)*l,q=[[x+w,y,z],[x-w,y,z]];if(p)m.quad(p[0],p[1],q[1],q[0],0,M.water);p=q}}
   const ns={dag:90,col:40,kiyi:24}[sc]||12;for(let i=0;i<ns;i++){let x,z;do{x=rr(-200,200);z=rr(-220,210)}while(!out(x,z));const r=rr(1,sc==='dag'?7:3);m.ell([x,height(x,z)+r*.2,z],[r*rr(.7,1.3),r*rr(.5,1.1),r*rr(.7,1.3)],6,4,0,M.stone)}
   if(sc==='kiyi'){const y=-3.2;m.quad([-520,y,105],[-520,y,560],[520,y,560],[520,y,105],0,M.water)}
-  if(S.spec.walls&&S.spec.attacker!=null){const back=S.spec.attacker===1,cx=back?0:sc==='kiyi'?-70:-20,cz=back?-172:sc==='kiyi'?96:205,ch=height(cx,cz)-1,t=S.spec.walls;const bx=(x,y,z,a,b,c)=>m.box([cx+x,ch+y+b/2,cz+z],[a,b,c],0,M.stone),k=.7+t*.15;
+  if(SUR)sehir(m);
+  if((S.spec.walls||SUR)&&S.spec.attacker!=null){const back=S.spec.attacker===1,cx=back?0:sc==='kiyi'?-70:-20,cz=back?-172:sc==='kiyi'?96:205,ch=height(cx,cz)-1,t=S.spec.walls||SUR.sv;const bx=(x,y,z,a,b,c)=>m.box([cx+x,ch+y+b/2,cz+z],[a,b,c],0,M.stone),k=.7+t*.15;
   bx(0,0,0,58,11*k,4);for(let i=-9;i<=9;i++)bx(i*3.1,11*k,0,1.6,1.6,4);
   for(const[x,h0,w]of[[-29,19,8],[29,19,8],[-7,17,7],[7,17,7],[2,31,11]]){const h=h0*k;bx(x,0,x===2?(back?-12:12):0,w,h,w);const zz=x===2?(back?-12:12):0;for(const i of[-1,0,1])bx(x+i*w*.4,h,zz,w*.2,1.8,w);m.limb([cx+x,ch+h+1,cz+zz],[cx+x,ch+h+w,cz+zz],w*.42,.05,6,0,M.stone)}}
   _s=keep;const r=new Float32Array(o.length+m.v.length);r.set(o);r.set(m.v,o.length);return r}
+
+// Surun ardındaki evler ve meydanın taşları (duvarın kendisi S.esya içindedir)
+function sehir(m){const ev=(x,z)=>{const h=height(x,z)-.4,w=rr(5,8),d=rr(5,8),b=rr(3,5.5),a=x>0?1:-1,p=(i,y,j)=>[x+i*w/2,h+y,z+j*d/2],k=b+rr(1.6,2.6);m.box([x,h+b/2,z],[w,b,d],0,M.stone);
+    m.quad(p(-1.12,b-.1,1.12),p(1.12,b-.1,1.12),p(1.12,k,0),p(-1.12,k,0),0,M.wood);m.quad(p(1.12,b-.1,-1.12),p(-1.12,b-.1,-1.12),p(-1.12,k,0),p(1.12,k,0),0,M.wood);m.tri(p(1,b,1),p(1,b,-1),p(1,k-.2,0),0,M.stone);m.tri(p(-1,b,-1),p(-1,b,1),p(-1,k-.2,0),0,M.stone);
+    m.box([x+a*w*.2,h+1.1,z-SUR.sd*d/2],[1.1,2.2,.15],0,M.leather)};
+  for(let i=0;i<46;i++)ev(rr(-120,120),surZ((SUR.sd>0?90:106)+rr(0,34)));for(let i=0;i<26;i++)ev((i%2?1:-1)*rr(119,146),surZ(rr(24,96)));
+  const q=SUR.meydan;for(let i=0;i<16;i++){const a=i*PI/8,x=q.x+Math.sin(a)*q.r,z=q.z+Math.cos(a)*q.r,h=height(x,z);m.limb([x,h-.2,z],[x,h+.8,z],.28,.2,6,0,M.stone)}
+  const h=height(q.x,q.z);m.limb([q.x,h-.2,q.z],[q.x,h+.5,q.z],1.7,1.7,10,0,M.stone);m.limb([q.x,h,q.z],[q.x,h+2.6,q.z],.35,.25,7,0,M.stone);m.ell([q.x,h+2.7,q.z],[.6,.3,.6],8,4,0,M.stone)}
+// Surun 8 metrelik parçası; dış yüzü +z. Yürüme yolu H yüksekliğinde
+function surMesh(kirik){const o=mb(),b=B.rleg,H=SUR.H,T=M.stone,box=(p,s,m=T)=>o.box(p,s,b,m);
+  if(kirik){const y=lz=>H*.96*sst(-9,-1.6,1-lz),n=9,g=[-4,-2.4,-.8,.8,2.4,4],yy=(x,i)=>{const lz=2.6+i*7.6/n;return[x,Math.max(-.2,y(lz)+(i&&i<n?Math.sin(x*3+i*2)*.12:0)),lz]};
+    for(let i=0;i<n;i++)for(let j=0;j<5;j++)o.quad(yy(g[j],i+1),yy(g[j+1],i+1),yy(g[j+1],i),yy(g[j],i),b,T);
+    box([0,H*.48,-.6],[8,H*.96,6.2]);for(const s of[-1,1]){box([s*3.7,H+.2,.6],[.9,1.1,3]);box([s*3.9,H*.8,2.9],[.7,H*.7,1])}
+    for(let i=0;i<22;i++){const x=Math.sin(i*7.3)*3.9,lz=3+((i*2.7)%7.4),r=.3+(i%4)*.16;o.ell([x,Math.max(0,y(lz))+r*.4,lz],[r*1.3,r*.8,r],5,3,b,T)}return o.v}
+  box([0,H/2,-.6],[8,H,6.2]);box([0,.5,-.4],[8,1,6.9]);box([0,H-.35,.1],[8,.28,5.1]);
+  for(let i=0;i<4;i++)box([-3+i*2,H+.62,2.15],[1.15,1.25,.7]);box([0,H+.2,2.15],[8,.4,.6]);
+  for(let i=0;i<9;i++){const x=((i*3.7)%7)-3.4,y=1.3+((i*1.9)%(H-2.2));box([x,y,2.53],[1.1,.5,.12])}
+  for(const x of[-2,2])box([x,H-1.7,2.55],[.18,.95,.1],M.leather);return o.v}
+// Kapı: iki kule arası kemer. hal: 0 kapalı, 1 açık, 2 kırık
+function kapiMesh(hal){const o=mb(),b=B.rleg,H=SUR.H,T=M.stone,box=(p,s,m=T)=>o.box(p,s,b,m),U=H+3.4;
+  for(const s of[-1,1]){box([s*6.8,U/2,-4],[3.6,U,16.2]);box([s*6.8,.6,3.6],[4,1.2,1.4]);box([s*6.8,U-.5,-4],[4,.35,16.6]);for(let i=0;i<8;i++)box([s*(i%2?8.3:5.3),U+.5,4-(i>>1)*4.9],[.8,1,1.1]);for(const x of[-1,0,1])box([s*6.8+x*1.35,U+.5,4],[.8,1,.7]);
+    for(const y of[3,6.2])box([s*6.8,y,4.15],[.22,1.1,.1],M.leather);o.limb([s*6.8,U,3],[s*6.8,U+3.2,3],.08,.05,5,b,M.wood);o.quad([s*6.8,U+3.1,3],[s*6.8+1.9,U+2.8,3.1],[s*6.8+1.7,U+1.9,3.1],[s*6.8,U+2,3],b,M.flag);o.quad([s*6.8,U+3.1,2.98],[s*6.8,U+2,2.98],[s*6.8+1.7,U+1.9,3.08],[s*6.8+1.9,U+2.8,3.08],b,M.flag)}
+  const A=4.4;box([0,(A+H+.6)/2+.4,.2],[10.2,H+.6-A+.2,4.8]);for(let i=0;i<5;i++)box([-4+i*2,H+1.6,2.2],[1.15,1.2,.7]);
+  for(const s of[-1,1]){o.quad([s*5,A-1.4,2.55],[s*5,A+.6,2.55],[s*2.4,A+.6,2.55],[s*3.6,A-.1,2.55],b,T);o.quad([s*3.6,A-.1,2.55],[s*2.4,A+.6,2.55],[s*5,A+.6,2.55],[s*5,A-1.4,2.55],b,T)}
+  if(hal===2){for(let i=0;i<12;i++){const x=Math.sin(i*5.1)*4,z=2+Math.cos(i*3.3)*3.4,a=i*.9;o.limb([x,.12,z],[x+Math.cos(a)*1.9,.2+(i%3)*.12,z+Math.sin(a)*1.9],.16,.1,4,b,M.wood)}return o.v}
+  for(const s of[-1,1]){if(hal){box([s*4.75,2.2,-.4],[.3,4.3,4.7],M.wood);for(const y of[.9,2.2,3.5])box([s*4.57,y,-.4],[.08,.22,4.7],M.steel)}
+    else{box([s*2.5,2.2,2.05],[4.94,4.4,.34],M.wood);for(const y of[.8,2.1,3.4])box([s*2.5,y,2.27],[4.8,.26,.1],M.steel);for(let i=0;i<4;i++)box([s*(.7+i*1.2),2.2,2.25],[.08,4.2,.05],M.leather)}}
+  if(!hal)box([0,2.1,1.7],[8.4,.34,.3],M.wood);return o.v}
+function kuleMesh(){const o=mb(),b=B.rleg,H=SUR.H+4.4,T=M.stone;o.limb([0,0,4.6],[0,H,4.6],3.5,3.1,12,b,T);o.limb([0,H,4.6],[0,H+.7,4.6],3.7,3.7,12,b,T);
+  for(let i=0;i<9;i++){const a=i*.698;o.box([Math.sin(a)*3.25,H+1.2,4.6+Math.cos(a)*3.25],[.95,1.1,.95],b,T)}for(let i=0;i<5;i++){const a=(i-2)*.7;o.box([Math.sin(a)*3.32,H-2,4.6+Math.cos(a)*3.32],[.2,1.1,.2],b,M.leather)}
+  o.limb([0,H+.6,4.6],[0,H+5.4,4.6],.1,.06,5,b,M.wood);for(const k of[.02,-.02])o.quad([0,H+5.2,4.6+k],[2.1,H+4.8,4.7+k],[1.9,H+3.8,4.7+k],[0,H+3.9,4.6+k],b,M.flag);return o.v}
 
 // Zincirli savaş arabası; uzun yanı düşmana (+z) bakar. kirik: devrilmiş enkazı
 function arabaMesh(kirik){

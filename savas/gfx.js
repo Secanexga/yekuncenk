@@ -88,8 +88,8 @@ function parcaKoy(b,x,y,z,yaw,c){const a=b.a,n=b.n;a[n]=x;a[n+1]=y;a[n+2]=z;a[n+
 for(const p of S.toplar){
   const high=p.u.gun.high;if(guns.has(high))continue;
   guns.set(high,parcaEkle(gunMesh(high),S.toplar.length))}
-const ESYA={araba:()=>arabaMesh(false),araba_kirik:()=>arabaMesh(true)},esyaB={};
-for(const e of S.esya)for(const k of[e.tur,e.tur+'_kirik'])if(ESYA[k]&&!esyaB[k])esyaB[k]=parcaEkle(ESYA[k](),S.esya.length);
+const ESYA={araba:()=>arabaMesh(false),araba_kirik:()=>arabaMesh(true),sur:()=>surMesh(false),sur_kirik:()=>surMesh(true),kapi:()=>kapiMesh(0),kapi_acik:()=>kapiMesh(1),kapi_kirik:()=>kapiMesh(2),kule:()=>kuleMesh()},esyaB={};
+for(const e of S.esya)for(const k of[e.tur,e.tur+'_kirik',e.tur+'_acik'])if(ESYA[k]&&!esyaB[k])esyaB[k]=parcaEkle(ESYA[k](),S.esya.length);
 const STAT=vaoOf(terrain(S.spec.scene));let idata=new Float32Array(4096*12);
 const QB=gl.createBuffer(),qv=gl.createVertexArray();gl.bindVertexArray(qv);gl.bindBuffer(gl.ARRAY_BUFFER,QB);[[3,0],[4,12],[3,28]].forEach(([n,o],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,40,o)});gl.bindVertexArray(null);
 // --- kamera
@@ -156,7 +156,7 @@ let ESKI=false;function drawScene(al,time,decals){const asc=G.skin==='ascii',sm=
   for(const p of S.toplar)if(p.placed){
     const x=p.px+(p.x-p.px)*al,z=p.pz+(p.z-p.pz)*al;
     parcaKoy(guns.get(p.u.gun.high),x,height(x,z),z,p.pyaw+wrap(p.yaw-p.pyaw)*al,COLS[p.u.team])}
-  for(const e of S.esya){const b=esyaB[e.hp>0?e.tur:e.tur+'_kirik'];if(b)parcaKoy(b,e.x,height(e.x,e.z),e.z,e.yaw,COLS[e.team])}
+  for(const e of S.esya){const b=esyaB[e.hp<=0?e.tur+'_kirik':e.acik?e.tur+'_acik':e.tur];if(b)parcaKoy(b,e.x,SUR?yer0(e.x,e.z)*sst(112,150,Math.abs(e.x)):height(e.x,e.z),e.z,e.yaw,COLS[e.team])}
   let off=0;const jobs=[];LK.forEach((k,i)=>k.b.forEach((b,l)=>{if(b.n){if(off+b.n>idata.length){const q=new Float32Array((off+b.n)*2);q.set(idata.subarray(0,off));idata=q}idata.set(b.a.subarray(0,b.n),off);jobs.push([k,l,off*4,b.n/12]);off+=b.n}}));
   gl.bindBuffer(gl.ARRAY_BUFFER,IB);gl.bufferData(gl.ARRAY_BUFFER,idata.subarray(0,off),gl.STREAM_DRAW);
   for(const P of[pMen,pFig,pHul,...(pAtl?[pAtl,pAth]:[]),...(pCan?[pCan,pCah]:[])]){gl.useProgram(P.p);gl.uniformMatrix4fv(P.u.uVP,false,C.m);gl.uniform3fv(P.u.uEye,C.p);gl.uniform1f(P.u.uT,time);gl.uniform1f(P.u.uSm,sm);gl.uniform3fv(P.u['uSc[0]'],SCU)}
