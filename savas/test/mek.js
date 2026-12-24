@@ -8,6 +8,7 @@ const LISTE=[
  {ad:'bitis',mek:{bitis:{tur:'dayan',taraf:0,an:75}},ozel(){
    const s=kur({bitis:{tur:'baris',an:5,karart:true}}),u=s.reds[0];u.rout=true;u.men[0].gone=true;u.alive--;
    adim(6);const r=c.result();T('barış ve dönüş',r.baris&&r.sides[0].regiments.find(a=>a.id===u.rid).n===u.n0&&Math.abs(r.time-5)<.001);
+   T('barışta titreme yok',s.men.every(m=>m.px===m.x&&m.pz===m.z&&m.pyaw===m.yaw));
    for(const taraf of [0,1]){kur({bitis:{tur:'dayan',taraf,an:3}});adim(4);T('dayan '+taraf,c.result().winner===taraf)}}},
  {ad:'urkme',mek:{urkme:{kim:['canavar','suvari']}},ozel(){
    const s=kur({urkme:{kim:['a5','a8'],sure:1}}),u=s.units.find(o=>o.rid==='a5'),v=s.units.find(o=>o.rid==='a8'),z=u.z;

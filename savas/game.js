@@ -46,7 +46,7 @@ function mapGo(e){const p=fromMap(e);goal.x=p[0];goal.z=p[1];clampV(goal)}
 function altDrag(base,btn){const s=mine().map(u=>({u,x:u.x,z:u.z,yaw:u.yaw,files:u.files})),n=s.length;return{k:'alt',btn,...base,s,cx:s.reduce((a,o)=>a+o.x,0)/n,cz:s.reduce((a,o)=>a+o.z,0)/n,g:ground(ptr.x,ptr.y),mx:0,mz:0,rot:0}}
 function altMove(d,e,dx){if(e.ctrlKey||e.metaKey){d.rot=wrap(d.rot-dx*.008);d.turn=true;return}const g=ground(ptr.x,ptr.y);if(!g[2])return;if(d.turn||!d.g[2]){d.turn=false;d.g=g;return}d.mx+=g[0]-d.g[0];d.mz+=g[1]-d.g[1];d.g=g}
 const altMoved=d=>Math.hypot(d.mx,d.mz)>1||Math.abs(d.rot)>.03;
-function altPlan(d=drag){const s=Math.sin(d.rot),c=Math.cos(d.rot),L=d.s.filter(o=>fighting(o.u)).map(o=>{const x=o.x-d.cx,z=o.z-d.cz;return{u:o.u,x:d.cx+d.mx+x*c+z*s,z:d.cz+d.mz-x*s+z*c,yaw:wrap(o.yaw+d.rot),files:o.files}});if(!L.length)return L;
+function altPlan(d=drag){const s=Math.sin(d.rot),c=Math.cos(d.rot),L=d.s.filter(o=>!o.u.team&&fighting(o.u)).map(o=>{const x=o.x-d.cx,z=o.z-d.cz;return{u:o.u,x:d.cx+d.mx+x*c+z*s,z:d.cz+d.mz-x*s+z*c,yaw:wrap(o.yaw+d.rot),files:o.files}});if(!L.length)return L;
   // alan sınırında birlikler tek tek değil topluca kaydırılır, düzen korunur
   const fit=(k,a,b)=>{const lo=Math.min(...L.map(o=>o[k])),hi=Math.max(...L.map(o=>o[k])),m=lo<a?a-lo:hi>b?b-hi:0;for(const o of L)o[k]+=m};fit('x',-FX,FX);fit('z',FZ0,FZ1);return L}
 on(window,'mousemove',e=>{setPtr(e);ptr.ui=e.target!==cv;const d=drag;if(!d)return;const dx=e.clientX-d.lx,dy=e.clientY-d.ly;d.lx=e.clientX;d.ly=e.clientY;

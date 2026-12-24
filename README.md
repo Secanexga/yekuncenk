@@ -67,4 +67,4 @@ Her mekanik bir anahtardır. Anahtar yoksa mekanik yoktur ve savaş eskisiyle **
 | `kusatma` | `{taraf:1, z:30, kapi:[{x:0}], merdiven:3, kocbasi:true}` |
 | `gemi` | `[{taraf:0, kim:['a0','a1'], an:20, x:-30}]` |
 
-`taraf`: 0 ya da 1. `kim`: alay kimlikleri (`regiments[].id`) ya da sınıf adları. `an`: saniye. Hazır yardımcılar: `mekL('top')` her zaman dizi verir, `mekKim(kayit, alay)` kaydın o alayı kapsayıp kapsamadığını söyler.
+`taraf`: 0 ya da 1. `takviye` ve `safDegis` kayıtlarında `kim` yazılmalıdır. `kim`: alay kimlikleri (`regiments[].id`) ya da sınıf adları. `an`: saniye. Hazır yardımcılar: `mekL('top')` her zaman dizi verir, `mekKim(kayit, alay)` kaydın o alayı kapsayıp kapsamadığını söyler.
