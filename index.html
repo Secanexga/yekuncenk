@@ -80,10 +80,10 @@ body,button{font-family:"Alegreya Sans","Segoe UI",sans-serif}
 #mk{padding:12px 13px;position:relative;cursor:pointer;display:grid;gap:6px;text-align:center}#mk h3{color:var(--go);font-size:21px;padding:0 16px}#mk .res{height:clamp(96px,calc(21*var(--vh,1vh)),206px);background:#0b1728 center 30%/cover;border:1px solid #c49552;box-shadow:inset 0 0 26px #000a}#mk small{color:#d9bd86;font-size:13.500px}#mk p{margin:0;font-size:14px;line-height:1.28;text-align:left}#mk.ac{cursor:default;max-height:calc(62*var(--vh,1vh));overflow:auto;scrollbar-width:thin}#mk .kp{position:absolute;right:7px;top:7px;padding:0 7px;line-height:22px;font-size:16px;background:none;border:0;box-shadow:none;color:#d9bd86}
 #say{bottom:250px}.win h1,.win h2{font-weight:700}h1,h2,h3,h4{font-weight:700}
 .lab{font-family:"Alegreya Sans","Segoe UI",sans-serif;border-radius:2px;background:#101e32dd;border-color:#c4955280}.ct.me{border-color:#ffcf72}.ar{background:var(--c)}.si{background:#12403ddd}.my{background:#5a1f16e6}
-#fps{right:auto;left:4px;top:calc(var(--h) + 2px);bottom:auto}
+#fps{right:auto;left:calc(282px*var(--z,1));top:calc(var(--h) + 14px);bottom:auto;z-index:1;padding:4px 7px;border-radius:3px;background:#0b1728d9;color:#ffe9bf;font-size:12px}#fps:empty{display:none}
 body:has(#modal:not([hidden])) #say{bottom:4px}
 /* Küçük ekran: bilgisayardaki arayüz aynen kalır, bütünüyle küçülür (olcek() ölçüyü verir) */
-.kucuk #hud,.kucuk #modal{position:fixed;left:0;top:0;right:auto;bottom:auto;width:calc(100vw/var(--z));height:calc(100vh/var(--z));transform:scale(var(--z));transform-origin:0 0}.kucuk #hud{pointer-events:none}.kucuk #hud>*{pointer-events:auto}.kucuk #hud>#br{pointer-events:none}.kucuk #br>*{pointer-events:auto}.kucuk #hud>#toasts,.kucuk #hud>#tip{pointer-events:none}.kucuk #say{zoom:var(--z)}.kucuk #fps{top:calc(68px*var(--z))}
+.kucuk #hud,.kucuk #modal{position:fixed;left:0;top:0;right:auto;bottom:auto;width:calc(100vw/var(--z));height:calc(100vh/var(--z));transform:scale(var(--z));transform-origin:0 0}.kucuk #hud{pointer-events:none}.kucuk #hud>*{pointer-events:auto}.kucuk #hud>#br{pointer-events:none}.kucuk #br>*{pointer-events:auto}.kucuk #hud>#toasts,.kucuk #hud>#tip{pointer-events:none}.kucuk #say{zoom:var(--z)}.kucuk #fps{top:calc(76px*var(--z))}
 
 /* Ana menü: Fatih'in görseli (gor/menu.py parçaları çıkarır). --k resmin, --m içeriğin ölçüsü; ikisi de 1344x756'lık çizime göre */
 #kapak{display:none;position:fixed;inset:0;z-index:4;--k:max(calc(100vw/1344),calc(100vh/756));--m:min(calc(100vw/1344),calc(100vh/756));background:#1c2a3f}#slayt i{position:absolute;inset:0;background:left center/cover;opacity:0;transition:opacity 2.8s ease-in-out}#slayt i.on,#slayt i:only-child{opacity:1}.menude #kapak{display:block}
@@ -234,23 +234,23 @@ const KAF=(()=>{
 // [bölge adı, ev sahibi hizip, iklim, [[ad, gerçek ad, boylam, enlem, kaynak], ...]] ilk şehir bölge başkenti
 const P=[
 ['Trakya','vampir','cayir',[['Adrianople','Edirne',26.62,41.62,'sarap'],['Fortyshand','Kırklareli',27.35,41.78,'kereste'],['Tabbymount','Tekirdağ',27.35,41.08,'tahil']]],
-['Boğaz',null,'cayir',[['Constantinople','İstanbul',28.72,41.17,'ipek'],['Hugehand','Kocaeli',30.05,40.83,'demir'],['Prusa','Bursa',29.15,40.12,'ipek']]],
-['Truva Yöresi',null,'cayir',[['Bowlcastle','Çanakkale',26.75,40.0,'sarap'],['Fishprison','Balıkesir',27.95,39.62,'balik'],['Quinceton','Ayvalık',27.0,39.32,'balik']]],
-['Ege','deniz','cayir',[['Smyrna','İzmir',27.4,38.36,'inci'],['Magnesia','Manisa',28.1,38.68,'sarap'],['Basement','Bodrum',27.75,37.2,'balik']]],
-['Likya','pegasus','dag',[['Attalia','Antalya',30.72,37.05,'at'],['Conquestia','Fethiye',29.35,36.8,'kereste'],['Seaville','Denizli',29.12,37.78,'pamuk']]],
-['Frigya',null,'cayir',[['Oldcity','Eskişehir',30.5,39.72,'tahil'],['Opium Blackcastle','Afyonkarahisar',30.5,38.75,'mermer'],['Servantville','Uşak',29.35,38.75,'pamuk']]],
-['Köroğlu Dağları',null,'orman',[['Fullton','Bolu',31.6,40.68,'at'],['Flatly','Düzce',31.05,41.0,'kereste'],['Saffronpolis','Safranbolu',32.65,41.2,'baharat']]],
+['Boğaz',null,'cayir',[['Constantinople','İstanbul',28.72,41.17,'ipek'],['Hugehand','Kocaeli',30.05,40.83,'demir'],['Prusa','Bursa',28.86,40.22,'ipek']]],
+['Truva Yöresi',null,'cayir',[['Bowlcastle','Çanakkale',26.51,40.22,'sarap'],['Fishprison','Balıkesir',27.95,39.62,'balik'],['Quinceton','Ayvalık',26.77,39.3,'balik']]],
+['Ege','deniz','cayir',[['Smyrna','İzmir',27.16,38.39,'inci'],['Magnesia','Manisa',27.43,38.7,'sarap'],['Basement','Bodrum',27.56,37.17,'balik']]],
+['Likya','pegasus','dag',[['Attalia','Antalya',30.82,36.87,'at'],['Conquestia','Fethiye',29.35,36.8,'kereste'],['Seaville','Denizli',28.99,37.88,'pamuk']]],
+['Frigya',null,'cayir',[['Oldcity','Eskişehir',30.43,39.81,'tahil'],['Opium Blackcastle','Afyonkarahisar',30.5,38.75,'mermer'],['Servantville','Uşak',29.39,38.59,'pamuk']]],
+['Köroğlu Dağları',null,'orman',[['Fullton','Bolu',31.6,40.68,'at'],['Flatly','Düzce',31.08,40.83,'kereste'],['Saffronpolis','Safranbolu',32.65,41.2,'baharat']]],
 ['Ankara Ovası',null,'cayir',[['Angora','Ankara',32.8,39.92,'pamuk'],['Lordsmarket','Beypazarı',31.9,40.12,'tahil'],['Brokencastle','Kırıkkale',33.6,39.8,'demir']]],
-['Konya Ovası',null,'cayir',[['Iconium','Konya',32.5,37.9,'tahil'],['Lordscity','Beyşehir',31.95,37.72,'balik'],['Whitepalace','Aksaray',33.98,38.3,'tuz']]],
-['Kapadokya','iskelet','dag',[['Caesarea','Kayseri',35.45,38.72,'mermer'],['Newcity','Nevşehir',34.7,38.62,'sarap'],['Countrycity','Kırşehir',34.15,39.15,'at']]],
-['Çukurova',null,'cayir',[['Namemother','Adana',35.33,37.02,'pamuk'],['Myrtle','Mersin',34.5,36.88,'balik'],['Ottomania','Osmaniye',36.25,37.1,'tahil']]],
-['Orta Karadeniz',null,'orman',[['Amisus','Samsun',36.2,41.18,'balik'],['Slapton','Tokat',36.55,40.3,'demir'],['Armytown','Ordu',37.85,40.85,'kereste']]],
-['Dev Yurdu','dev','dag',[['Richburt','Bayburt',40.2,40.25,'demir'],['Trebizond','Trabzon',39.7,40.88,'kereste'],['Silverhouse','Gümüşhane',39.4,40.42,'altin']]],
-['Kaf Dağı',null,'kar',[['Snowton','Kars',43.05,40.6,'altin'],['Plusvin','Artvin',41.85,41.15,'kereste'],['Arzenrome','Erzurum',41.3,39.92,'at']]],
-['Ejder Dağları','ejder','kar',[['Minivan','Van',43.65,38.5,'altin'],['Painmount','Ağrı',43.0,39.7,'demir'],['Thousandlakes','Bingöl',40.55,38.9,'at']]],
+['Konya Ovası',null,'cayir',[['Iconium','Konya',32.5,37.9,'tahil'],['Lordscity','Beyşehir',31.74,37.68,'balik'],['Whitepalace','Aksaray',33.98,38.3,'tuz']]],
+['Kapadokya','iskelet','dag',[['Caesarea','Kayseri',35.53,38.8,'mermer'],['Newcity','Nevşehir',34.61,38.7,'sarap'],['Countrycity','Kırşehir',34.22,39.3,'at']]],
+['Çukurova',null,'cayir',[['Namemother','Adana',35.33,37.02,'pamuk'],['Myrtle','Mersin',34.74,36.87,'balik'],['Ottomania','Osmaniye',36.18,37.07,'tahil']]],
+['Orta Karadeniz',null,'orman',[['Amisus','Samsun',36.2,41.18,'balik'],['Slapton','Tokat',36.44,40.12,'demir'],['Armytown','Ordu',37.88,40.93,'kereste']]],
+['Dev Yurdu','dev','dag',[['Richburt','Bayburt',40.2,40.25,'demir'],['Trebizond','Trabzon',39.7,40.88,'kereste'],['Silverhouse','Gümüşhane',39.45,40.52,'altin']]],
+['Kaf Dağı',null,'kar',[['Snowton','Kars',43.05,40.6,'altin'],['Plusvin','Artvin',41.67,41.33,'kereste'],['Arzenrome','Erzurum',41.15,39.91,'at']]],
+['Ejder Dağları','ejder','kar',[['Minivan','Van',43.37,38.49,'altin'],['Painmount','Ağrı',43.0,39.7,'demir'],['Thousandlakes','Bingöl',40.55,38.9,'at']]],
 ['Yukarı Dicle','yigit','col',[['Copperland','Diyarbakır',40.25,37.95,'demir'],['Martinburg','Mardin',40.75,37.3,'baharat'],['Glorious Edessa','Şanlıurfa',38.9,37.15,'baharat']]],
-['Yukarı Fırat',null,'dag',[['Sebastea','Sivas',37.05,39.72,'tuz'],['Apricotia','Malatya',38.2,38.32,'tahil'],['Bronzehand','Tunceli',39.6,39.22,'demir']]],
-['Güney Kapıları',null,'col',[['Veterantep','Gaziantep',37.4,37.05,'baharat'],['Antioch','Hatay',36.3,36.25,'ipek'],['Toughname','Adıyaman',38.15,37.72,'tahil']]]];
+['Yukarı Fırat',null,'dag',[['Sebastea','Sivas',37.05,39.72,'tuz'],['Apricotia','Malatya',38.4,38.49,'tahil'],['Bronzehand','Tunceli',39.58,39.1,'demir']]],
+['Güney Kapıları',null,'col',[['Veterantep','Gaziantep',37.4,37.05,'baharat'],['Antioch','Hatay',36.3,36.25,'ipek'],['Toughname','Adıyaman',38.27,37.68,'tahil']]]];
 const RES={sarap:'Şarap',kereste:'Kereste',tahil:'Tahıl',ipek:'İpek',demir:'Demir',balik:'Balık',inci:'İnci',at:'At',pamuk:'Pamuk',mermer:'Mermer',baharat:'Baharat',tuz:'Tuz',altin:'Altın'};
 // Kadim yerler: lider ya da komutan gidip araştırır
 const SITES=[
@@ -649,7 +649,7 @@ const SNOW=39;
 function checkQuests(){const F=fac(S.you);if(!S.won&&F.alive&&realm(S.you)>=18&&holds(S.you,3)&&holds(S.you,SNOW)){S.won=S.turn;S.ev.push({t:'zafer'})}
   while(S.quest<QUEST.length&&QUEST[S.quest][3]()){const q=QUEST[S.quest],r=q[4];if(r.gold)F.gold+=r.gold;if(r.item)giveItem(S.you,r.item);if(r.trace)giveTrace(S.you);S.ev.push({t:'gorev',i:S.quest});S.quest++}}
 // --- yeni oyun
-function newGame(you,level='kolay',seed=Date.now()%1e9){S={v:1,rng:seed|0,turn:1,you,level,uid:1,order:LEG.playable.slice(),fac:{},city:[],army:[],rel:{},edict:{},site:{},log:[],ev:[],taken:[],quest:0,did:{},wins:0,won:0,stat:{},evt:0};
+function newGame(you,level='kolay',seed=Date.now()%1e9){S={v:1,rng:seed|0,turn:1,you,level,uid:1,order:LEG.playable.slice(),fac:{},city:[],army:[],rel:{},edict:{},site:{},log:[],ev:[],taken:[],quest:0,did:{},wins:0,won:0,stat:{},evt:0,kc:W.city.map(t=>t.c)};
   for(const f of S.order){const p=W.prov.find(p=>p.home===f);S.stat[f]={win:0};S.fac[f]={gold:f===you?LV[level].gold:1100,alive:1,lvl:1,xp:0,pts:f===you?1:0,hp:1,wound:0,skill:{},eq:{},bag:[],anc:[0,0,0],trace:0,tomb:null,lord:null,home:p.cities[0]}}
   for(const t of W.city){const h=W.prov[t.prov].home,k=W.prov[t.prov].cities.indexOf(t.i),own=h&&k<2?h:'harami';S.city.push({own,tier:t.cap?2:1,pop:2,bld:t.cap?{kisla:h?1:0,sur:1,pazar:h?1:0}:{},gar:[],queue:[],siege:null,sad:0,built:0})}
   
@@ -805,10 +805,14 @@ float cloud(vec2 p){return smoothstep(.52,.75,fb(p*.028+vec2(time*.012,time*.005
 const vec3 MIST=vec3(.70,.755,.76);
 vec3 lit(vec3 c,vec3 n,vec3 p,float sh,float cl){float d=max(dot(n,sun),0.),k=mix(1.,.62,cl);vec3 L=vec3(1.32,1.2,.98)*d*sh*k+mix(vec3(.33,.31,.33),vec3(.46,.53,.66),n.y*.5+.5);return c*L;}
 vec3 lit(vec3 c,vec3 n,vec3 p,float sh){return lit(c,n,p,sh,cloud(p.xz));}
-vec3 fogit(vec3 c,vec3 p){float d=distance(p,eye);c=mix(c,MIST,smoothstep(130.,330.,d)*.8);vec2 e=min(p.xz,vec2(${WX}.,${WZ}.)-p.xz);float m=min(e.x,e.y);if(m>15.)return c;return mix(MIST,c,smoothstep(-.5,11.,m+(vn(p.xz*.12+time*.03)-.5)*7.));}
+// Haritanın dışı düz gri değil, ağır ağır kayan bir sis denizi: kenardaki arazi de aynı sise karışır, arada çizgi kalmaz
+vec3 sisli(vec2 p){float t=time*.05,a=fb(p*.045+vec2(t*.5,t*.2)),b=fb(p*.045+vec2(t*.5,t*.2)+vec2(-.09,-.07)),d=smoothstep(.25,.75,fb(p*.013-t*.12));vec3 c=mix(vec3(.45,.56,.62),vec3(.80,.83,.81),d*.55+a*.55);return c*(1.+(a-b)*1.1);}
+vec3 fogit(vec3 c,vec3 p){float d=distance(p,eye);c=mix(c,MIST,smoothstep(130.,330.,d)*.8);vec2 e=min(p.xz,vec2(${WX}.,${WZ}.)-p.xz);float m=min(e.x,e.y);if(m>15.)return c;return mix(sisli(p.xz),c,smoothstep(-.5,11.,m+(vn(p.xz*.12+time*.03)-.5)*7.));}
 vec3 tone(vec3 c){c=c*1.02;c=c*(1.+c*.12)/(1.+c*.32)*1.06;float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.14);return pow(max(c,0.),vec3(.96));}
 `;
 const SH={
+sis:[COM+`uniform mat4 vp;out vec2 Q;void main(){vec2 k=vec2(gl_VertexID&1,gl_VertexID>>1);Q=mix(vec2(-420.),vec2(${WX}.,${WZ}.)+420.,k);gl_Position=vp*vec4(Q.x,-.35,Q.y,1);}`,
+COM+`in vec2 Q;out vec4 o;`+FSC+`void main(){vec2 e=min(Q,vec2(${WX}.,${WZ}.)-Q);if(min(e.x,e.y)>.5)discard;float d=distance(vec3(Q.x,0.,Q.y),eye);o=vec4(mix(tone(sisli(Q)),vec3(.735,.785,.785),smoothstep(110.,330.,d)),1);}`],
 ter:[COM+`layout(location=0)in vec3 p;layout(location=1)in vec3 n;uniform mat4 vp;uniform float time;out vec3 P,N,Q;
 // Bulut ve sınır kıvrımı ağdan çok daha yavaş değişir: her noktada değil köşede hesaplanır, tableti rahatlatır
 void main(){P=p;N=n;Q=vec3(fb(p.xz*.028+vec2(time*.012,time*.005)),vn(p.xz*.8),vn(p.xz*.8+31.));
@@ -974,6 +978,7 @@ let asciiT=null;function asciiSetup(){const gs=" .'`,:;~-=+*ox%&#@",cw=Math.max(
 // figs: [{f,lord,x,z,yaw,move,n,sea,sel,scale}]
 function draw(time,figs,caravans){const asc=G.skin==='ascii';if(asc&&!M.fbo)asciiSetup();const hz=HAFIF;if(hz&&PIS.i<PIS.n)pisir();gl.bindFramebuffer(gl.FRAMEBUFFER,asc?M.ff:null);gl.viewport(0,0,asc?M.fbo.w:G.W,asc?M.fbo.h:G.H);gl.clearColor(.735,.785,.785,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE);
   let u=base(hz?PR.haz:PR.ter,time);for(const[n,i]of[['ta',0],['tb',1],['tr',2],['tp',3],['tm',4],['tz',11]])gl.uniform1i(u[n],i);gl.uniform1f(u.uR,G.range?1:0);U3(u.uRc,[1,.93,.6]);gl.uniform1f(u.zoom,clamp(V.d/60,.35,1));const uz=c=>(Math.max(c.x0-EYE[0],0,EYE[0]-c.x1))**2+(Math.max(c.z0-EYE[2],0,EYE[2]-c.z1))**2;for(const c of M.chunks.filter(c=>vis(c.x0,c.x1,c.z0,c.z1,c.hi+1)).sort((a,b)=>uz(a)-uz(b))){gl.bindVertexArray(c.a);gl.drawElements(gl.TRIANGLES,c.n,gl.UNSIGNED_INT,0)}
+  gl.disable(gl.CULL_FACE);base(PR.sis,time);gl.bindVertexArray(M.pole.a);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.enable(gl.CULL_FACE);
   u=base(PR.obj,time);gl.uniform1f(u.glow,0);gl.uniform1f(u.mode,1);gl.bindVertexArray(M.city.a);for(const[x,z,i,n]of M.yer)if(vis(x-5,x+5,z-5,z+5,H(x,z)+6))gl.drawArrays(gl.TRIANGLES,i,n);
   // Ağaçlar arazi parçalarına göre sıralı: yalnızca görünen parçadakiler çizilir. Sonda başa dönülür, gölge hepsini çizer
   gl.uniform1f(u.mode,2);const gor=M.chunks.map(c=>vis(c.x0-1,c.x1+1,c.z0-1,c.z1+1,c.hi+2));for(const t of M.trees){gl.bindVertexArray(t.a);gl.bindBuffer(gl.ARRAY_BUFFER,t.ib);const at=i=>{gl.vertexAttribPointer(4,4,gl.FLOAT,false,32,i*32);gl.vertexAttribPointer(5,4,gl.FLOAT,false,32,i*32+16)};t.by.forEach(([i,n],k)=>{if(n&&gor[k]){at(i);gl.drawArraysInstanced(gl.TRIANGLES,0,t.n,n)}});at(0)}
@@ -1139,7 +1144,7 @@ let slN=0,yerZ=0;const yerYaz=()=>{const y=YER[$('#slayt').children[slN].dataset
 const slayt=n=>{const L=$('#slayt').children;slN=(n+L.length)%L.length;[...L].forEach((e,i)=>e.classList.toggle('on',i===slN));clearTimeout(yerZ);if($('#yer').firstChild){$('#yer').classList.add('gec');yerZ=setTimeout(yerYaz,1100)}else yerYaz()};setInterval(()=>{if(inMenu&&!playing&&!document.hidden&&$('#sancak').hidden&&$('#slayt').children.length>1)slayt(slN+1)},14000);slayt(0);
 async function menu(){inMenu=true;anaS='';$('#say').hidden=true;$('#wh').hidden=true;sel=null;$('#hud').hidden=true;document.body.classList.add('menude');let yeni=false;
   for(;;){const k=await ana();
-    if(k==='devam'){const s=loadSave();if(s){S=s;break}}
+    if(k==='devam'){const s=loadSave();if(s){S=s;kentYeri();break}}
     else if(k==='yeni'){const r=await sancakSec();if(r==='yeni'){newGame(mF,mL);S.ev=[];yeni=true;break}}
     else if(k==='tarih')await tarihi();
     else if(k==='ayar')await winAyar();
@@ -1223,10 +1228,18 @@ function kapi(){return new Promise(res=>{
 // Oyun döngüsü, kamera, girdi, emirler, etiketler
 const goal={...V},keys=new Set(),ptr={x:.5,y:.5,in:false},VA=new Map();let sel=null,busy=false,playing=false,inMenu=true,last=0,time=0,drag=null,hovC=-1,hovA=null,RD=null,RP=null,fps=0,fpsT=0,fpsN=0,lbl=[];
 let pref={vol:.7,mvol:.8,ovol:.8,mute:false,skin:'smooth'};try{Object.assign(pref,JSON.parse(localStorage.getItem('kaf-ayar')||'{}'))}catch(e){}const savePref=()=>{try{localStorage.setItem('kaf-ayar',JSON.stringify(pref))}catch(e){}};
-let memSave=null;function save(){try{memSave=JSON.stringify(S);localStorage.setItem('yekun11-save',memSave)}catch(e){}}function loadSave(){let s=memSave;try{s=localStorage.getItem('yekun11-save')||s}catch(e){}try{const o=JSON.parse(s);return o&&o.v===1&&LEG.playable.includes(o.you)&&o.order.every(f=>LEG.playable.includes(f))?o:null}catch(e){return null}}function clearSave(){memSave=null;try{localStorage.removeItem('yekun11-save')}catch(e){}}
+let memSave=null;function save(){try{memSave=JSON.stringify(S);localStorage.setItem('yekun11-save',memSave)}catch(e){}}function loadSave(){let s=memSave;try{s=localStorage.getItem('yekun11-save')||s}catch(e){}try{const o=JSON.parse(s);return o&&o.v===1&&LEG.playable.includes(o.you)&&o.order.every(f=>LEG.playable.includes(f))?o:null}catch(e){return null}}
+// Kentlerin gözü sonradan değişirse (2026-12-24: yamaçtakiler eteğe indi) eski kaydın orduları kentleriyle birlikte taşınır
+const ESKIYER=[1209,1064,1964,1975,2435,3478,3610,4219,4662,6015,5570,7817,7990,8430,6928,4089,5439,5430,2597,2143,1855,3806,3499,3962,6804,7100,6215,5626,5771,5016,8175,8319,8033,2032,3235,2495,3413,2359,3107,2835,2075,3871,5989,4184,5365,6713,7767,7903,4139,6247,4908,8041,9233,7147];
+function kentYeri(){const E=S.kc||ESKIYER,Y=W.city.map(t=>t.c),bos=(c,a)=>!W.wat[c]&&W.cost[c]<50&&!Y.includes(c)&&!S.army.some(b=>b!==a&&b.c===c),yan=(c,a)=>{for(const q of[nb8(c),nb8(c).flatMap(nb8)])for(const n of q)if(bos(n,a))return n;return a.c},ic=new Set();
+  Y.forEach((y,i)=>{if(y===E[i])return;const a=S.army.find(a=>a.c===E[i]&&a.f===S.city[i].own&&!ic.has(a));if(a)ic.add(a)});
+  const yeni=new Map([...ic].map(a=>[a,Y[E.indexOf(a.c)]]));for(const[a,c]of yeni){a.c=c;a.go=null}
+  for(const a of S.army){if(ic.has(a))continue;const i=a.siege;if(i!=null&&Y[i]!==E[i]||Y.some((y,k)=>y===a.c&&(y!==E[k]||S.city[k].own!==a.f))){a.c=yan(i!=null?Y[i]:a.c,a);a.go=null}}
+  S.kc=Y}
+function clearSave(){memSave=null;try{localStorage.removeItem('yekun11-save')}catch(e){}}
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),frameP=()=>new Promise(r=>{if(document.hidden)setTimeout(r,16);else requestAnimationFrame(()=>r())});
 // --- kamera (savaştaki tuşlarla aynı)
-const DMIN=13,DMAX=150,clampV=v=>{v.x=clamp(v.x,4,WX-4);v.z=clamp(v.z,4,WZ-2);v.d=clamp(v.d,DMIN,DMAX);v.tilt=clamp(v.tilt,-.35,.5)};
+const DMIN=13,DMAX=150,clampV=v=>{v.d=clamp(v.d,DMIN,DMAX);const k=v.d*.3;v.x=clamp(v.x,5+k,WX-5-k);v.z=clamp(v.z,4+k*.6,WZ-3-k*.35);v.tilt=clamp(v.tilt,-.35,.5)};
 function fly(c,d){goal.x=cx(c);goal.z=cz(c)+1.5;if(d)goal.d=d}
 function zoomAt(f,x,y){cam(goal);const a=ground(x,y);goal.d=clamp(goal.d*f,DMIN,DMAX);cam(goal);const b=ground(x,y);if(a[2]&&b[2]){goal.x+=clamp(a[0]-b[0],-40,40);goal.z+=clamp(a[1]-b[1],-40,40)}clampV(goal);cam(V)}
 const mv_={x:0,z:0,d:0,yaw:0,tilt:0};
