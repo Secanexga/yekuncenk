@@ -69,6 +69,7 @@ function setG(){if(master)master.gain.setTargetAtTime(muted?0:vol,ac.currentTime
 if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(!ac||!ready)return;document.hidden?ac.suspend():ac.resume()});
 const api={say,fx,battle,scene,stop,lord:(f,ev,o)=>speak(f,null,ev,o,true),
  volume(v){if(v!=null){vol=clamp(+v||0,0,1);setG()}return vol},mute(b){muted=b==null?!muted:!!b;setG();return muted},get muted(){return muted},get ready(){return ready},
+ get konusuyor(){return !!ac&&talk.some(x=>x.end>ac.currentTime)}, // müzik bu sırada kısılır
  onsay:null,lines:SAY,effects:Object.keys(fxN),
  // yalnızca deneme ve dinleme sayfası için
  _line(f,file,rate){if(!live())return;buf(file).then(b=>{if(b){for(const x of talk)try{x.s.stop()}catch(e){}talk=[play(b,busV,{},rate||1)]}})},get _ac(){return ac},get _out(){return master},_buf:buf};
