@@ -38,7 +38,7 @@ function addUnit(team,sp,x,z,files){const side=S.spec.sides[team],D=sp.lord?{fac
   const k={...b};if(big&&!so){Object.assign(k,{sx:2.1,sz:3.5,rad:1,reach:2.3})}if(huge){k.sx=2.2;k.sz=2.6;k.rad=.95;k.reach=2.5}k.walk*=.5+.5*q;k.run*=q;
   if(sp.lord&&!big&&side.faction!=='ejder'){k.run*=.72}
   const lv=sp.lord?1+.05*((side.lord.level||1)-1):1,A=D.atk/100*ps*(1+.08*st)*(M.atk||1)*(sp.atk||1)*lv*BAL[side.faction]*PACE,H=D.dur/100*ps*(1+.06*st)*(M.hp||1)*BAL[side.faction];
-  const u={id:S.units.length,rid:sp.id,origin:team,lure:null,feint:null,spent:false,chase:null,seen:null,counter:null,bow:false,ranged:false,arc:0,wx:.01,wz:.01,swap:null,fear:null,panic:0,pressure:.01,back:-1.5,pauseT:-1.5,shockT:-99.5,wait:null,ping:null,team,fac:side.faction,uid:sp.lord?side.faction+'_lider':sp.unit,type:cls,name:D.name,nick:sp.name||null,stars:st,k,big,solo:so,huge,fly:!!BIG[sp.lord?side.faction+'_lider':sp.unit],air:0,pair:0,A,Dm:b.def/H,x,z,yaw,files:files||k.files,men:[],alive:n,n0:n,morale:1,run:false,order:null,vel:0,eng:0,flank:0,loss:0,rout:false,gone:false,rallied:0,ammo:18,target:null,forced:false,dirty:0,shotT:0,cohesion:0,kills:0,leech:0,breathT:-99,b:{atk:1,def:1,spd:1,arrow:1,tgt:0,leech:1},range:RANGE,cx:x+.001,cz:z+.001,pcx:x+.001,pcz:z+.001,siren:-1.5,crumble:0,dive:null,lkF:null,aim:null,routT:-1.5,hold:false,vis:1.01,lo:null,kk:{walk:.1,run:.1}};
+  const u={id:S.units.length,rid:sp.id,origin:team,lure:null,feint:null,spent:false,chase:null,counter:null,bow:false,ranged:false,arc:0,wx:.01,wz:.01,swap:null,fear:null,panic:0,pressure:.01,back:-1.5,pauseT:-1.5,shockT:-99.5,wait:null,ping:null,team,fac:side.faction,uid:sp.lord?side.faction+'_lider':sp.unit,type:cls,name:D.name,nick:sp.name||null,stars:st,k,big,solo:so,huge,fly:!!BIG[sp.lord?side.faction+'_lider':sp.unit],air:0,pair:0,A,Dm:b.def/H,x,z,yaw,files:files||k.files,men:[],alive:n,n0:n,morale:1,run:false,order:null,vel:0,eng:0,flank:0,loss:0,rout:false,gone:false,rallied:0,ammo:18,target:null,forced:false,dirty:0,shotT:0,cohesion:0,kills:0,leech:0,breathT:-99,b:{atk:1,def:1,spd:1,arrow:1,tgt:0,leech:1},range:RANGE,cx:x+.001,cz:z+.001,pcx:x+.001,pcz:z+.001,siren:-1.5,crumble:0,dive:null,lkF:null,aim:null,routT:-1.5,hold:false,vis:1.01,lo:null,kk:{walk:.1,run:.1}};
   u.hp0=cls==='canavar'?100*H:sp.lord?80*lv*(M.hp||1)*(M.lordHp||1):.5;S.units.push(u);if(sp.lord){S.lords[team]=u;u.lord=true}
   for(let i=0;i<n;i++){const[a,b_]=slotPos(u,i),mid=u.files>>1;
     const m={u,slot:i,x:a+rr(-.15,.15),z:b_+rr(-.15,.15),vx:0,vz:0,yaw,sp:0,phase:rr(0,6.28),seed:rnd(),jx:rr(-.16,.16),jz:rr(-.16,.16),dead:0,action:0,act:0,cd:rr(0,1.2),flag:!so&&!big&&n>20&&i===mid,alive:true,gone:false,hp:u.hp0,tg:null,px:.1,pz:.1,pyaw:.1,pph:.1,pact:.1,pdead:.1,flanked:.1,err:.1,swing:0,stun:.1,riseT:0,risen:0,sw:.1,rise:.1,hit:false};m.pdead=m.flanked=m.err=m.stun=m.sw=m.rise=0;
@@ -204,27 +204,29 @@ function feint(u,manual=true){
     const q=Math.hypot(tx-u.cx,tz-u.cz)+len*.18*Math.cos(a-back);
     if(q>score){score=q;x=tx;z=tz;yaw=Math.atan2(tx-u.cx,tz-u.cz)}}
   halt(u);orderMove(u,x,z,yaw,0,true);u.forced=true;u.spent=true;for(const m of u.men)m.tg=null;
-  u.feint={enemy,x,z,t:S.t,limit:S.t+len/u.k.run*1.8+4};
+  u.feint={enemy,x,z,seen:new Set(),starts:new Map(),limit:S.t+len/u.k.run*1.8+4};
   if(!u.team)log(u.name+' sahte kaçışa geçti','y');return true}
 function feintStep(u,t){
   const f=u.feint;let enemy=f.enemy,split=false;
-  for(const v of S.units)if(v.chase&&v.chase.bait===u&&v.target===u&&fighting(v)){
+  for(const v of S.units)if(v.team!==u.team&&v.target===u&&fighting(v)&&(isInf(v)||v.big&&!v.solo)){
     enemy=v;
-    if(Math.hypot(v.cx-v.chase.x,v.cz-v.chase.z)>16&&!S.units.some(o=>o!==v&&o.team===v.team&&fighting(o)&&!o.chase&&Math.hypot(o.cx-v.cx,o.cz-v.cz)<22)){split=true;break}}
+    if(!f.starts.has(v))f.starts.set(v,{x:v.cx,z:v.cz});
+    const start=f.starts.get(v);
+    if(Math.hypot(v.cx-start.x,v.cz-start.z)>16&&!S.units.some(o=>o!==v&&o.team===v.team&&fighting(o)&&!o.chase&&Math.hypot(o.cx-v.cx,o.cz-v.cz)<22)){split=true;break}}
   if(!split&&fighting(enemy)&&t<f.limit&&Math.hypot(u.cx-f.x,u.cz-f.z)>4){u.forced=true;u.forceT=t;return}
   u.feint=null;halt(u);
   if(fighting(enemy)&&enemy.team!==u.team){
-    u.aim=null;u.counter={enemy,until:t+12,split};orderAttack(u,enemy);
+    u.aim=null;u.counter={enemy,until:t+Math.max(12,Math.hypot(u.cx-enemy.cx,u.cz-enemy.cz)/u.k.run+4),split};orderAttack(u,enemy);
     if(!u.team)log(u.name+' geri döndü','g')}}
 function chaseDecision(u,live,dist){
   if(u.chase){
     const v=u.chase.bait;if(v.feint&&fighting(v)&&u.target===v)return true;
     u.chase=null}
   for(const v of live)if(v.feint&&(dist(u,v)<32||u.target===v)){
-    if(u.seen!==v.feint){
-      u.seen=v.feint;
+    if(!v.feint.seen.has(u)){
+      v.feint.seen.add(u);
       if(rnd()<({kolay:1,orta:.5,zor:.1}[S.level]??.5)){
-        orderAttack(u,v);u.chase={bait:v,x:u.cx,z:u.cz};return true}}
+        orderAttack(u,v);u.chase={bait:v};return true}}
     if(u.target===v)halt(u)}
   return false}
 function bowMode(u,on){
@@ -387,7 +389,7 @@ function helpStep(){if(S.pending.some(u=>!u.team)||S.end&&S.end.tur==='dayan'&&!
 function aiStep(t,side=BLU){const me=side?S.blues:S.reds,en=(side?S.reds:S.blues).filter(e=>e.alive&&!e.gone),live=en.filter(fighting),dir=side?-1:1;if(!live.length)return;
   const st=S.aiState[side]||(S.aiState[side]={go:false,flank:{}}),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),near=(u,f)=>{let b=null,bd=1e9;for(const e of f){const d=dist(u,e);if(d<bd){bd=d;b=e}}return[b,bd]};
   const chasing=new Set();
-  for(const u of me)if(fighting(u)&&!u.feint&&!u.counter&&(isInf(u)||u.big&&!u.solo)&&chaseDecision(u,live,dist))chasing.add(u);
+  if(live.some(v=>v.feint)||me.some(u=>u.chase))for(const u of me)if(fighting(u)&&!u.feint&&!u.counter&&(isInf(u)||u.big&&!u.solo)&&chaseDecision(u,live,dist))chasing.add(u);
   const inf=me.filter(u=>!u.feint&&!u.counter&&!chasing.has(u)&&(isInf(u)||u.type==='canavar')&&fighting(u)),eInf=live.filter(isInf),hurtBy=me.reduce((a,u)=>a+u.n0-u.alive,0);
   // hattı tutan taraf kovalamaz ama dibine gelene karşılık verir, liderin gücünü kullanır
   const tut=()=>{for(const u of inf){if(u.target&&dist(u,u.target)>30)halt(u);if(!u.order&&u.eng<.05){const[e,d]=near(u,live);if(e&&d<20&&!(mounted(e)&&u.type!=='mizrak'))orderAttack(u,e)}}

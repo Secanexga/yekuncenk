@@ -17,6 +17,10 @@ const LISTE=[
    adim(2,false);T('moral korunur',u.morale===m&&!u.rout);
    for(let i=0;i<450&&!u.counter;i++)c.step();
    T('karşı hücum',u.counter&&u.target===e&&u.counter.split&&!u.feint);
+   const p=duello({sahteKacis:{taraf:0,an:60}}),b=p.reds[0],r=p.blues[0];
+   c.orderAttack(b,r);adim(7,false);T('an gelmeden bekler',!b.feint&&!b.spent);
+   T('erken elle emir',c.feint(b));c.orderAttack(r,b);adim(6,false);
+   T('elle kovalayan da kopar',b.counter&&b.counter.split);
    const a=duello({atliOkcu:{taraf:0}}),v=a.reds[0];
    for(const o of v.men){o.x+=90;o.z-=43}v.x=v.cx+=90;v.z=v.cz-=43;
    T('elle kaçış',c.feint(v));adim(10,false);
