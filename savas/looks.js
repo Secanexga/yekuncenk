@@ -69,7 +69,31 @@ function kits(out,list,l,H){const o=mb();lite=l===2;kit=true;for(const k of list
   for(let i=0;i<v.length;i+=8){const m=v[i+7],b=v[i+6],x=v[i],p=m>=100?PAL[m-100]:null;let w2=1;if(b===B.wl||b===B.wr)w2=Math.min(1,Math.max(0,(Math.abs(x)-.2)/2.2))**.8;if(b===B.fish)w2=clamp((1-v[i+1])*.5+Math.max(0,-v[i+2])*.6,0,1.3);
     out.i.push(out.v.length/14);out.v.push(x,v[i+1],v[i+2],v[i+3],v[i+4],v[i+5],b,p?2:m,...(p||[0,0,0]),p?0:-1,1,w2)}}
 const PH={arm:.55,hx:.29,hip:.92,knee:.49,sho:1.46,H:1.9},PB={hip:1.1,knee:.59,zf:.62,zr:-.62,ny:1.36,nz:.63,ty:1.45,tz:-.84,wx:.22,wy:1.5};
-function makeLook(uid,flag,only=3,bow=false){const base=LOOK[uid],L=bow?{...base,w:2,kit:['bow',...base.kit.filter(k=>k==='turban'||k==='crest')]}:base,lod=[];let hp=PH,bp=PB;for(let l=0;l<only;l++){const o={v:[],i:[]};
+const CBIG={};const BOYALI={yigit_kilic:{f:'yigit',ga:1,s:1},iskelet_kilic:{f:'iskelet',ga:2,s:1},dev_kilic:{f:'dev',ga:3,s:1.78},yigit_suvari:{f:'atli',ga:1,s:1,at:1},
+ yigit_mizrak:{f:'y_mizrak',p:'mizrak',ga:1,s:1},yigit_okcu:{f:'y_okcu',p:'okcu',ga:1,s:1,yay:1},
+ harami_kilic:{f:'h_kilic',p:'yigit',ga:1,s:1},harami_mizrak:{f:'h_mizrak',p:'mizrak',ga:1,s:1},harami_okcu:{f:'h_okcu',p:'okcu',ga:1,s:1,yay:1},
+ iskelet_mizrak:{f:'i_mizrak',p:'mizrakT',ga:2,s:1},iskelet_okcu:{f:'i_okcu',p:'okcu',ga:2,s:1,yay:1},
+ yigit_seckin:{f:'y_seckin',p:'balta',ga:1,s:1.12},iskelet_seckin:{f:'i_seckin',p:'balta',ga:2,s:1.12},
+ vampir_kilic:{f:'v_kilic',p:'yigit',ga:1,s:1},vampir_mizrak:{f:'v_mizrak',p:'mizrak',ga:1,s:1},vampir_okcu:{f:'v_okcu',p:'okcu',ga:1,s:1,yay:1},vampir_seckin:{f:'v_seckin',p:'pence',ga:1,s:1.16},
+ pegasus_kilic:{f:'p_kilic',p:'yigit',ga:1,s:1},pegasus_mizrak:{f:'p_mizrak',p:'mizrak',ga:1,s:1},pegasus_okcu:{f:'p_okcu',p:'okcu',ga:1,s:.97,yay:1},
+ ejder_kilic:{f:'e_kilic',p:'yigit',ga:1,s:1.05},ejder_mizrak:{f:'e_mizrak',p:'mizrakT',ga:1,s:1.05},ejder_okcu:{f:'e_okcu',p:'okcu',ga:1,s:1.03,yay:1},ejder_seckin:{f:'e_seckin',p:'balta',ga:1,s:1.24},
+ deniz_kilic:{f:'m_kilic',p:'yigit',ga:1,s:1},deniz_mizrak:{f:'m_mizrak',p:'mizrak',ga:1,s:1},deniz_okcu:{f:'m_okcu',p:'okcu',ga:1,s:1,yay:1},deniz_seckin:{f:'m_seckin',p:'mizrakT',ga:1,s:1.16},
+ vampir_suvari:{f:'v_atli',p:'atli',ga:1,s:1.02,at:1},iskelet_suvari:{f:'i_atli',p:'atli',ga:2,s:1,at:1},harami_suvari:{f:'h_atli',p:'atli',ga:1,s:.96,at:1},pegasus_suvari:{f:'p_atli',p:'atliM',ga:1,s:1,at:1},deniz_suvari:{f:'m_atli',p:'atliM',ga:1,s:1,at:1},ejder_suvari:{f:'e_atli',p:'atliM',ga:1,s:1,at:1},dev_suvari:{f:'d_atli',p:'atli',ga:1,s:.84,at:1},
+ vampir_canavar:{f:'kerberos',can:1,s:1.95,ga:1},iskelet_canavar:{f:'kejder',can:1,s:1.95,ga:1},ejder_canavar:{f:'zmey',can:1,s:2,ga:1},pegasus_canavar:{f:'grifon',can:1,s:1.9,ga:1},yigit_canavar:{f:'anka',can:1,s:1.9,ga:1},deniz_canavar:{f:'kraken',can:1,s:2.1,ga:1},
+ pegasus_seckin:{f:'p_seckin',p:'atliM',ga:1,s:1.12,at:1},
+ dev_canavar:{f:'boga',p:'boynuz',ga:3,s:2.1,bg:2.3},
+ dev_mizrak:{f:'d_mizrak',p:'dev',ga:3,s:1.78},dev_okcu:{f:'d_okcu',p:'sapan',ga:3,s:.8},dev_seckin:{f:'d_seckin',p:'pence',ga:3,s:1.95}};
+for(const id in clans)for(const k of ['kilic','mizrak','okcu','suvari','seckin','canavar'])if(BOYALI[soy(id)+'_'+k])BOYALI[id+'_'+k]=BOYALI[soy(id)+'_'+k];
+// kardeş soyların kendi figürleri
+for(const[id,h,o]of[['bogaz','b',{canavar:{f:'tazi',s:1.95}}],['derin','t',{seckin:{p:'balta'},canavar:{f:'dip',s:2.1}}],['mahzen','k',{canavar:{f:'kumbetE',s:1.95}}],['sis','s',{seckin:{p:'boynuz',s:1.9},canavar:{f:'yak'}}]])for(const k of['kilic','mizrak','okcu','suvari','seckin','canavar'])BOYALI[id+'_'+k]={...BOYALI[id+'_'+k],...(k==='canavar'?{}:{f:h+'_'+(k==='suvari'?'atli':k)}),...(o[k]||{})};
+// beyler
+Object.assign(BOYALI,{vampir_lider:{f:'v_bey',p:'yigit',ga:1,s:1.55,bg:1.55},iskelet_lider:{f:'i_bey',p:'mizrakT',ga:2,s:1.6,bg:1.6},ejder_lider:{f:'fafnir',can:1,s:2.5,ga:1},deniz_lider:{f:'m_bey',p:'mizrakT',ga:1,s:1.75,bg:1.75},pegasus_lider:{f:'p_bey',p:'atliM',ga:1,s:1.3,at:1,bg:1.56},yigit_lider:{f:'y_bey',p:'atli',ga:1,s:1.3,at:1,bg:1.56},dev_lider:{f:'d_bey',p:'dev',ga:3,s:2.7,bg:2.6},
+ bogaz_lider:{f:'b_bey',p:'yigit',ga:1,s:1.5,bg:1.5},derin_lider:{f:'t_bey',p:'mizrakT',ga:1,s:1.75,bg:1.75},mahzen_lider:{f:'k_bey',p:'iskelet',ga:2,s:1.55,bg:1.55},sis_lider:{f:'s_bey',p:'dev',ga:3,s:2.7,bg:2.6}});
+BOYALI.mahzen_kilic.p='iskelet';BOYALI.sis_kilic.p='dev';BOYALI.bogaz_seckin.p='balta';BOYALI.bogaz_seckin.s=1.12;
+function makeFig(uid,flag,only,bow,top){const L=LOOK[uid],F=BOYALI[uid],lod=[];FIG_YAY=!!bow;FIG_TOP=!!top;for(let l=0;l<only;l++){const ck=[F.f,l,+!!flag,+FIG_YAY,FIG_TOP?1:0].join('|');let g=FIGONB.get(ck);if(g)FIGONB.delete(ck);else{const o={v:[],i:[]};figPart(o,F.f,l,flag);g={f:new Float32Array(o.v),I:new Uint16Array(o.i)}}FIGONB.set(ck,g);if(FIGONB.size>150)FIGONB.delete(FIGONB.keys().next().value);lod.push(vaoFig(g))}
+ if(F.can)return{fig:3,can:canU(FIGR[F.f].can),ga:1,r:FIGR[F.f].r,pz:{a:new Float32Array(320),n:1,t:1},bk:0,fl:0,lod,hp:PH,bp:PB,w:8,s:F.s,rs:1,seat:0,sz:0,mo:false,beast:true,biped:0,mer:0,big:CBIG[uid]||F.s*1.1};
+ return{dik:(top?'mizrak':F.p||'').startsWith('mizrak'),fig:F.at?2:1,ga:F.ga,kd:KDN[F.f]?.k||0,r:FIGR[F.f].r,bk:FIGR[F.f].bk||0,pz:pozU(top?'mizrak':bow&&F.at?'atli':F.p||F.f),fl:(flag?1:0)+(F.yay&&!flag&&!top?2:0),lod,hp:PH,bp:PB,w:flag?3:L.w??(F.at?4:0),s:F.s,rs:1,seat:0,sz:0,mo:false,beast:false,biped:0,mer:0,big:F.bg||L.s||1}}
+function makeLook(uid,flag,only=3,bow=false,eski=false,top=false){if(BOYALI[uid]&&!eski)return makeFig(uid,flag,only,bow,top);const base=LOOK[uid],L=bow?{...base,w:2,kit:['bow',...base.kit.filter(k=>k==='turban'||k==='crest')]}:base,lod=[];let hp=PH,bp=PB;for(let l=0;l<only;l++){const o={v:[],i:[]};
     if(L.b)bp={...PB,...part(o,L.b,l,{tint:L.t})};
     if(L.mt){const sc=L.mt.s||1;bp={...PB,...part(o,L.mt.m,l,{tint:L.mt.t,scale:sc,cut:L.mt.hip?(b,y,z)=>b===19||b===20||b===16||z<-.3&&b===10:null})};for(const k of['hip','knee','zf','zr','ny','nz','ty','tz'])bp[k]*=sc;if(L.mt.hip)kits(o,['hippo'],l);if(L.wg){bp.wx=.22;bp.wy=1.5;kits(o,['wings'],l)}}
     if(L.m)hp={...PH,...part(o,L.m,l,{ride:!!L.mt,tint:L.t,cut:L.mer?(b,y)=>(b===7||b===8)&&y<.93||b===0&&y<.8:null})};

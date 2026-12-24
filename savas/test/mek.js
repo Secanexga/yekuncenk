@@ -105,6 +105,16 @@ const LISTE=[
    T('kenarda ayrı saflar',Math.abs(l.cx-r.cx)>=(l.files+r.files)*1.04);
    const a=kur({takviye:{kim:['b3'],an:90}});a.blues.forEach(o=>{if(!o.wait)o.rout=true});adim(.1);T('erken giriş',!a.over&&!a.pending.length);
    const b=kur({takviye:{kim:['a3'],an:90}});b.reds.forEach(o=>{if(!o.wait)o.rout=true});adim(.1);T('oyuncu yenildi',b.over&&!b.over.win&&b.pending.length===1)}},
+ {ad:'siper',mek:{siper:[{taraf:0,z:-30,en:56,tur:'siper'},{taraf:1,z:34,en:50,tur:'araba'}]},ozel(){
+   const s=kur({siper:[{taraf:0,z:-30,en:56,tur:'siper'}]}),h=s.reds.filter(u=>u.yer);
+   T('hendek çukur, önü tümsek',c.height(0,-30)<c.height(0,-40)-.3&&c.height(0,-26.4)>c.height(0,-30)+.8);
+   T('piyade siperde başlar',h.length>=2&&h.every(u=>u.siper));T('ova düz kalır',kur().spec.mek==null&&Math.abs(c.height(0,-30)-c.height(0,-31))<.2);
+   const q=kur({siper:[{taraf:0,z:-30,en:56,tur:'siper'}]}),u=q.reds[0];c.orderMove(u,8,-34,2);
+   T('emir hatta oturur',Math.abs(u.order.yaw??0)<.01||Math.abs(u.yaw)<.01);T('hattın dışına emir serbest',(c.orderMove(u,8,10,0),u.order.z===10));
+   // araba duvarı: atlı ve canavar sağlam arabanın içinden geçmez, piyade ve kaçanlar takılıp kalmaz
+   let ic=0,kir=0;for(let i=0;i<6;i++){const w=kur({siper:[{taraf:0,z:-30,en:56,tur:'araba'},{taraf:1,z:34,en:50,tur:'araba'}]},{tohum:50+i,a:L.playable[i],b:L.playable[i+4]}),iz=new Map();
+     for(let k=0;k<2400&&!w.over;k++){adim(.1);for(const a of w.esya)for(const m of w.men)if(m.alive&&!m.gone&&m.u.big&&!m.u.solo&&!m.u.fly&&Math.abs(m.x-a.x)<1.6&&Math.abs(m.z-a.z)<3){const q=a.id??(a.id=w.esya.indexOf(a)),y=Math.sign(m.z-a.z),e=iz.get(m);if(a.hp>0&&e&&e[0]===q&&e[1]!==y&&w.t-e[2]<.3)ic++;iz.set(m,[q,y,w.t])}}kir+=w.esya.filter(a=>a.hp<=0).length;T('araba savaşı biter',!!w.over||w.t>239)}
+   T('atlı sağlam arabayı aşamaz '+ic,ic<3);console.log('  kırılan araba',kir)}},
  // {ad:'irmak',mek:{irmak:{z:0,gecit:[{x:0}]}},ozel(){const S=kur({irmak:{z:0}});T('ırmak yatağı çukur',c.height(0,0)<c.height(0,30)-.5)}},
 ];
 for(const q of LISTE){if(process.argv[2]&&process.argv[2]!==q.ad)continue;const w=[0,0];let ms=0,n=0,sure=0;

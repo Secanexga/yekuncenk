@@ -7,16 +7,18 @@ import json,re
 dom='const CSS='+json.dumps(r('dom.css').replace('\n',''),ensure_ascii=False)+',DOM='+json.dumps(r('dom.html'),ensure_ascii=False)+';'
 core=r('core.js');core=core[:core.index("if(typeof module!=='undefined')")]
 sc=r('scene.js');scA=cut(sc,'const SKYF','const FBM');scB=sc.replace(scA,'');gfx=r('gfx.js');sh=r('shaders.js')
-pics=r('pics.js').replace('//@progs',cut(gfx,'const L=(','//@shaders')+cut(gfx,'const IB=','function vaoOf')+cut(gfx,'function vaoDr','// Savaştaki')+cut(sh,'const COMMON','const FRAG_LIT')+cut(sh,'const MEN_V','//@men')+cut(sh,'const QV=','\n')).replace('//@mesh',cut(r('mesh.js'),'// Düşük','function terrain') if '// Düşük' in r('mesh.js') else r('mesh.js')).replace('//@looks',r('looks.js'))
+pics=r('pics.js').replace('//@progs',cut(gfx,'const L=(','//@shaders')+cut(gfx,'const IB=','function vaoOf')+cut(gfx,'function vaoDr','// Savaştaki')+cut(sh,'const COMMON','const FRAG_LIT')+cut(sh,'const MEN_V','//@men')+cut(sh,'// Atlı parçaları',',pFig=prog(')+';\n'+cut(sh,'const QV=','\n')).replace('//@mesh',cut(r('mesh.js'),'// Düşük','function terrain') if '// Düşük' in r('mesh.js') else r('mesh.js')).replace('//@looks',r('figur.js')+r('figurler.js')+r('atli.js')+r('birlik.js')+r('birlik2.js')+r('binek.js')+r('canavar.js')+r('seckin.js')+r('soy.js')+r('beyler.js')+r('cesit.js')+r('pozlar.js')+r('looks.js'))
 b="""// Yekuncenk: Anadolu savaşı. LegBattle.start(spec) -> Promise(sonuç). data.js'ten sonra yüklenir.
 const LegBattle=(()=>{"use strict";
-"""+r('models.js')+dom+"""const TEST=typeof location!=='undefined'&&new URLSearchParams(location.search).has('test');
+"""+r('models.js')+dom+"""// Yontulmuş figürlerin saklandığı yer: kartlar ve savaşlar aynı ağı yeniden üretmez
+const FIGONB=new Map();
+const TEST=typeof location!=='undefined'&&new URLSearchParams(location.search).has('test');
 const OPT={skin:'smooth',crt:0};try{const o=JSON.parse(localStorage.getItem('legSavas')||'{}');if(o.skin==='ascii')OPT.skin='ascii';if(o.crt)OPT.crt=+o.crt}catch{}
 const saveOpt=()=>{try{localStorage.setItem('legSavas',JSON.stringify(OPT))}catch{}};
 function run(spec,done,fail){
 const root=document.createElement('div');root.id='legb';root.innerHTML='<style>'+CSS+'</style>'+DOM;document.body.append(root);const $=q=>root.querySelector(q),LIS=[],on=(t,k,f,o)=>{t.addEventListener(k,f,o);LIS.push([t,k,f,o])};
 const wipe=()=>{for(const[t,k,f,o]of LIS)t.removeEventListener(k,f,o);root.remove()};try{
-"""+core+"warm();newBattle(spec);\n"+r('mesh.js')+r('looks.js')+r('ui.js')+r('crt.js')+r('gfx.js').replace('//@shaders',scA+r('shaders.js')).replace('//@scene2',scB)+r('game.js')+"""}catch(e){wipe();throw e}}
+"""+core+"warm();newBattle(spec);\n"+r('mesh.js')+r('figur.js')+r('figurler.js')+r('atli.js')+r('birlik.js')+r('birlik2.js')+r('binek.js')+r('canavar.js')+r('seckin.js')+r('soy.js')+r('beyler.js')+r('cesit.js')+r('pozlar.js')+r('looks.js')+r('ui.js')+r('crt.js')+r('gfx.js').replace('//@shaders',scA+r('shaders.js')).replace('//@scene2',scB)+r('game.js')+"""}catch(e){wipe();throw e}}
 """+pics+"""
 // player 1 ise taraflar çevrilir; içeride oyuncu hep 0. taraftır
 // mek içindeki taraf, x, z de çevrilir (alan 180 derece döner)

@@ -55,7 +55,9 @@ function terrain(sc){const keep=_s;seedRng((S.spec.arazi||S.spec.seed||7)+99);co
   // ortada sık, uzakta seyrek ızgara
   const NX=170,NZ=170,xs=G(-1,1,NX).map(t=>200*t+440*t**5),zs=G(-1,1,NZ).map(t=>20+190*t+440*t**5);
   const nrm=(x,z)=>{const e=1,a=height(x-e,z)-height(x+e,z),b=height(x,z-e)-height(x,z+e),l=Math.hypot(a,2*e,b);return[a/l,2*e/l,b/l]};
-  const VX=[];for(let i=0;i<=NX;i++)for(let j=0;j<=NZ;j++)VX.push([xs[i],height(xs[i],zs[j]),zs[j],...nrm(xs[i],zs[j]),0,M.ground]);
+  // siperin altındaki seyrek ızgara çöker, yerini aşağıdaki sık şerit alır
+  const cok=(x,z)=>HAT.some(h=>{const f=hatF(h,x,z);return!h.araba&&f>-3.4&&f<6.6&&Math.abs(hatL(h,x,z))<h.L-.2})?1.6:0;
+  const VX=[];for(let i=0;i<=NX;i++)for(let j=0;j<=NZ;j++)VX.push([xs[i],height(xs[i],zs[j])-cok(xs[i],zs[j]),zs[j],...nrm(xs[i],zs[j]),0,M.ground]);
   const V=(i,j)=>{const a=VX[i*(NZ+1)+j];for(let k=0;k<8;k++)o.push(a[k])};
   for(let i=0;i<NX;i++)for(let j=0;j<NZ;j++){V(i,j);V(i,j+1);V(i+1,j+1);V(i,j);V(i+1,j+1);V(i+1,j)}
   const m=mb(),grass={col:1200,kar:1800,dag:4500,kiyi:3500,gece:7000}[sc]||9000;
@@ -69,6 +71,13 @@ function terrain(sc){const keep=_s;seedRng((S.spec.arazi||S.spec.seed||7)+99);co
     else{m.limb([x,h,z],[x,h+s*.3,z],.25,.2,4,0,M.wood);const L_=Math.hypot(x,z)>210?2:4;for(let k=0;k<L_;k++){const q=k/L_;m.limb([x,h+s*(.14+q*.78),z],[x,h+s*(.14+(q+1.5/L_)*.78),z],s*.25*(1-q*.72),.02,6,0,M.tree)}}}
   // çalılar
   const sh=(sc==='col'?90:sc==='kar'?110:260)*(pl.trees!=null?.5+pl.trees:1)|0;for(let i=0;i<sh;i++){let x,z,n=0;do{x=rr(-260,260);z=rr(-200,300);n++}while(n<40&&!out(x,z));const h=height(x,z),s=rr(.7,1.8);for(let k=0;k<2;k++)m.ell([x+rr(-1,1)*s*.6,h+s*.3,z+rr(-1,1)*s*.6],[s,s*.75,s],5,3,0,M.tree)}
+  for(const h of HAT){if(h.araba)continue;
+    const F=[-6.4,-3.2,-2.5,-1.8,-1.1,-.4,.3,1,1.7,2.4,3.1,3.8,4.5,5.2,6.4,9.4],n=Math.ceil((h.L*2+6)/1.6),p=(f,l)=>{const[x,z]=hatXZ(h,f,l);return[x,height(x,z)+.02,z,...nrm(x,z),0,M.ground]};
+    for(let i=0;i<n;i++)for(let j=0;j<F.length-1;j++){const a=-h.L-3+i*(h.L*2+6)/n,b=a+(h.L*2+6)/n,q=[p(F[j],a),p(F[j+1],a),p(F[j+1],b),p(F[j],b)];for(const k of[0,1,2,0,2,3])o.push(...q[k])}
+    // tahta siper yüzü ve öne eğik kazıklar
+    const at=(f,l,y)=>{const[x,z]=hatXZ(h,f,l);return[x,height(x,z)+y,z]};
+    for(let l=-h.L+4;l<h.L-4;l+=2.4){m.limb(at(1.5,l,-.3),at(1.4,l,.75),.1,.08,4,0,M.wood);for(const y of[.2,.48])m.limb(at(1.55,l-.1,y+rr(-.04,.04)),at(1.55,l+2.5,y+rr(-.04,.04)),.12,.1,4,0,M.wood);
+      const t=rr(-.5,.5);m.limb(at(5,l+t,-.2),at(6.4,l+t+rr(-.3,.3),1.25),.1,.02,4,0,M.wood);m.limb(at(5,l+1.2+t,-.2),at(6.3,l+1.2+t+rr(-.3,.3),1.05),.09,.02,4,0,M.wood)}}
   if(RIV){const y=-1.75;let p=null;for(let z=-140;z<610;z+=7){const x=rivX(z),d=(rivX(z+2)-rivX(z-2))/4,l=Math.hypot(1,d),w=(17+z*.012)*l,q=[[x+w,y,z],[x-w,y,z]];if(p)m.quad(p[0],p[1],q[1],q[0],0,M.water);p=q}}
   const ns={dag:90,col:40,kiyi:24}[sc]||12;for(let i=0;i<ns;i++){let x,z;do{x=rr(-200,200);z=rr(-220,210)}while(!out(x,z));const r=rr(1,sc==='dag'?7:3);m.ell([x,height(x,z)+r*.2,z],[r*rr(.7,1.3),r*rr(.5,1.1),r*rr(.7,1.3)],6,4,0,M.stone)}
   if(sc==='kiyi'){const y=-3.2;m.quad([-520,y,105],[-520,y,560],[520,y,560],[520,y,105],0,M.water)}
@@ -77,6 +86,24 @@ function terrain(sc){const keep=_s;seedRng((S.spec.arazi||S.spec.seed||7)+99);co
   for(const[x,h0,w]of[[-29,19,8],[29,19,8],[-7,17,7],[7,17,7],[2,31,11]]){const h=h0*k;bx(x,0,x===2?(back?-12:12):0,w,h,w);const zz=x===2?(back?-12:12):0;for(const i of[-1,0,1])bx(x+i*w*.4,h,zz,w*.2,1.8,w);m.limb([cx+x,ch+h+1,cz+zz],[cx+x,ch+h+w,cz+zz],w*.42,.05,6,0,M.stone)}}
   _s=keep;const r=new Float32Array(o.length+m.v.length);r.set(o);r.set(m.v,o.length);return r}
 
+// Zincirli savaş arabası; uzun yanı düşmana (+z) bakar. kirik: devrilmiş enkazı
+function arabaMesh(kirik){
+  const o=mb(),b=B.rleg,w=M.wood,d=M.leather,box=(p,s,m=w)=>o.box(p,s,b,m),rod=(a,z,r,m=w,n=5)=>o.limb(a,z,r,r,n,b,m);
+  const teker=(x,y,z,yat)=>{const q=yat?[0,.1,0]:[0,0,.09];rod([x-q[0],y-q[1],z-q[2]],[x+q[0],y+q[1],z+q[2]],.62,d,9);rod([x-q[0]*1.4,y-q[1]*1.4,z-q[2]*1.4],[x+q[0]*1.4,y+q[1]*1.4,z+q[2]*1.4],.47,w,8);rod([x-q[0]*2,y-q[1]*2,z-q[2]*2],[x+q[0]*2,y+q[1]*2,z+q[2]*2],.13,M.steel,5)};
+  if(kirik){teker(-1.3,.12,.5,1);teker(1.6,.12,-.7,1);
+    rod([-2,.15,-.4],[1.1,.35,.6],.12);rod([-1,.1,.9],[1.9,.5,-.2],.1);rod([.2,.1,-1.1],[.5,1.1,.2],.1);
+    box([.3,.22,.1],[2.2,.12,1]);box([-1.4,.3,-.6],[1,.1,.5]);return o.v}
+  for(const x of[-1.35,1.35])for(const z of[-.72,.72])teker(x,.62,z);
+  for(const x of[-1.35,1.35])rod([x,.62,-.7],[x,.62,.7],.09,d);
+  box([0,.95,0],[4.1,.16,1.25]);
+  for(const z of[-.6,.6]){for(let i=0;i<3;i++)box([0,1.2+i*.27,z],[4.1,.23,.09]);for(const x of[-1.95,-.65,.65,1.95])box([x,1.4,z+.07*Math.sign(z)],[.12,1.05,.08],d)}
+  for(const x of[-2,2])box([x,1.4,0],[.09,.75,1.2]);
+  // düşmana bakan yüksek kalkan tahtası ve sancak renginde bez
+  for(let i=0;i<5;i++)box([-1.66+i*.83,1.75,.82],[.74,1.5,.1]);box([0,1.95,.89],[4.1,.13,.07],M.steel);box([0,1.45,.89],[4.1,.13,.07],M.steel);
+  for(const x of[-1.25,1.25])box([x,1.72,.9],[.62,.7,.05],M.flag);
+  // komşu arabaya giden zincir
+  let p=[2,1,.6];for(let i=1;i<=4;i++){const q=[2+i*.32,1-.32*Math.sin(i/4*Math.PI),.6];rod(p,q,.05,M.steel,3);p=q}
+  return o.v}
 // İki tekerlekli tunç top ve dört tekerlekli ahşap mancınık. Ön yön +z.
 function gunMesh(high){
   const o=mb(),wood=M.wood,iron=M.leather,bronze=M.gold,b=B.rleg;

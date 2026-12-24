@@ -113,6 +113,8 @@ function decals(al){if(aimP>=0&&S.lords[0]){const L=S.lords[0],p=POW[L.fac][aimP
     for(const m of u.men)if(m.alive&&!m.gone)flat(m.px+(m.x-m.px)*al,m.pz+(m.z-m.pz)*al,decR(u),[.2,1,.85,.62],2)}
   if(hover&&!sel.has(hover)&&hover.alive&&!hover.gone){const c=hover.team?[1,.3,.2,.6]:[.5,.8,1,.5];for(const m of hover.men)if(m.alive&&!m.gone)flat(m.px+(m.x-m.px)*al,m.pz+(m.z-m.pz)*al,decR(hover),c,2)}
   const show=(o,a)=>{const k=o.u.k;for(let i=0;i<o.u.alive;i++){const p=slotPos(o.u,i,o.x,o.z,o.yaw,o.files);flat(p[0],p[1],decR(o.u)*.6,[.25*a,1*a,.85*a,a],1)}const f=3+Math.ceil(o.u.alive/o.files)/2*k.sz,s=Math.sin(o.yaw),c=Math.cos(o.yaw),q=(x,z)=>[x,height(x,z)+.16,z],X=o.x+s*f,Z=o.z+c*f;qq(q(X+s*2.4,Z+c*2.4),q(X-c*1.8,Z+s*1.8),q(X,Z),q(X+c*1.8,Z-s*1.8),[.25*a,1*a,.85*a,a],0)};
+  // yer verilirken kendi siperi parlar
+  if(HAT.length&&[...sel].some(u=>!u.team&&isInf(u))){const e=ptr.in&&!ptr.ui?ground(ptr.x,ptr.y):null;for(const h of HAT)if(!h.taraf){const f=e?hatF(h,e[0],e[1]):99,on=e&&f>-13&&f<7&&Math.abs(hatL(h,e[0],e[1]))<h.L,a=on?.8:.25,q=(f,l)=>{const[x,z]=hatXZ(h,f,l);return[x,height(x,z)+.14,z]};for(let l=-h.L;l<h.L-1;l+=2)qq(q(-3.4,l),q(-3.4,l+2),q(-3,l+2),q(-3,l),[.25*a,1*a,.85*a,a],0)}}
   if(drag&&drag.k==='ord'&&!drag.map&&Math.hypot(ptr.x-drag.x,ptr.y-drag.y)>.018){const g=ground(ptr.x,ptr.y);if(g[2]&&drag.g[2]&&Math.hypot(g[0]-drag.g[0],g[1]-drag.g[1])>3)for(const o of plan(drag.g,g))show(o,.9)}
   if(drag&&drag.k==='alt'&&altMoved(drag))for(const o of altPlan())show(o,.9);
   if(keys.has('Space'))for(const u of S.reds)if(fighting(u)&&u.order){if(u.order.type==='move')show({u,x:u.order.x,z:u.order.z,yaw:u.yaw,files:u.files},.7);else if(u.target)for(const q of u.target.men)if(q.alive&&!q.gone)flat(q.x,q.z,1,[1,.25,.15,.5],2)}
