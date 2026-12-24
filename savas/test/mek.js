@@ -5,6 +5,11 @@ const kur=(mek,o={})=>{c.newBattle({seed:o.tohum||11,level:'zor',attacker:0,scen
 const adim=(sn,iki=true)=>{const S=c.S;for(let i=0;i<sn*30&&!S.over;i++){c.step();S.ev.length=0;if(iki&&S.step%30===0&&!S.over)c.aiStep(S.t,0)}return S};
 // ad, mek değeri, seçenekler, özel denetim(S) (isteğe bağlı)
 const LISTE=[
+ {ad:'safDegis',mek:{safDegis:[{kim:['a5','b3'],an:15}]},ozel(){
+   const s=kur({safDegis:{kim:['b5'],an:1}}),u=s.changes[0],n=s.size[0];adim(1);
+   T('yeni taraf',s.reds.includes(u)&&!s.blues.includes(u)&&s.size[0]===n+u.n0&&u.pauseT>s.t);
+   T('eski kimlik',c.result().sides[1].regiments.some(r=>r.id==='b5'&&r.routed));
+   c.orderMove(u,10,20,0);T('emir alır',u.order&&u.order.x===10)}},
  {ad:'takviye',mek:{takviye:[{taraf:1,kim:['b5'],an:12,pusu:true}]},ozel(){
    const s=kur({takviye:[{kim:['b5'],an:2,x:20,z:70,yaw:1,pusu:true}]}),u=s.pending[0],n=s.size[1];
    adim(1);T('pusu gizli',u.gone&&u.men.every(m=>m.gone)&&s.left[1]===1);

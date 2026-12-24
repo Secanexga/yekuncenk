@@ -116,6 +116,11 @@ const pass=(P,f,w,h)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.viewport(0,0,w,h)
 const tri=()=>{gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLES,0,3)};
 function drawScene(al,time,decals){const asc=G.skin==='ascii',sm=asc?0:1,t=T_,C=cam;
   gl.bindFramebuffer(gl.FRAMEBUFFER,t.M||t.F);gl.viewport(0,0,G.sw,G.sh);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  if(S.revision)for(const u of S.units)if(u.team!==u.origin&&LK[u.lk].team!==u.team){
+    for(const field of ['lk','lkF'])if(u[field]!=null){
+      const key=u.uid+u.team+(field==='lk'?0:1);
+      if(!LKI.has(key)){LKI.set(key,LK.length);LK.push({...LK[u[field]],team:u.team,b:[0,1,2].map(()=>({a:new Float32Array(256*12),n:0}))})}
+      u[field]=LKI.get(key)}}
   for(const k of LK)for(const b of k.b)b.n=0;const m0=C.m,lod=G.q<.6?.6:1;
   for(const m of S.men){if(m.gone)continue;const u=m.u,x=m.px+(m.x-m.px)*al,z=m.pz+(m.z-m.pz)*al,air=u.pair+(u.air-u.pair)*al,y=height(x,z)+air*FLY+(air>.05?Math.sin(time*2+m.seed*40)*.35*Math.min(1,air):0),R=3*u.vis;
     const w=m0[3]*x+m0[7]*y+m0[11]*z+m0[15];if(w<-R)continue;if(w>8+R){const X=(m0[0]*x+m0[4]*y+m0[8]*z+m0[12])/w,Y=(m0[1]*x+m0[5]*y+m0[9]*z+m0[13])/w,e=R/w;if(X<-1-e||X>1+e||Y<-1-e*2||Y>1+e*2)continue}

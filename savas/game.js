@@ -15,7 +15,7 @@ function moveCam(dt){const k=c=>keys.has(c),s=goal.d*.95*dt*(k('ShiftLeft')?2:1)
 // --- seçim ve hedef bulma
 function unitAt(x,y){const X=x*G.W,Y=y*G.H;for(let i=RECTS.length-1;i>=0;i--){const r=RECTS[i];if(X>=r[0]&&X<r[0]+r[2]&&Y>=r[1]&&Y<r[1]+r[3])return r[4]}
   let b=null,bd=.024;const as=G.W/G.H,[wx,wy]=warp(x,y);for(const m of S.men){if(!m.alive||m.gone)continue;const hh=m.u.vis,p=projRaw(m.x,height(m.x,m.z)+hh+m.u.air*FLY,m.z);if(!p)continue;let d=Math.hypot((p[0]-wx)*as,p[1]-wy);if(m.u.solo){const q=projRaw(m.x,height(m.x,m.z)+hh*2+m.u.air*FLY,m.z);if(q)d*=.024/Math.max(.024,Math.abs(q[1]-p[1])*1.1)}if(d<bd){bd=d;b=m.u}}return b}
-const mine=()=>[...sel].filter(fighting);
+const mine=()=>[...sel].filter(u=>!u.team&&fighting(u));
 function pick(u,add){if(!add)sel.clear();if(u&&u.team===RED&&fighting(u)){if(add&&sel.has(u))sel.delete(u);else sel.add(u);say([u],'sec')}}
 function plan(a,b){ // sürüklenen çizgi -> her birlik için yer, yön, genişlik
   const us=mine(),dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),yaw=Math.atan2(dz,-dx),lx=dx/len,lz=dz/len;us.sort((p,q)=>(p.cx*lx+p.cz*lz)-(q.cx*lx+q.cz*lz));
@@ -65,7 +65,7 @@ const groups={},stop=()=>mine().forEach(u=>{halt(u);u.hold=true}),only=f=>{sel.c
 function usePow(i){if(S.over)return;if(aimP===i){aimP=-1;return}if(!canCast(0,i)){snd('fx','tik');return}const p=POW[S.lords[0].fac][i];if(p.t==='point'||p.t==='unit')aimP=i;else cast(0,i)}
 function castAt(){const i=aimP,p=POW[S.lords[0].fac][i],g=ground(ptr.x,ptr.y);let u=null;if(p.t==='unit'){u=unitAt(ptr.x,ptr.y);if(!u||!u.team){let bd=12;u=null;for(const q of S.blues)if(q.alive&&!q.gone){const d=Math.hypot(q.cx-g[0],q.cz-g[1]);if(d<bd){bd=d;u=q}}}if(!u)return}
   if(cast(0,i,g[0],g[1],u))aimP=-1;else log(p.t==='unit'||!p.near?'Hedef liderden çok uzak':'Yapılamadı','y')}
-function group(n,add){const g=groups[n]?groups[n].filter(fighting):[S.reds[n-1]];if(!add)sel.clear();g.forEach(u=>u&&fighting(u)&&sel.add(u));say(mine(),'sec')}
+function group(n,add){const g=groups[n]?groups[n].filter(u=>!u.team&&fighting(u)):[S.reds[n-1]];if(!add)sel.clear();g.forEach(u=>u&&fighting(u)&&sel.add(u));say(mine(),'sec')}
 on(window,'keydown',e=>{if(!started)return;const c=e.code,dg=/^(?:Digit|Numpad)([1-9])$/.exec(c);
   if(e.ctrlKey||e.metaKey){const f={KeyA:()=>only(()=>true),KeyI:()=>only(isInf),KeyC:()=>only(u=>u.big&&!u.solo),KeyM:()=>only(u=>u.type==='okcu')}[c];if(f){e.preventDefault();f()}else if(dg){e.preventDefault();if(sel.size){groups[dg[1]]=mine();log(`Grup ${dg[1]} kaydedildi`,'g')}}return}
   if(c.startsWith('Arrow')||['Space','Backspace','Enter','AltLeft','AltRight'].includes(c))e.preventDefault();
@@ -85,7 +85,7 @@ let cikP=false;function cikis(){if(S.over)return;cikP=paused;setPause(true);keys
 function hayir(){$('#cik').hidden=true;setPause(cikP)}
 function flee(){if(S.over)return;S.over={win:false,t:S.t};S.retreat=true;$('#menu').hidden=true;finish()}
 function finish(){if(ending)return;ending=true;paused=true;const o=S.over,R=result(),lost=t=>R.sides[t].regiments.reduce((s,r)=>s+r.n0-r.n,0);$('#end h1').textContent=S.retreat?'Geri çekildin':o.win?'Zafer':'Yenilgi';$('#end .txt').textContent=`Savaş ${o.t/60|0} dakika ${(o.t|0)%60} saniye sürdü. Kaybın ${lost(0)}, düşmanın kaybı ${lost(1)} savaşçı.`;
-  const tb=$('#end tbody');tb.textContent='';S.reds.forEach(u=>{const r=u.lord?null:R.sides[0].regiments.find(q=>q.id===u.rid),tr=document.createElement('tr');for(const v of[u.name,u.lord?(R.sides[0].lord.fell?'yaralı düştü':'ayakta'):u.solo?(r.n?'sağ':'öldü'):r.n+' / '+r.n0,u.kills]){const d=document.createElement('td');d.textContent=v;tr.append(d)}tb.append(tr)});$('#end').hidden=false;ui()}
+  const tb=$('#end tbody');tb.textContent='';S.units.filter(u=>!u.origin).forEach(u=>{const r=u.lord?null:R.sides[0].regiments.find(q=>q.id===u.rid),tr=document.createElement('tr');for(const v of[u.name,u.lord?(R.sides[0].lord.fell?'yaralı düştü':'ayakta'):u.solo?(r.n?'sağ':'öldü'):r.n+' / '+r.n0,u.kills]){const d=document.createElement('td');d.textContent=v;tr.append(d)}tb.append(tr)});$('#end').hidden=false;ui()}
 root.querySelectorAll('[data-skin]').forEach(b=>b.onclick=()=>setSkin(b.dataset.skin));root.querySelectorAll('[data-crt]').forEach(b=>b.onclick=()=>setCrt(+b.dataset.crt));root.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>setSpeed(+b.dataset.speed));
 $('.gorb').onclick=()=>{const g=$('.gor');g.hidden=!g.hidden;$('.gorb').setAttribute('aria-pressed',!g.hidden)};$('.auto').onclick=()=>setAuto(!auto);$('.pause').onclick=()=>setPause(!paused);$('.helpb').onclick=help;root.querySelectorAll('.cikb').forEach(b=>b.onclick=cikis);$('.evet').onclick=()=>close({quit:true});$('.hayir').onclick=hayir;$('.go').onclick=begin;$('.flee').onclick=flee;$('.mute').onclick=()=>{if(typeof LegSes!=='undefined')try{LegSes.mute(!LegSes.muted)}catch{}ui()};
 $('.done').onclick=()=>{const r=result();if(S.retreat){r.winner=1;r.retreated=true;for(const q of r.sides[0].regiments)q.n=Math.floor(q.n*.85)}else r.retreated=false;close(r)};root.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>b.blur()));
@@ -111,7 +111,7 @@ function decals(al){if(aimP>=0&&S.lords[0]){const L=S.lords[0],p=POW[L.fac][aimP
   for(const m of markers){const a=1-(time-m.t)/1.8;if(a<=0)continue;if(m.atk){for(const q of m.atk.men)if(q.alive&&!q.gone)flat(q.x,q.z,1.1,[1*a,.2*a,.1*a,a],2)}else show(m,a*.8)}markers=markers.filter(m=>time-m.t<1.8)}
 let simN=0;
 function frame(now){resize();let dt=Math.min(.1,(now-last)/1000||0);last=now;time+=dt;if(started)moveCam(dt);
-  if(!paused){acc+=dt*speed;let n=0;const a=performance.now();while(acc>=DT&&n<4){step();if(auto&&S.step%45===0&&!S.over)aiStep(S.t,0);acc-=DT;n++}if(acc>DT)acc=DT;if(n){const m=(performance.now()-a)/n;fps.sim+=(m-fps.sim)*.05}for(const u of sel)if(!fighting(u))sel.delete(u);if(S.over&&S.t-S.over.t>3.5)finish()}if(started)sounds(dt);
+  if(!paused){acc+=dt*speed;let n=0;const a=performance.now();while(acc>=DT&&n<4){step();if(auto&&S.step%45===0&&!S.over)aiStep(S.t,0);acc-=DT;n++}if(acc>DT)acc=DT;if(n){const m=(performance.now()-a)/n;fps.sim+=(m-fps.sim)*.05}for(const u of sel)if(u.team||!fighting(u))sel.delete(u);if(S.over&&S.t-S.over.t>3.5)finish()}if(started)sounds(dt);
   applyCam(view);const al=clamp(acc/DT,0,1);if(++simN%6===0&&!drag)hover=started&&ptr.in&&!paused|started&&ptr.in?(ptr.ui?UI.hov:unitAt(ptr.x,ptr.y)):null;
   if(hover&&(!hover.alive||hover.gone))hover=null;cv.style.cursor=aimP>=0?'crosshair':drag&&(drag.k==='pan'||drag.k==='look')?'grabbing':hover&&hover.team&&sel.size?'crosshair':hover?'pointer':'default';
   drawScene(al,time,()=>decals(al));if(started){hudFrame(sel,hover,paused,al,dt);if(drag&&drag.k==='sel'){const x0=Math.min(drag.x,ptr.x),y0=Math.min(drag.y,ptr.y),b=$('#box');b.hidden=false;b.style.cssText=`left:${x0*100}%;top:${y0*100}%;width:${Math.abs(ptr.x-drag.x)*100}%;height:${Math.abs(ptr.y-drag.y)*100}%`}else $('#box').hidden=true;drawHud()}
