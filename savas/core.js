@@ -193,7 +193,7 @@ const canFeint=u=>(u.bow||u.lure)&&fighting(u)&&!u.spent&&!u.panic&&!u.feint;
 function feint(u,manual=true){
   if(!canFeint(u))return false;
   let enemy=null,best=manual||u.eng>.03?Infinity:25;
-  for(const v of S.units)if(v.team!==u.team&&fighting(v)&&(manual||isInf(v)||mounted(v)&&!v.solo)){
+  for(const v of S.units)if(v.team!==u.team&&fighting(v)&&(manual||u.eng>.03||isInf(v)||mounted(v)&&!v.solo)){
     const d=Math.hypot(v.cx-u.cx,v.cz-u.cz);if(d<=best){best=d;enemy=v}}
   if(!enemy)return false;
   // Düz geri gidilemiyorsa aynı mesafeyi yana doğru katet.
@@ -235,10 +235,10 @@ function bowMode(u,on){
 // Atlı okçu hedefle arasındaki uzaklığı korurken teğet yönde ilerler.
 function ride(u,e){
   let dx=e.cx-u.x,dz=e.cz-u.z,d=Math.hypot(dx,dz)||1;
-  const radius=u.range*.7,radial=clamp((d-radius)/12,-1.6,1.6),side=u.arc*clamp((u.range+9-d)/15,0,1);
+  const radius=u.range*(u.range<35?.86:.7),radial=clamp((d-radius)/12,-1.6,1.6),side=u.arc*clamp((u.range+9-d)/15,0,1);
   let x=(dx*radial+dz*side)/d,z=(dz*radial-dx*side)/d;
   for(const v of S.units)if(v.team!==u.team&&fighting(v)){
-    const a=u.x-v.cx,b=u.z-v.cz,r=Math.hypot(a,b)||1,avoid=v.type==='okcu'?u.range*.86:v.big?42:26;
+    const a=u.x-v.cx,b=u.z-v.cz,r=Math.hypot(a,b)||1,avoid=v.type==='okcu'?u.range*.86:Math.min(u.range*.8,v.big?42:26);
     if(r<avoid){const f=Math.min(3,(avoid-r)*.18)/r;x+=a*f;z+=b*f}}
   // Sınırda hareketi kenara paralel çevir.
   if(Math.abs(u.x)>94&&x*u.x>0){x=-Math.sign(u.x)*.25;if(Math.abs(z)<.6)z=u.z>-8?-1:1}
@@ -299,8 +299,8 @@ function unitStep(u,t){if(!u.alive||u.gone||u.pauseT>t){u.eng=0;return}
   if(d>.01){const q=Math.min(d,u.vel*DT);u.x+=dx/d*q;u.z+=dz/d*q}else u.vel*=.8;
   if(u.eng>.12&&!u.forced){const f=.5*DT;u.x+=(u.cx-u.x)*f;u.z+=(u.cz-u.z)*f}
   if(u.ranged&&!u.counter){
-    u.aim=u.eng>.08?null:e&&fighting(e)&&Math.hypot(e.cx-u.cx,e.cz-u.cz)<=u.range?e:pickArrowTarget(u);
-    if(u.aim){u.shotT+=DT;if(u.shotT>5.4){u.shotT=0;if(!--u.ammo){bowMode(u,false);if(!u.team)log(u.name+' ok tüketti, hücuma geçiyor','y')}}}
+    u.aim=u.eng>(u.range<35?.32:.08)?null:e&&fighting(e)&&Math.hypot(e.cx-u.cx,e.cz-u.cz)<=u.range?e:pickArrowTarget(u);
+    if(u.aim){u.shotT+=DT;if(u.shotT>5.4){u.shotT=0;if(!--u.ammo){bowMode(u,false);if(!u.team)log(u.name+' artık hücum edecek, ok kalmadı','y')}}}
     else u.shotT=Math.min(u.shotT,2.8)}
   if(u.type==='okcu'&&!u.counter){u.aim=u.eng>.04||u.vel>.3||u.ammo<=0||u.cohesion>4?null:(e&&Math.hypot(e.cx-u.x,e.cz-u.z)<u.range?e:(S.step+u.id*7)%15===0||!u.aim||u.aim.rout||!u.aim.alive||u.aim.gone?pickArrowTarget(u):u.aim);
     if(u.aim){if(!o)turn(u,Math.atan2(u.aim.x-u.x,u.aim.z-u.z),.25);u.shotT+=DT;if(u.shotT>5.2){u.shotT=0;u.ammo--;if(u.ammo===0&&!u.team)log('Okçuların oku bitti','y')}}else u.shotT=Math.min(u.shotT,2.8)}

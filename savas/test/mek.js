@@ -32,6 +32,8 @@ const LISTE=[
      T(f+' sınıf',u.big&&u.type==='suvari'&&u.range<92);
      adim(16,false);T(f+' ok bitti',!u.ranged&&!u.ammo&&u.target===e);
      adim(5,false);T(f+' hücum',u.eng>.1||s.over)}
+   const short=duello({atliOkcu:{taraf:0,menzil:22,ok:2}}),a=short.reds[0];
+   c.orderAttack(a,short.blues[0]);adim(18,false);T('kısa menzile girebilir',a.ammo<2);
    const s=duello({atliOkcu:true}),u=s.reds[0];c.bowMode(u,false);T('elle hücum',!u.ranged);c.bowMode(u,true);T('elle yay',u.ranged)}},
  {ad:'bitis',mek:{bitis:{tur:'dayan',taraf:0,an:75}},ozel(){
    const s=kur({bitis:{tur:'baris',an:5,karart:true}}),u=s.reds[0];u.rout=true;u.men[0].gone=true;u.alive--;
