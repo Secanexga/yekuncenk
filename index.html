@@ -806,7 +806,7 @@ const m4={mul(a,b){const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;
   inv(m){const a=[...m],r=[];const s=[a[0]*a[5]-a[1]*a[4],a[0]*a[6]-a[2]*a[4],a[0]*a[7]-a[3]*a[4],a[1]*a[6]-a[2]*a[5],a[1]*a[7]-a[3]*a[5],a[2]*a[7]-a[3]*a[6]],c=[a[8]*a[13]-a[9]*a[12],a[8]*a[14]-a[10]*a[12],a[8]*a[15]-a[11]*a[12],a[9]*a[14]-a[10]*a[13],a[9]*a[15]-a[11]*a[13],a[10]*a[15]-a[11]*a[14]],d=1/(s[0]*c[5]-s[1]*c[4]+s[2]*c[3]+s[3]*c[2]-s[4]*c[1]+s[5]*c[0]);
     return[(a[5]*c[5]-a[6]*c[4]+a[7]*c[3])*d,(-a[1]*c[5]+a[2]*c[4]-a[3]*c[3])*d,(a[13]*s[5]-a[14]*s[4]+a[15]*s[3])*d,(-a[9]*s[5]+a[10]*s[4]-a[11]*s[3])*d,(-a[4]*c[5]+a[6]*c[2]-a[7]*c[1])*d,(a[0]*c[5]-a[2]*c[2]+a[3]*c[1])*d,(-a[12]*s[5]+a[14]*s[2]-a[15]*s[1])*d,(a[8]*s[5]-a[10]*s[2]+a[11]*s[1])*d,(a[4]*c[4]-a[5]*c[2]+a[7]*c[0])*d,(-a[0]*c[4]+a[1]*c[2]-a[3]*c[0])*d,(a[12]*s[4]-a[13]*s[2]+a[15]*s[0])*d,(-a[8]*s[4]+a[9]*s[2]-a[11]*s[0])*d,(-a[4]*c[3]+a[5]*c[1]-a[6]*c[0])*d,(a[0]*c[3]-a[1]*c[1]+a[2]*c[0])*d,(-a[12]*s[3]+a[13]*s[1]-a[14]*s[0])*d,(a[8]*s[3]-a[9]*s[1]+a[10]*s[0])*d]}};
 let HM;const H=(x,z)=>{const u=clamp(x/WX*MX,0,MX-.001),v=clamp(z/WZ*MZ,0,MZ-.001),i=u|0,j=v|0,k=j*(MX+1)+i,n=MX+1;return lerp(lerp(HM[k],HM[k+1],u-i),lerp(HM[k+n],HM[k+n+1],u-i),v-j)};
-const SUN=(()=>{const v=[-.55,.72,-.42],l=Math.hypot(...v);return v.map(x=>x/l)})();
+const SUN=(()=>{const v=[-.66,.50,-.47],l=Math.hypot(...v);return v.map(x=>x/l)})();
 // Tablet ve telefonda hafif çizim; bilgisayarda görünüm aynen kalır
 const HAFIF=navigator.maxTouchPoints>0&&!/Windows|CrOS/.test(navigator.userAgent)||/hafif/.test(location.search);
 const COM=`#version 300 es
@@ -827,21 +827,19 @@ float shade(vec3 p,float b){vec4 q=shM*vec4(p,1);vec3 c=q.xyz*.5+.5;c.z-=b;if(c.
 return(texture(shm,c+vec3(t.x*.5,t.y*.4,0))+texture(shm,c-vec3(t.x*.5,t.y*.4,0)))*.5;
 #endif
 return(texture(shm,c)+texture(shm,c+vec3(t.x,t.y*.5,0))+texture(shm,c+vec3(-t.x,-t.y*.5,0))+texture(shm,c+vec3(t.x*.5,-t.y,0))+texture(shm,c+vec3(-t.x*.5,t.y,0)))*.2;}
-float fb3(vec2 p){
-#ifdef HAFIF
-return texture(nf,p/64.).r;
-#endif
-return vn(p)*.5+vn(p*2.03+7.)*.27+vn(p*4.1+3.)*.15+.04;}
+float fb3(vec2 p){return texture(nf,p/64.).r;} // üç katlı gürültü hazır karodan, tek okuma
 float cloud(vec2 p){return smoothstep(.52,.75,fb(p*.028+vec2(time*.012,time*.005)));}
 const vec3 MIST=vec3(.70,.755,.76);
-vec3 lit(vec3 c,vec3 n,vec3 p,float sh,float cl){float d=max(dot(n,sun),0.),k=mix(1.,.62,cl);vec3 L=vec3(1.32,1.2,.98)*d*sh*k+mix(vec3(.33,.31,.33),vec3(.46,.53,.66),n.y*.5+.5);return c*L;}
+// Altın saat: alçak, sıcak güneş; gölgede kalan yer göğün soğuk mavisini alır
+const vec3 GUN=vec3(2.06,1.62,1.08),GOLA=vec3(.32,.30,.31),GOLU=vec3(.39,.46,.61);
+vec3 lit(vec3 c,vec3 n,vec3 p,float sh,float cl){float d=max(dot(n,sun),0.),k=mix(1.,.62,cl);vec3 L=GUN*d*sh*k+mix(GOLA,GOLU,n.y*.5+.5);return c*L;}
 vec3 lit(vec3 c,vec3 n,vec3 p,float sh){return lit(c,n,p,sh,cloud(p.xz));}
 // Haritanın dışı düz gri değil, ağır ağır kayan bir sis denizi: kenardaki arazi de aynı sise karışır, arada çizgi kalmaz
 vec3 sisli(vec2 p){float t=time*.05,a=fb(p*.045+vec2(t*.5,t*.2)),b=fb(p*.045+vec2(t*.5,t*.2)+vec2(-.09,-.07)),d=smoothstep(.25,.75,fb(p*.013-t*.12));vec3 c=mix(vec3(.45,.56,.62),vec3(.80,.83,.81),d*.55+a*.55);return c*(1.+(a-b)*1.1);}
 vec3 fogit(vec3 c,vec3 p){float d=distance(p,eye);
 if(hn>0){vec3 w=havaW(p.xz+(vn(p.xz*.16+time*.05)-.5)*9.);float g=dot(c,vec3(.3,.59,.11));c=mix(c,vec3(g)*vec3(.86,.96,1.1),max(w.x*.35,w.z*.5));c*=1.-w.x*.26-w.z*.42;c=mix(c,vec3(.86,.89,.94)*(.45+g*.75),w.y*.42);c*=1.+hc*w.z*1.3;}
 c=mix(c,MIST,smoothstep(130.,330.,d)*.8);vec2 e=min(p.xz,vec2(${WX}.,${WZ}.)-p.xz);float m=min(e.x,e.y);if(m>15.)return c;return mix(sisli(p.xz),c,smoothstep(-.5,11.,m+(vn(p.xz*.12+time*.03)-.5)*7.));}
-vec3 tone(vec3 c){c=c*1.02;c=c*(1.+c*.12)/(1.+c*.32)*1.06;float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.14);return pow(max(c,0.),vec3(.96));}
+vec3 tone(vec3 c){c=c*1.02;c=c*(1.+c*.12)/(1.+c*.32)*1.06;float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.03);return pow(max(c,0.),vec3(.96));}
 `;
 const SH={
 // Yağmur çizgileri ve kar taneleri: köşe verisi yok, her damla numarasından üretilir
@@ -860,64 +858,87 @@ sim:[COM+`uniform mat4 vp;uniform vec3 eye,yer,sag;uniform float sd,D;out float 
 COM+`in float K;uniform float hc;out vec4 o;void main(){float a=1.-abs(K);o=vec4(vec3(.72,.82,1.)*(a*a*1.6+a*.3)*smoothstep(.08,.6,hc),0.);}`],
 sis:[COM+`uniform mat4 vp;out vec2 Q;void main(){vec2 k=vec2(gl_VertexID&1,gl_VertexID>>1);Q=mix(vec2(-420.),vec2(${WX}.,${WZ}.)+420.,k);gl_Position=vp*vec4(Q.x,-.35,Q.y,1);}`,
 COM+`in vec2 Q;out vec4 o;`+FSC+`void main(){vec2 e=min(Q,vec2(${WX}.,${WZ}.)-Q);if(min(e.x,e.y)>.5)discard;float d=distance(vec3(Q.x,0.,Q.y),eye);o=vec4(mix(tone(sisli(Q)),vec3(.735,.785,.785),smoothstep(110.,330.,d)),1);}`],
-ter:[COM+`layout(location=0)in vec3 p;layout(location=1)in vec3 n;uniform mat4 vp;uniform float time;out vec3 P,N,Q;
+ter:[COM+`layout(location=0)in vec3 p;layout(location=1)in vec4 n;uniform mat4 vp;uniform float time;out vec3 P,N,Q;out float K;
 // Bulut ve sınır kıvrımı ağdan çok daha yavaş değişir: her noktada değil köşede hesaplanır, tableti rahatlatır
-void main(){P=p;N=n;Q=vec3(fb(p.xz*.028+vec2(time*.012,time*.005)),vn(p.xz*.8),vn(p.xz*.8+31.));
+void main(){P=p;N=n.xyz;K=n.w;Q=vec3(fb(p.xz*.028+vec2(time*.012,time*.005)),vn(p.xz*.8),vn(p.xz*.8+31.));
 #ifdef PISIR
 gl_Position=vec4(p.x/${WX}.*2.-1.,p.z/${WZ}.*2.-1.,0,1);
 #else
 gl_Position=vp*vec4(p,1);
 #endif
 }`,
-COM+`in vec3 P,N,Q;out vec4 o;`+FSC+`uniform sampler2D ta,tb,tr,tp,tm,tz;uniform float uR;uniform vec3 uRc;uniform float zoom;
+COM+`in vec3 P,N,Q;in float K;out vec4 o;`+FSC+`uniform sampler2D ty,td;uniform sampler2D ta,tb,tr,tp,tm,tz;uniform float uR;uniform vec3 uRc;uniform float zoom;
 #ifdef HAZIR
 void main(){vec2 uv=P.xz/vec2(${WX}.,${WZ}.);float s=(texture(ta,uv).r*255.-128.)/8.+(vn(P.xz*2.2)-.5)*.35,cl=smoothstep(.52,.75,Q.x);vec4 Z=texture(tz,uv);vec3 c=Z.rgb*Z.rgb*1.8;vec2 M2=texture(tm,uv).rg;
 if(s<0.){vec2 w=P.xz;vec3 n=normalize(vec3((vn(w*1.6+time*.5)-.5)*.24+(vn(w*4.3-time*.7)-.5)*.10,1.,(vn(w*1.7+vec2(5.,2.)+time*.45)-.5)*.24));vec3 v=normalize(eye-P),r=reflect(-v,n);float f=pow(1.-max(dot(v,n),0.),4.);if(s>-.42)c=mix(c,mix(vec3(.236,.545,.561)*(.62+.38*smoothstep(.1,.5,Z.a)),vec3(.76,.72,.70),textureLod(tb,uv,0.).a*.77),smoothstep(-.42,-.24,s));c=c*mix(1.,.8,cl)*1.12+f*vec3(.42,.5,.55)*.6;c+=pow(max(dot(r,sun),0.),140.)*vec3(1.,.9,.7)*.8*Z.a;
 if(s>-.65){float fo=smoothstep(.28,.0,abs(-s-.18-.16*sin(time*.9+vn(w*2.6)*7.+w.x*.3)))*.55+smoothstep(.16,0.,-s)*.5;c=mix(c,vec3(.93,.97,.96),fo*(.35+.65*vn(w*7.)));}
-}else{c*=1.-.38*cl*Z.a;float ny=normalize(N).y,g_=Z.a*.42/(1.02-Z.a),sh=clamp(g_/(1.2*max(dot(normalize(N),sun),.05)),0.,1.);
+}else{c*=1.-.38*cl*Z.a;float ny=normalize(N).y,g_=Z.a*.35/(1.02-Z.a),sh=clamp(g_/(1.6*max(dot(normalize(N),sun),.05)),0.,1.);
 vec4 T=texture(tp,uv+(Q.yz-.5)*vec2(.0045,.0098));float bd=T.a*6.,line=smoothstep(.85,.45,bd),glow=smoothstep(3.6,.3,bd);c=mix(c,T.rgb*(.55+.6*max(ny*sh,.35)),(glow*.38+line*.45+.07)*M2.g*clamp(zoom,.35,1.));c=mix(c,vec3(.09,.07,.05),smoothstep(.60,.44,bd)*.35*M2.g);
 float gy=dot(c,vec3(.3,.59,.11));c=mix(mix(vec3(gy)*vec3(1.02,.98,.88),MIST,.42),c,M2.g*.88+.12);}
 if(uR>0.){float e=smoothstep(.42,.58,M2.r),ed=smoothstep(.12,.0,abs(M2.r-.5));c=mix(c,uRc,uR*(e*.2*(s<0.?.5:1.)+ed*.8*(s<0.?.45:1.)*(.75+.25*sin(time*3.+P.x+P.z))));}
 o=vec4(tone(fogit(c,P)),1);}
 #else
 void main(){vec2 uv=P.xz/vec2(${WX}.,${WZ}.);vec4 A=texture(ta,uv),B=texture(tb,uv);float s=(A.r*255.-128.)/8.+(vn(P.xz*2.2)-.5)*.35;float cl=smoothstep(.52,.75,Q.x),n1=fb3(P.xz*.35),n2=fb3(P.xz*1.7),n3=vn(P.xz*7.);vec3 N0=normalize(N);float sl=1.-N0.y;
-float tr_=B.b;vec3 c;float sh=shade(P,.0016);
-
+float tr_=B.b;vec3 c;float sh=shade(P,.0016),uz=distance(P,eye);
 #ifdef PISIR
 s+=.16; // kara rengi kıyının biraz içine taşar; yoksa kıyıda koyu bir çizgi kalır
+uz=40.;
 #endif
 if(s<0.){
 #ifdef PISIR
 s-=.16;
 #endif
-float d=clamp(-s*.33,0.,1.);vec2 w=P.xz;
-#ifdef HAFIF
-vec3 n=normalize(vec3((vn(w*1.6+time*.5)-.5)*.24+(vn(w*4.3-time*.7)-.5)*.10,1.,(vn(w*1.7+vec2(5.,2.)+time*.45)-.5)*.24));
-#else
-vec3 n=normalize(vec3((vn(w*1.6+time*.5)-vn(w*1.6+vec2(3.1,1.7)-time*.4))*.16+(vn(w*4.3-time*.7)-.5)*.10,1.,(vn(w*1.7+vec2(5.,2.)+time*.45)-vn(w*1.5-time*.35))*.16+(vn(w*4.7+time*.8)-.5)*.10));
-#endif
-vec3 sh_=vec3(.27,.62,.62),dp=vec3(.055,.215,.33);c=mix(sh_,dp,pow(d,.6));c=mix(c,vec3(.10,.36,.45),(n1-.5)*.7*d+.05);
+// Deniz: sığda açık turkuaz, uzaklaştıkça lacivert
+float d=-s+(n1-.5)*2.2*smoothstep(1.,5.,-s);vec2 w=P.xz;float yk=mix(.25,1.,smoothstep(150.,35.,uz));
+vec3 n=normalize(vec3(((vn(w*1.6+time*.5)-vn(w*1.6+vec2(3.1,1.7)-time*.4))*.16+(vn(w*4.3-time*.7)-.5)*.10)*yk,1.,((vn(w*1.7+vec2(5.,2.)+time*.45)-vn(w*1.5-time*.35))*.16+(vn(w*4.7+time*.8)-.5)*.10)*yk));
+c=mix(vec3(.36,.63,.56),vec3(.13,.40,.46),smoothstep(0.,1.7,d));c=mix(c,vec3(.050,.205,.315),smoothstep(1.,5.5,d));c=mix(c,vec3(.032,.125,.235),smoothstep(5.,14.,d));
 #ifdef PISIR
 c*=.62+.38*sh;c=mix(c,vec3(.93,.88,.86)*(.72+.28*sh)*(.94+.08*n2)/1.12,B.a*(.62+.3*n1));o=vec4(sqrt(clamp(c/1.8,0.,1.)),sh);return;
 #endif
-vec3 v=normalize(eye-P),r=reflect(-v,n);float f=pow(1.-max(dot(v,n),0.),4.);c=c*(.62+.38*sh)*mix(1.,.8,cl)*1.12+f*vec3(.42,.5,.55)*.6;c+=pow(max(dot(r,sun),0.),140.)*vec3(1.,.9,.7)*.8*sh;
-float fo=smoothstep(.28,.0,abs(-s-.18-.16*sin(time*.9+n2*9.+w.x*.3)))*.55+smoothstep(.16,0.,-s)*.5;c=mix(c,vec3(.93,.97,.96),fo*(.35+.65*n3));c=mix(c,vec3(.93,.88,.86)*(.72+.28*sh)*(.94+.08*n2),B.a*(.62+.3*n1));
+vec3 v=normalize(eye-P),r=reflect(-v,n);float f=pow(1.-max(dot(v,n),0.),4.);c=c*(.58+.42*sh)*mix(1.,.8,cl)*vec3(1.16,1.10,1.02)+f*mix(vec3(.38,.48,.58),vec3(.86,.66,.46),pow(max(dot(normalize(r.xz),normalize(sun.xz)),0.),6.))*.55;c+=pow(max(dot(r,sun),0.),90.)*vec3(1.,.80,.50)*.75*sh*yk;
+float fo=smoothstep(.13,.0,abs(-s-.20-.12*sin(time*.8+n2*7.+w.x*.3)))*.42*smoothstep(.25,.7,n3)+smoothstep(.13,0.,-s)*.55;c=mix(c,vec3(.95,.94,.90)*(.6+.4*sh),fo*yk);c=mix(c,vec3(.93,.88,.86)*(.72+.28*sh)*(.94+.08*n2),B.a*(.62+.3*n1));
 }else{
 #ifdef PISIR
 s-=.16;
 #endif
-float bz=smoothstep(.08,.36,uv.y+(n1-.5)*.2)*smoothstep(.02,.20,uv.x+(n1-.5)*.1);vec3 gr=mix(mix(vec3(.42,.48,.20),vec3(.56,.56,.27),n1*1.3-.1),mix(vec3(.64,.53,.27),vec3(.76,.62,.34),n1*1.3-.1),bz*.85),dry=mix(vec3(.72,.62,.36),vec3(.62,.54,.32),n2),sand=mix(vec3(.86,.70,.44),vec3(.78,.60,.36),n2),rock=mix(vec3(.47,.42,.37),vec3(.60,.54,.46),n2),snow=vec3(.93,.95,.99),fo=mix(vec3(.21,.33,.15),vec3(.28,.40,.18),n2);
-c=mix(gr,dry,clamp(B.g*1.15+(n1-.5)*.5,0.,1.));c=mix(c,fo,smoothstep(.3,.75,A.b)*.75);c=mix(c,sand,B.r);
-c=mix(c,mix(vec3(.50,.58,.24),vec3(.70,.62,.28),bz)*(.94+.1*n2),tr_*.5*(1.-B.r)*(1.-smoothstep(.05,.14,sl)));float fld=(1.-A.b)*(1.-B.r)*(1.-smoothstep(.02,.08,sl))*(1.-A.a);if(fld>.01)fld*=max(smoothstep(.55,.62,vn(P.xz*.21+40.)),tr_*.9);if(fld>.01){vec2 q=floor(P.xz*1.1+vec2(vn(P.zz*.3),vn(P.xx*.3)));c=mix(c,mix(vec3(.74,.67,.33),vec3(.48,.56,.23),h21(q)),fld*.42*(.8+.2*sin((h21(q+3.)>.5?P.x:P.z)*22.)));}
-c=mix(c,rock,smoothstep(.13,.36,sl+(n2-.5)*.16));float sn=smoothstep(.55,.95,A.a+(n2-.5)*.5-sl*.55+max(P.y-7.5,0.)*.16);c=mix(c,snow,sn);
-c=mix(c,vec3(.86,.77,.55),smoothstep(.75,.1,s)*.75*(1.-smoothstep(.2,.5,sl)));
-float rv=A.g*8.;float w=.26+.12*n1;float rk=smoothstep(w+.12,w-.06,rv)*(1.-smoothstep(.5,.8,sl));c=mix(c,vec3(.72,.68,.46),smoothstep(w+.5,w,rv)*.35);if(rk>0.)c=mix(c,vec3(.18,.43,.50)+.10*vn(P.xz*5.+time),rk);
-float rd=texture(tr,uv).r;c=mix(c,mix(vec3(.80,.70,.50),vec3(.70,.59,.40),n3),smoothstep(.25,.7,rd)*(1.-rk*.6));
-c*=(.86+.28*n3*.5+.14*n2)*vec3(1.04,1.,.93);vec3 nn=normalize(N0+vec3(vn(P.xz*3.1)-.5,0.,vn(P.xz*3.1+9.)-.5)*(.18+sl*.9));
-#ifdef PISIR
-float S_=max(dot(nn,sun),0.)*sh*1.2;c=lit(c,nn,P,sh,0.);o=vec4(sqrt(clamp(c/1.8,0.,1.)),S_/(S_+mix(.31,.53,nn.y*.5+.5)));return;
+// Doku: 1 kaya kabarıklığı, 2-3 onun eğimi, 4 toprak ve çimen tanesi. Yanlardan da giydirilir ki dik yamaçta uzamasın
+vec4 D1=texture(td,P.xz*.21),D2=texture(td,P.xz*.047+.37);float ta_=D1.a*.6+D2.a*.4,ky=mix(1.,.35,smoothstep(40.,150.,uz));
+float bz=smoothstep(.08,.36,uv.y+(n1-.5)*.2)*smoothstep(.02,.20,uv.x+(n1-.5)*.1);
+vec3 gr=mix(mix(vec3(.31,.42,.18),vec3(.44,.50,.23),n1*1.3-.1),mix(vec3(.48,.50,.29),vec3(.65,.58,.38),n1*1.3-.1),bz*.85),dry=mix(vec3(.65,.56,.35),vec3(.56,.48,.31),n2),sand=mix(vec3(.80,.66,.44),vec3(.72,.56,.36),n2),snow=vec3(.74,.79,.87),fo=mix(vec3(.17,.28,.13),vec3(.25,.36,.17),ta_);
+// Geçişler bulanık değil: hangi zeminin üstte kalacağını tanenin kabarıklığı seçer
+#define GEC(a) smoothstep(.38,.62,(a)+(ta_-.5)*1.1)
+c=mix(gr,dry,GEC(B.g*1.1+(n1-.5)*.5));c=mix(c,fo,GEC(smoothstep(.25,.8,A.b))*.85);c=mix(c,sand,GEC(B.r)*smoothstep(0.,.12,B.r));
+c=mix(c,mix(vec3(.40,.50,.22),vec3(.60,.56,.28),bz)*(.94+.1*n2),tr_*.5*(1.-B.r)*(1.-smoothstep(.05,.14,sl)));
+vec2 Y=texture(ty,uv).rg;float rs=Y.r*1.7-.5+(n3-.5)*.045-smoothstep(45.,150.,uz)*.10,kt=1.-Y.g; // kt: şehre yakınlık
+// Tarlalar: ovada ve şehirlerin çevresinde, eğri büğrü parseller
+float fld=(1.-smoothstep(.02,.09,sl))*(1.-A.a)*(1.-A.b*.7)*max(max(smoothstep(.60,.66,vn(P.xz*.19+40.)),tr_*.8)*(1.-B.r)*.75,smoothstep(.10,.40,kt+(n1-.5)*.35));
+if(fld>.02&&s>.5){vec2 q=mat2(.906,.423,-.423,.906)*P.xz+vec2(vn(P.zx*.45),vn(P.xz*.45+9.))*1.1;q*=vec2(.95,1.55);float sat=floor(q.y);q.x+=h21(vec2(sat,3.))*7.;q.x*=.7+.6*h21(vec2(sat,8.));vec2 g=vec2(floor(q.x),sat),e=abs(fract(q)-.5);float z=h21(g),ke=smoothstep(.43,.49,max(e.x,e.y));
+vec3 t=z<.30?vec3(.72,.60,.28):z<.52?vec3(.42,.49,.20):z<.70?vec3(.47,.36,.23):z<.86?vec3(.60,.55,.29):vec3(.33,.43,.18);t*=.93+.10*sin((h21(g+3.)>.5?q.x*1.3:q.y)*44.)*smoothstep(75.,25.,uz)+.08*ta_;t=mix(t,vec3(.27,.31,.14),ke*.7);c=mix(c,t,smoothstep(.0,.5,fld)*.82);}
+c*=.80+.40*mix(.5,ta_,ky)+.10*(n1-.5);c*=mix(vec3(.93,.96,1.03),vec3(1.07,1.02,.93),texture(nf,P.xz*.0011+.3).r*1.6-.3); // iri lekeler: uzaktan oyuncak gibi durmasın
+vec3 nn=normalize(N0+vec3(D1.g-.5,0.,D1.b-.5)*.32*ky);
+// Dik yamaçta kaya
+float ka=smoothstep(.13,.24,sl+(D2.r-.5)*.16+(D1.r-.5)*.07);if(ka>.01){vec2 aw=abs(N0.xz)+.001;aw=aw*aw;aw/=aw.x+aw.y;vec4 X1=D1,X2=D1;if(uz<95.){if(aw.x>.12)X1=texture(td,P.zy*vec2(.16,.20));if(aw.y>.12)X2=texture(td,P.xy*vec2(.16,.20)+.5);if(aw.x<=.12)X1=X2;if(aw.y<=.12)X2=X1;}vec4 X=X1*aw.x+X2*aw.y;
+float kat=vn(vec2(P.y*3.2+D2.r*3.,P.x*.12+P.z*.12));vec3 rock=mix(vec3(.25,.245,.25),vec3(.60,.565,.51),X.r)*(.86+.26*kat);rock=mix(rock,rock*vec3(1.08,.99,.87),n1);
+c=mix(c,rock,ka);vec3 kn=normalize(N0+(vec3(0.,X1.b-.5,X1.g-.5)*aw.x+vec3(X2.g-.5,X2.b-.5,0.)*aw.y)*1.5*ky);nn=normalize(mix(nn,kn,ka));}
+// Kar yalnız yüksekte ve düzlükte birikir, dik yüzde kaya açıkta kalır
+float kr_=A.a+max(P.y-7.5,0.)*.16+(ta_-.5)*.5;float sn=smoothstep(.50,.72,kr_)*(1.-smoothstep(.22,.42,sl+(D1.r-.5)*.26-max(P.y-6.5,0.)*.05));c=mix(c,snow,sn);nn=normalize(mix(nn,N0,sn*.6));
+c=mix(c,vec3(.80,.72,.52),smoothstep(.62,.1,s)*.8*(1.-smoothstep(.12,.3,sl)));
+// Şehrin altı: taş döşeme ve temas gölgesi
+if(kt>.55&&s>.3){vec2 q=P.xz*8.+vn(P.xz*2.)*1.2;q.x+=step(1.,mod(q.y,2.))*.5;vec2 e=abs(fract(q)-.5);vec3 ts=mix(vec3(.53,.49,.41),vec3(.60,.55,.46),h21(floor(q)))*(1.-.22*smoothstep(.36,.48,max(e.x,e.y)));c=mix(c,ts,smoothstep(.66,.76,kt+(ta_-.5)*.16)*(1.-ka)*.85);c*=1.-.45*smoothstep(.70,.90,kt);}
+float rd=texture(tr,uv).r,yo=smoothstep(.25,.65,rd);c=mix(c,mix(vec3(.66,.56,.40),vec3(.54,.44,.30),n3),yo*.85);
+// Nehir: yatağına oturur, kıyısı yeşil, suyu göğü yansıtır
+float rk=0.;vec3 su=vec3(0.);if(rs<1.1){vec2 g=vec2(0.);if(rs<.3){vec2 h=vec2(.0006,.0013);g=vec2(texture(ty,uv+vec2(h.x,0.)).r-texture(ty,uv-vec2(h.x,0.)).r,texture(ty,uv+vec2(0.,h.y)).r-texture(ty,uv-vec2(0.,h.y)).r);}float ye=smoothstep(.75,.08,rs+(ta_-.5)*.5)*(1.-smoothstep(.2,.4,sl))*(1.-sn);
+c=mix(c,mix(vec3(.23,.33,.13),vec3(.36,.43,.19),ta_)*(1.-.3*B.r),ye*.85*(1.-yo));c=mix(c,vec3(.34,.28,.18),smoothstep(.11,.03,rs)*.6);nn=normalize(nn-vec3(g.x,0.,g.y)*2.6*smoothstep(.24,.08,rs)*(1.-sn));
+float de=clamp(-rs/.2,0.,1.);rk=smoothstep(.025,-.025,rs)*(1.-smoothstep(.45,.95,yo)*.95);su=mix(vec3(.32,.47,.42),vec3(.115,.315,.385),smoothstep(0.,.9,de));su=mix(su,vec3(.36,.63,.56),smoothstep(1.2,.0,s)*.8);su*=(.66+.34*sh)*vec3(1.16,1.10,1.02);
+#ifndef PISIR
+if(rk>0.){vec2 w=P.xz;float yk=smoothstep(130.,25.,uz);vec3 rn=normalize(vec3((vn(w*5.+time*.6)-vn(w*4.6-time*.5))*.13*yk,1.,(vn(w*5.3-time*.55)-vn(w*4.9+time*.5))*.13*yk)),v=normalize(eye-P),r=reflect(-v,rn);su+=pow(1.-max(dot(v,rn),0.),3.)*vec3(.44,.50,.56)*.6+vec3(.05,.07,.09)*de+pow(max(dot(r,sun),0.),60.)*vec3(1.,.80,.50)*.5*sh;}
 #endif
-c=lit(c,nn,P,sh,cl);
+su*=mix(.86,1.,smoothstep(.0,.35,de));}
+c*=mix(K,max(K,.92),smoothstep(.9,.2,rs)); // çukurlar koyu, sırtlar açık
+#ifdef PISIR
+float S_=max(dot(nn,sun),0.)*sh*1.6;c=mix(lit(c,nn,P,sh,0.),su,rk);o=vec4(sqrt(clamp(c/1.8,0.,1.)),S_/(S_+mix(.27,.43,nn.y*.5+.5)));return;
+#endif
+c=mix(lit(c,nn,P,sh,cl),su,rk);
 vec4 T=texture(tp,uv+(Q.yz-.5)*vec2(.0045,.0098));float tin=texture(tm,uv).g;float bd=T.a*6.;float pulse=1.;float line=smoothstep(.85,.45,bd),glow=smoothstep(3.6,.3,bd);c=mix(c,T.rgb*(.55+.6*max(N0.y*sh,.35)),(glow*.38+line*.45+.07)*tin*clamp(zoom,.35,1.));c=mix(c,vec3(.09,.07,.05),smoothstep(.60,.44,bd)*.35*tin);
 float gy=dot(c,vec3(.3,.59,.11));c=mix(mix(vec3(gy)*vec3(1.02,.98,.88),MIST,.42),c,tin*.88+.12);}
 float r=texture(tm,uv).r;if(uR>0.){float e=smoothstep(.42,.58,r);float ed=smoothstep(.12,.0,abs(r-.5));c=mix(c,uRc,uR*(e*.2*(s<0.?.5:1.)+ed*.8*(s<0.?.45:1.)*(.75+.25*sin(time*3.+P.x+P.z))));}
@@ -947,7 +968,7 @@ void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-
 // Zemin bir kez pişirilir: ışık, gölge ve renk dokuya yazılır, harita gezerken tek okumayla gelir
 const ekle=(s,d)=>s.replace('#version 300 es\n','#version 300 es\n#define '+d+' 1\n');SH.pis=SH.ter.map(s=>ekle(s,'PISIR').replace('#define HAFIF 1',''));SH.haz=SH.ter.map(s=>ekle(s,'HAZIR'));if(HAFIF)delete SH.ter;else{delete SH.pis;delete SH.haz}
 const PIS={i:0,n:24,ilk:1};
-function pisir(){const P=PR.pis,u=base(P,0);for(const[n,i]of[['ta',0],['tb',1],['tr',2],['tp',3],['tm',4]])gl.uniform1i(u[n],i);const w=PIS.w,h=PIS.h;gl.bindFramebuffer(gl.FRAMEBUFFER,PIS.f);gl.viewport(0,0,w,h);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.enable(gl.SCISSOR_TEST);
+function pisir(){const P=PR.pis,u=base(P,0);for(const[n,i]of[['ta',0],['tb',1],['tr',2],['tp',3],['tm',4],['ty',12],['td',13]])gl.uniform1i(u[n],i);const w=PIS.w,h=PIS.h;gl.bindFramebuffer(gl.FRAMEBUFFER,PIS.f);gl.viewport(0,0,w,h);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.enable(gl.SCISSOR_TEST);
   do{const x=PIS.i%6,y=PIS.i/6|0,X=x*w/6|0,Y=y*h/4|0;gl.scissor(X,Y,((x+1)*w/6|0)-X,((y+1)*h/4|0)-Y);for(const c of M.chunks)if(c.x1/WX*6>=x-.01&&c.x0/WX*6<=x+1.01&&c.z1/WZ*4>=y-.01&&c.z0/WZ*4<=y+1.01){gl.bindVertexArray(c.a);gl.drawElements(gl.TRIANGLES,c.n,gl.UNSIGNED_INT,0)}gl.flush();PIS.i++}while(PIS.ilk&&PIS.i<PIS.n);
   gl.disable(gl.SCISSOR_TEST);gl.bindVertexArray(null);gl.bindFramebuffer(gl.FRAMEBUFFER,null);if(PIS.i>=PIS.n){gl.activeTexture(gl.TEXTURE11);gl.bindTexture(gl.TEXTURE_2D,TX.z);gl.generateMipmap(gl.TEXTURE_2D);PIS.ilk=0}}
 const PR={};function prog(k){const[v,f]=SH[k],p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);gl.attachShader(p,h);p['s'+t]=h}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(k+' '+(gl.getShaderInfoLog(p['s'+gl.VERTEX_SHADER])||'')+(gl.getShaderInfoLog(p['s'+gl.FRAGMENT_SHADER])||'')+gl.getProgramInfoLog(p));
@@ -957,23 +978,42 @@ const vbo=(d,t=gl.ARRAY_BUFFER,u=gl.STATIC_DRAW)=>{const b=gl.createBuffer();gl.
 function meshVao(m){const d=m instanceof Float32Array?m:m.data(),a=gl.createVertexArray();gl.bindVertexArray(a);const b=vbo(d);[[0,3,0],[1,3,12],[2,3,24],[3,1,36]].forEach(([l,n,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,40,o)});return{a,b,n:d.length/10}}
 const U3=(u,v)=>gl.uniform3f(u,v[0],v[1],v[2]);
 const TX={},M={};let RNG=new Uint8Array(CW*CH_*4),facM={};
+// Nehir ve şehir dokusu: kırmızı = su kıyısına uzaklık (eksi: suyun içi), yeşil = en yakın şehre uzaklık. Nehir kaynaktan denize genişler
+function nehirDoku(){const w=3600,h=1656,S=w/WX,A=new Uint8Array(w*h*2).fill(255),sq=(x,z)=>clamp(samp(W.e,x,z),0,255);
+  for(const n of W.neh){const son=[14,20,28][n.w-1]/100||.2;const L=n.P.map(p=>sq(...p[0])<sq(...p.at(-1))?p.slice().reverse():p).filter(p=>p.length>1).sort((a,b)=>sq(...b[0])-sq(...a[0])),uc=[];
+    const top=L.reduce((s,p)=>s+p.reduce((t,q,i)=>i?t+Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1]):0,0),0);
+    for(const p of L){const b=uc.find(u=>Math.hypot(u[0]-p[0][0],u[1]-p[0][1])<1.2);let t=b?b[2]:0;const q=[];for(let i=0;i<p.length-1;i++){const a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],d=p[Math.min(p.length-1,i+2)];for(let k=0;k<5;k++){const u=k/5,f=j=>.5*(2*b[j]+(c[j]-a[j])*u+(2*a[j]-5*b[j]+4*c[j]-d[j])*u*u+(3*b[j]-a[j]-3*c[j]+d[j])*u*u*u);const x=f(0),z=f(1);q.push([x+(vnoise(x*1.3,z*1.3)-.5)*.42,z+(vnoise(x*1.3+50,z*1.3)-.5)*.42])}}q.push(p.at(-1));
+      for(let i=1;i<q.length;i++){const[a,b]=[q[i-1],q[i]],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1e-6,g=t=>lerp(.05,son,Math.pow(clamp(t/Math.max(top,6),0,1),.55)),deniz=shore(b[0],b[1])<1.4?1.5:1,r0=g(t),r1=g(t+l)*deniz,R=1.2+r1;t+=l;
+        const x0=Math.max(0,(Math.min(a[0],b[0])-R)*S|0),x1=Math.min(w-1,(Math.max(a[0],b[0])+R)*S|0),y0=Math.max(0,(Math.min(a[1],b[1])-R)*S|0),y1=Math.min(h-1,(Math.max(a[1],b[1])+R)*S|0);
+        for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const X=(x+.5)/S-a[0],Y=(y+.5)/S-a[1],u=clamp((X*dx+Y*dy)/(l*l),0,1),d=Math.hypot(X-dx*u,Y-dy*u)-lerp(r0,r1,u),v=(d+.5)*150,k=(y*w+x)*2;if(v<A[k])A[k]=v<0?0:v}}
+      uc.push([...p.at(-1),t])}}
+  for(const t of W.city){const R=t.cap?7:5.2,r=t.cap?1.7:1.2;for(let y=Math.max(0,(t.z-R)*S|0);y<Math.min(h,(t.z+R)*S);y++)for(let x=Math.max(0,(t.x-R)*S|0);x<Math.min(w,(t.x+R)*S);x++){const d=Math.hypot((x+.5)/S-t.x,(y+.5)/S-t.z),k=(y*w+x)*2+1,v=d<r?d/r*.25:.25+(d-r)/(R-r)*.75;A[k]=Math.min(A[k],clamp(v,0,1)*255)}}
+  TX.y=tex(12,w,h,A,gl.RG8,gl.RG);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  // Kaya ve toprak dokusu: döşenince eki görünmez
+  const N=512,D=new Uint8Array(N*N*4),kh=new Float32Array(N*N),th=new Float32Array(N*N),YN=Array.from({length:64},(_,i)=>[Math.cos(i*.09817),Math.sin(i*.09817)]),pr=(x,y,m,o)=>{const i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j,u=a*a*a*(a*(a*6-15)+10),w=b*b*b*(b*(b*6-15)+10),q=(p,r)=>{const g=YN[hash2(((i+p)%m+m)%m+o,((j+r)%m+m)%m+o*7)*64|0];return g[0]*(a-p)+g[1]*(b-r)};return lerp(lerp(q(0,0),q(1,0),u),lerp(q(0,1),q(1,1),u),w)};
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const X=x/N,Y=y/N;let a=0,m=1,t=0;const bx=pr(X*4,Y*4,4,300),by=pr(X*4,Y*4,4,400);for(let o=0;o<5;o++){const f=5<<o;a+=(1-Math.min(1,Math.abs(pr(X*f+bx*f*.03,Y*f+by*f*.03,f,o*31+5))*2.1))*m*.5;m*=.52}for(let o=0;o<4;o++){const f=12<<o;t+=(pr(X*f,Y*f,f,o*17+90)*.75+.5)*[.4,.28,.2,.12][o]}kh[y*N+x]=a;th[y*N+x]=t}
+  let a=9,b=0;for(const q of kh){a=Math.min(a,q);b=Math.max(b,q)}for(let y=0;y<N;y++)for(let x=0;x<N;x++){const k=y*N+x,q=(a,X,Y)=>a[((Y+N)%N)*N+(X+N)%N];D[k*4]=(kh[k]-a)/(b-a)*255;D[k*4+1]=clamp(128-(q(kh,x+1,y)-q(kh,x-1,y))*700,0,255);D[k*4+2]=clamp(128-(q(kh,x,y+1)-q(kh,x,y-1))*700,0,255);D[k*4+3]=clamp((th[k]-.5)*2.2+.5,0,1)*255}
+  TX.d=tex(13,N,N,D);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.REPEAT)}
 function initGL(c){cvs=c;gl=c.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});if(!gl)throw Error('WebGL2 yok');for(const k in SH)prog(k);
   // Arazi ağı
   const nx=MX+1,nz=MZ+1;HM=new Float32Array(nx*nz);const ax=i=>i/MX*WX,az=j=>j/MZ*WZ;for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)HM[j*nx+i]=rawH(ax(i),az(j));
   for(const t of[...W.city,...W.site,...W.mey]){const R=t.cap!=null?(t.cap?2.4:1.7):1.3,h=Math.max(.16,H(t.x,t.z));for(let j=0;j<nz;j++){if(Math.abs(az(j)-t.z)>R*2)continue;for(let i=0;i<nx;i++){const d=Math.hypot(ax(i)-t.x,az(j)-t.z);if(d<R*2){const k=j*nx+i;if(shore(ax(i),az(j))>0)HM[k]=lerp(h,HM[k],sst(R*.7,R*2,d))}}}}
-  const pv=new Float32Array(nx*nz*6);for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=j*nx+i,q=k*6,l=HM[k-(i>0?1:0)],r=HM[k+(i<MX?1:0)],u=HM[k-(j>0?nx:0)],d=HM[k+(j<MZ?nx:0)],a=l-r,b=u-d,n=Math.hypot(a,1,b);pv[q]=ax(i);pv[q+1]=HM[k];pv[q+2]=az(j);pv[q+3]=a/n;pv[q+4]=1/n;pv[q+5]=b/n}
+  // Çukurluk: çevresinden alçakta kalan köşe koyulaşır, sırt hafif aydınlanır
+  const bul=(a,R)=>{const t=new Float32Array(a.length),o=new Float32Array(a.length);for(let j=0;j<nz;j++){let q=0;const f=i=>a[j*nx+clamp(i,0,nx-1)];for(let i=-R;i<=R;i++)q+=f(i);for(let i=0;i<nx;i++){t[j*nx+i]=q/(2*R+1);q+=f(i+R+1)-f(i-R)}}for(let i=0;i<nx;i++){let q=0;const f=j=>t[clamp(j,0,nz-1)*nx+i];for(let j=-R;j<=R;j++)q+=f(j);for(let j=0;j<nz;j++){o[j*nx+i]=q/(2*R+1);q+=f(j+R+1)-f(j-R)}}return o},Hm=HM.map(v=>Math.max(v,0)),b1=bul(bul(Hm,2),2),b2=bul(bul(Hm,7),7);
+  const pv=new Float32Array(nx*nz*7);for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=j*nx+i,q=k*7,l=HM[k-(i>0?1:0)],r=HM[k+(i<MX?1:0)],u=HM[k-(j>0?nx:0)],d=HM[k+(j<MZ?nx:0)],a=l-r,b=u-d,n=Math.hypot(a,1,b);pv[q]=ax(i);pv[q+1]=HM[k];pv[q+2]=az(j);pv[q+3]=a/n;pv[q+4]=1/n;pv[q+5]=b/n;pv[q+6]=clamp(1+(Hm[k]-b1[k])*.30+(Hm[k]-b2[k])*.10,.55,1.16)}
   M.chunks=[];const vb=vbo(pv);const NC=10,NR=6;for(let cy=0;cy<NR;cy++)for(let c0=0;c0<NC;c0++){const i0=c0*MX/NC,i1=i0+MX/NC,j0=cy*MZ/NR,j1=j0+MZ/NR,ix=new Uint32Array((i1-i0)*(j1-j0)*6);let n=0,hi=0;for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){const a=j*nx+i,b=a+1,c=a+nx,d=c+1;hi=Math.max(hi,HM[a]);if((i+j)&1){ix.set([a,c,b,b,c,d],n)}else ix.set([a,c,d,a,d,b],n);n+=6}
-    const va=gl.createVertexArray();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,12);vbo(ix,gl.ELEMENT_ARRAY_BUFFER);M.chunks.push({a:va,n,x0:ax(i0),x1:ax(i1),z0:az(j0),z1:az(j1),hi})}
+    const va=gl.createVertexArray();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,28,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.FLOAT,false,28,12);vbo(ix,gl.ELEMENT_ARRAY_BUFFER);M.chunks.push({a:va,n,x0:ax(i0),x1:ax(i1),z0:az(j0),z1:az(j1),hi})}
   TX.h=tex(8,nx,nz,HM,gl.R32F,gl.RED,gl.FLOAT,gl.NEAREST);
   // Doku haritaları
   const ovL=COG.ova.filter(o=>o[5]).map(o=>[...geoXZ(o[2],o[3]),o[5]]),tz=geoXZ(33.4,38.75);const A=new Uint8Array(GEO.W*GEO.H*4),B=new Uint8Array(GEO.W*GEO.H*4);for(let j=0;j<GEO.H;j++)for(let i=0;i<GEO.W;i++){const k=j*GEO.W+i,x=(i+.5)/GEO.W*WX,z=(j+.5)/GEO.H*WZ,b=biome(x,z,HM[Math.round(z/WZ*MZ)*nx+Math.round(x/WX*MX)]);A[k*4]=W.s[k];A[k*4+1]=W.r[k];A[k*4+2]=b.forest*255;A[k*4+3]=b.snow*255;B[k*4]=b.sand*255;B[k*4+1]=b.dry*255;{let e=0;for(const[X,Z,r]of ovL){const d=Math.hypot(x-X,(z-Z)*1.5)/r;if(d<1.15)e=Math.max(e,1-sst(.7,1.15,d))}B[k*4+2]=e*255;B[k*4+3]=Math.hypot(x-tz[0],z-tz[1])<8?255:0}}
   {const n=new Uint8Array(65536);let s=9;for(let i=0;i<65536;i++){s=Math.imul(s^s>>>15,2246822519)+1013904223|0;n[i]=(s>>>8)&255}const sar=()=>{for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.REPEAT)};TX.n=tex(9,256,256,n,gl.R8,gl.RED);sar();
-    // Hafif çizimde üç katlı gürültü de tek okumadır: 64 birimde bir tekrarlanan hazır karo
-    if(HAFIF){const N=1024,f=new Uint8Array(N*N),v=(x,y,m,o)=>{const i=x|0,j=y|0,a=x-i,b=y-j,u=a*a*(3-2*a),w=b*b*(3-2*b),q=(i,j)=>n[((j%m)+o&255)*256+((i%m)+o&255)];return lerp(lerp(q(i,j),q(i+1,j),u),lerp(q(i,j+1),q(i+1,j+1),u),w)};for(let y=0;y<N;y++)for(let x=0;x<N;x++){const X=x/16,Y=y/16;f[y*N+x]=v(X,Y,64,3)*.5+v(X*2,Y*2,128,71)*.27+v(X*4,Y*4,256,0)*.15+10}TX.f=tex(10,N,N,f,gl.R8,gl.RED);sar();gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}}
+    // Üç katlı gürültü de tek okumadır: 64 birimde bir tekrarlanan hazır karo
+    {const N=1024,f=new Uint8Array(N*N),v=(x,y,m,o)=>{const i=x|0,j=y|0,a=x-i,b=y-j,u=a*a*(3-2*a),w=b*b*(3-2*b),q=(i,j)=>n[((j%m)+o&255)*256+((i%m)+o&255)];return lerp(lerp(q(i,j),q(i+1,j),u),lerp(q(i,j+1),q(i+1,j+1),u),w)};for(let y=0;y<N;y++)for(let x=0;x<N;x++){const X=x/16,Y=y/16;f[y*N+x]=v(X,Y,64,3)*.5+v(X*2,Y*2,128,71)*.27+v(X*4,Y*4,256,0)*.15+10}TX.f=tex(10,N,N,f,gl.R8,gl.RED);sar();gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}}
   TX.a=tex(0,GEO.W,GEO.H,A);TX.b=tex(1,GEO.W,GEO.H,B);
   const rc=document.createElement('canvas');rc.width=2400;rc.height=1104;const g=rc.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,2400,1104);g.lineCap=g.lineJoin='round';const S8=2400/WX;W.curves=W.roads.map(r=>{let p=r.map(c=>[cx(c),cz(c)]);for(let k=0;k<2;k++)p=p.map((q,i)=>i&&i<p.length-1?[(p[i-1][0]+q[0]*2+p[i+1][0])/4,(p[i-1][1]+q[1]*2+p[i+1][1])/4]:q);return p});
   for(const[w,s]of[[4.6,'#666'],[2.6,'#fff']]){g.strokeStyle=s;g.lineWidth=w;for(const p of W.curves){g.beginPath();g.moveTo(p[0][0]*S8,p[0][1]*S8);for(let i=1;i<p.length-1;i++)g.quadraticCurveTo(p[i][0]*S8,p[i][1]*S8,(p[i][0]+p[i+1][0])/2*S8,(p[i][1]+p[i+1][1])/2*S8);g.lineTo(p.at(-1)[0]*S8,p.at(-1)[1]*S8);g.stroke()}}
   TX.r=gl.createTexture();gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,TX.r);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,gl.RED,gl.UNSIGNED_BYTE,rc);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);W.roadPx=g.getImageData(0,0,2400,1104).data;
+  nehirDoku();
   TX.p=tex(3,FW,FH,null);TX.m=tex(4,CW*3,CH_*3,null);
   // Pişmiş zemin: yalnızca tablette kullanılır
   if(HAFIF){PIS.w=gl.getParameter(gl.MAX_TEXTURE_SIZE)>=6144?6144:4096;PIS.h=Math.round(PIS.w*WZ/WX);TX.z=gl.createTexture();gl.activeTexture(gl.TEXTURE11);gl.bindTexture(gl.TEXTURE_2D,TX.z);gl.texStorage2D(gl.TEXTURE_2D,Math.floor(Math.log2(PIS.w))+1,gl.RGBA8,PIS.w,PIS.h);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);const a=gl.getExtension('EXT_texture_filter_anisotropic');if(a)gl.texParameterf(gl.TEXTURE_2D,a.TEXTURE_MAX_ANISOTROPY_EXT,4);PIS.f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,PIS.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,TX.z,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
@@ -1024,7 +1064,7 @@ let asciiT=null;function asciiSetup(){const gs=" .'`,:;~-=+*ox%&#@",cw=Math.max(
   const w=Math.ceil(G.W/cw*2),h=Math.ceil(G.H/chh*4);if(TX.c){gl.deleteTexture(TX.c);gl.deleteRenderbuffer(M.rb);gl.deleteFramebuffer(M.ff)}TX.c=tex(6,w,h,null);M.rb=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,M.rb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);M.ff=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,M.ff);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,TX.c,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,M.rb);M.fbo={w,h,cw,ch:chh,n:gs.length}}
 // figs: [{f,lord,x,z,yaw,move,n,sea,sel,scale}]
 function draw(time,figs,caravans){const asc=G.skin==='ascii';if(asc&&!M.fbo)asciiSetup();const hz=HAFIF;if(hz&&PIS.i<PIS.n)pisir();gl.bindFramebuffer(gl.FRAMEBUFFER,asc?M.ff:null);gl.viewport(0,0,asc?M.fbo.w:G.W,asc?M.fbo.h:G.H);gl.clearColor(.735,.785,.785,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE);havaVer();
-  let u=base(hz?PR.haz:PR.ter,time);for(const[n,i]of[['ta',0],['tb',1],['tr',2],['tp',3],['tm',4],['tz',11]])gl.uniform1i(u[n],i);gl.uniform1f(u.uR,G.range?1:0);U3(u.uRc,[1,.93,.6]);gl.uniform1f(u.zoom,clamp(V.d/60,.35,1));const uz=c=>(Math.max(c.x0-EYE[0],0,EYE[0]-c.x1))**2+(Math.max(c.z0-EYE[2],0,EYE[2]-c.z1))**2;for(const c of M.chunks.filter(c=>vis(c.x0,c.x1,c.z0,c.z1,c.hi+1)).sort((a,b)=>uz(a)-uz(b))){gl.bindVertexArray(c.a);gl.drawElements(gl.TRIANGLES,c.n,gl.UNSIGNED_INT,0)}
+  let u=base(hz?PR.haz:PR.ter,time);for(const[n,i]of[['ta',0],['tb',1],['tr',2],['tp',3],['tm',4],['tz',11],['ty',12],['td',13]])gl.uniform1i(u[n],i);gl.uniform1f(u.uR,G.range?1:0);U3(u.uRc,[1,.93,.6]);gl.uniform1f(u.zoom,clamp(V.d/60,.35,1));const uz=c=>(Math.max(c.x0-EYE[0],0,EYE[0]-c.x1))**2+(Math.max(c.z0-EYE[2],0,EYE[2]-c.z1))**2;for(const c of M.chunks.filter(c=>vis(c.x0,c.x1,c.z0,c.z1,c.hi+1)).sort((a,b)=>uz(a)-uz(b))){gl.bindVertexArray(c.a);gl.drawElements(gl.TRIANGLES,c.n,gl.UNSIGNED_INT,0)}
   gl.disable(gl.CULL_FACE);base(PR.sis,time);gl.bindVertexArray(M.pole.a);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.enable(gl.CULL_FACE);
   u=base(PR.obj,time);gl.uniform1f(u.glow,0);gl.uniform1f(u.mode,1);gl.bindVertexArray(M.city.a);for(const[x,z,i,n]of M.yer)if(vis(x-5,x+5,z-5,z+5,H(x,z)+6))gl.drawArrays(gl.TRIANGLES,i,n);
   // Ağaçlar arazi parçalarına göre sıralı: yalnızca görünen parçadakiler çizilir. Sonda başa dönülür, gölge hepsini çizer
