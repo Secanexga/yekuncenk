@@ -8,6 +8,19 @@ function duello(mek,f='yigit',level='zor'){
   return c.newBattle({seed:77,level,mek,sides:[{faction:f,regiments:[{id:'a',unit:f+'_suvari'}]},
     {faction:'yigit',bekle:300,regiments:[{id:'b',unit:'yigit_kilic'}]}]})}
 const LISTE=[
+ {ad:'sahteKacis',mek:{sahteKacis:{kim:['suvari'],an:30,mesafe:55}},ozel(){
+   const s=duello({sahteKacis:{taraf:0,an:2,mesafe:55}},'yigit','kolay'),u=s.reds[0],e=s.blues[0];
+   c.orderAttack(u,e);adim(3,false);T('uzakta kaçmaz',!u.spent);
+   for(let i=0;i<300&&!u.feint;i++)c.step();
+   T('uygun anda çekilir',!!u.feint&&!u.rout);const m=u.morale;
+   c.aiStep(s.t,1);T('kolay takip eder',e.target===u&&!!e.chase);
+   adim(2,false);T('moral korunur',u.morale===m&&!u.rout);
+   for(let i=0;i<450&&!u.counter;i++)c.step();
+   T('karşı hücum',u.counter&&u.target===e&&u.counter.split&&!u.feint);
+   const a=duello({atliOkcu:{taraf:0}}),v=a.reds[0];
+   for(const o of v.men){o.x+=90;o.z-=43}v.x=v.cx+=90;v.z=v.cz-=43;
+   T('elle kaçış',c.feint(v));adim(10,false);
+   T('kenardan döner',!v.feint&&v.counter&&v.cx<80&&v.cz>=-109&&!v.rout)}},
  {ad:'atliOkcu',mek:{atliOkcu:{taraf:0,kim:['a5'],ok:20,menzil:60}},ozel(){
    for(const f of ['yigit','dev','pegasus']){
      const s=duello({atliOkcu:{taraf:0,ok:4}},f),u=s.reds[0],e=s.blues[0];c.orderAttack(u,e);

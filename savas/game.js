@@ -72,7 +72,7 @@ on(window,'keydown',e=>{if(!started)return;const c=e.code,dg=/^(?:Digit|Numpad)(
   if(!$('#cik').hidden){if(c==='Escape'&&!e.repeat)hayir();return}
   if(!$('#menu').hidden){if(c==='Escape'&&!e.repeat)begin();return}
   keys.add(c);if(e.repeat)return;if(dg)group(+dg[1],e.shiftKey);
-  ({KeyG:()=>toggleBow(mine()),KeyP:()=>setPause(!paused),Escape:()=>aimP>=0?aimP=-1:help(),KeyO:()=>setAuto(!auto),KeyT:()=>usePow(0),KeyY:()=>usePow(1),KeyU:()=>usePow(2),Digit0:()=>S.lords[0]&&pick(S.lords[0]),Enter:()=>sel.clear(),NumpadEnter:()=>sel.clear(),Backspace:stop,KeyH:stop,KeyR:toggleRun,KeyK:()=>setSkin(G.skin==='ascii'?'smooth':'ascii'),KeyL:()=>setCrt((G.crt+1)%3),KeyF:full})[c]?.()});
+  ({KeyB:()=>mine().forEach(u=>feint(u)),KeyG:()=>toggleBow(mine()),KeyP:()=>setPause(!paused),Escape:()=>aimP>=0?aimP=-1:help(),KeyO:()=>setAuto(!auto),KeyT:()=>usePow(0),KeyY:()=>usePow(1),KeyU:()=>usePow(2),Digit0:()=>S.lords[0]&&pick(S.lords[0]),Enter:()=>sel.clear(),NumpadEnter:()=>sel.clear(),Backspace:stop,KeyH:stop,KeyR:toggleRun,KeyK:()=>setSkin(G.skin==='ascii'?'smooth':'ascii'),KeyL:()=>setCrt((G.crt+1)%3),KeyF:full})[c]?.()});
 function toggleBow(list){
   const a=list.filter(u=>u.bow&&u.ammo&&fighting(u)&&!u.panic);if(!a.length)return;
   const on=!a.every(u=>u.ranged);for(const u of a)bowMode(u,on);log(on?'Uzaktan vur':'Hücum','g')}
