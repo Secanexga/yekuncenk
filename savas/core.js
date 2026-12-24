@@ -376,7 +376,7 @@ function manStep(m,i,t){const u=m.u;if(m.gone)return;const mo=mounted(u),k=u.kk|
 function arrowsStep(){const men=S.men;let w=0;
   for(const a of S.arrows){a.t+=DT;a.x+=a.vx*DT;a.z+=a.vz*DT;a.vy-=9.8*DT;a.y+=a.vy*DT;const h=height(a.x,a.z);let rm=false;
     if(a.y<h+2+(S.air?FLY:0)&&a.vy<0){let hit=null;const X=gx(a.x),Z=gx(a.z);for(let b=-1;b<=1&&!hit;b++)for(let c=-1;c<=1&&!hit;c++)for(let c0=X+c+GN*(Z+b),j=st0[c0+1];j<st0[c0+2];j++){const o=men[who_[j]];const oy=a.y-h-o.u.air*FLY;if(o.u.team!==a.u.team&&o.alive&&oy<2+o.u.k.rad&&oy>-1&&(o.x-a.x)**2+(o.z-a.z)**2<(o.u.solo?3.4:o.u.big||o.u.huge?.8:.42)){hit=o;break}}
-      if(hit){if(hit.u.fear)hit.u.pressure+=a.fire?2:1;if(rnd()<.36*hit.u.Dm*hit.u.b.def*hit.u.b.arrow*a.u.A*a.u.b.atk*(a.u.team?S.lv.atk:1)*(hit.u.solo?1.7:1))hurt(hit,a.u);else spark(a.x,a.y,a.z);rm=true}}
+      if(hit){if(hit.u.fear)hit.u.pressure+=a.fire?2:1;if(rnd()<(a.u.bow?.18:.36)*hit.u.Dm*hit.u.b.def*hit.u.b.arrow*a.u.A*a.u.b.atk*(a.u.team?S.lv.atk:1)*(hit.u.solo?1.7:1))hurt(hit,a.u);else spark(a.x,a.y,a.z);rm=true}}
     if(!rm&&a.y<h+.1){const v=Math.hypot(a.vx,a.vy,a.vz);S.stuck.push({x:a.x,y:h,z:a.z,dx:a.vx/v,dy:a.vy/v,dz:a.vz/v,fire:a.fire,t:0});if(S.stuck.length>450)S.stuck.shift();rm=true}
     if(!rm)S.arrows[w++]=a}
   S.arrows.length=w;for(const s of S.stuck)s.t+=DT;
@@ -411,8 +411,11 @@ function aiStep(t,side=BLU){const me=side?S.blues:S.reds,en=(side?S.reds:S.blues
     let b=null,bs=1e9;for(const e of lineTargets){const d=dist(u,e)+(taken.get(e)||0)*24+(mounted(e)?(u.type==='mizrak'?-5:40):0);if(d<bs){bs=d;b=e}}
     const d=dist(u,b);if(d<36||inf.length<3||eInf.length<2){orderAttack(u,b);taken.set(b,(taken.get(b)||0)+1)}
     else if(!u.order||u.order.type!=='move'||Math.abs(u.order.x-u.x)+Math.abs(u.order.z-u.z)<4){const tz=u.z+dir*Math.min(14,d-26);orderMove(u,u.x+clamp(b.x-u.x,-7,7)*(eInf.length<3?1:.4),clamp(tz,line+dir*22-14,line+dir*22+14),Math.atan2(b.x-u.x,b.z-u.z),0,d<60)}}
-  for(const u of me)if(u.type==='okcu'&&!u.feint&&!u.counter&&fighting(u)){const[e,d]=near(u,raiders.length&&u.ammo?raiders:live);
-    if(raiders.length&&u.ammo&&d<u.range){orderAttack(u,e,false);continue}
+  for(const u of me)if(u.type==='okcu'&&!u.feint&&!u.counter&&fighting(u)){const[e,d]=near(u,live);
+    if(raiders.length&&u.ammo&&u.eng<.05){
+      const [r,rd]=near(u,raiders);
+      if(rd<u.range){if(u.target!==r)orderAttack(u,r,false);continue}
+      if(u.target&&u.target.ranged)halt(u)}
     if(u.eng>.05)continue;if(u.ammo<=0){if(!u.target)orderAttack(u,e)}else if(d>u.range*.86&&!u.order){const q=Math.min(18,d-u.range*.78)/d;orderMove(u,u.x+(e.x-u.x)*q,u.z+(e.z-u.z)*q,Math.atan2(e.x-u.x,e.z-u.z),0,false)}}
   const clash=inf.some(u=>u.eng>.06);
   for(const u of me)if(u.big&&!u.solo&&!u.feint&&!u.counter&&!chasing.has(u)&&fighting(u)){const threat=live.filter(e=>mounted(e)&&!e.feint),[c,cd]=near(u,threat);
