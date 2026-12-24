@@ -7,7 +7,48 @@ const adim=(sn,iki=true)=>{const S=c.S;for(let i=0;i<sn*30&&!S.over;i++){c.step(
 function duello(mek,f='yigit',level='zor'){
   return c.newBattle({seed:77,level,mek,sides:[{faction:f,regiments:[{id:'a',unit:f+'_suvari'}]},
     {faction:'yigit',bekle:300,regiments:[{id:'b',unit:'yigit_kilic'}]}]})}
+function batarya(tur,sayi=4){
+  const s=c.newBattle({seed:41,level:'zor',sides:['yigit','vampir'].map((f,i)=>({faction:f,regiments:[{id:i?'b':'a',unit:f+(i?'_kilic':'_okcu')}]})),
+    mek:{top:{kim:['a'],tur,sayi}}});
+  // Sabit hedefle menzil, zamanlama ve hasarı birbirinden bağımsız ölç.
+  s.lv={...s.lv,ai:999999};return [s,s.reds[0],s.blues[0]]}
+function kaydir(u,x,z){
+  for(const m of u.men){m.x+=x-u.x;m.z+=z-u.z;m.px=m.x;m.pz=m.z}
+  u.x=u.cx=u.pcx=x;u.z=u.cz=u.pcz=z}
+function silahTest(tur){
+  const high=tur==='mancinik',[s,u,e]=batarya(tur),n=u.ammo;
+  adim(.04,false);T(tur+' kimlik',u.type==='okcu'&&s.toplar.length===4&&c.result().sides[0].regiments[0].id==='a');
+  c.orderAttack(u,e,true);adim(2.9,false);
+  T(tur+' kurulum',!u.order.run&&u.ammo===n&&!s.arrows.length);
+  adim(.3,false);T(tur+' salvo',s.gulleler.length===4&&u.ammo===n-4&&!s.arrows.length);
+  let peak=0;
+  for(let i=0;i<150;i++){c.step();for(const a of s.gulleler)peak=Math.max(peak,a.y)}
+  T(tur+' yörünge',high?peak>15:peak>0&&peak<6);
+  T(tur+' hasar',e.alive<e.n0&&e.morale<1&&u.kills>0);
+  T(tur+' doldurma',u.ammo===n-4&&u.gun.reload>0);
+  const [walk,mobile]=batarya(tur),p=walk.toplar[0],z=p.z;c.orderMove(mobile,0,-28,0,0,true);adim(4,false);
+  T(tur+' yürüyüş',!mobile.order.run&&mobile.vel<=1.56&&p.z>z&&mobile.gun.setup===0&&mobile.ammo===n);
+  mobile.rout=true;mobile.routT=walk.t;const old=p.z;adim(5,false);
+  T(tur+' terk edildi',mobile.gun.abandoned&&p.z===old&&mobile.ammo===n);
+  const [s2,v,w]=batarya(tur);kaydir(w,0,-39);c.orderAttack(v,w);adim(4,false);
+  T(tur+' yakın menzil',high?v.ammo===32:v.ammo<48);
+  const [s3,a,b]=batarya(tur);c.orderAttack(a,b);a.eng=.85;adim(.5,false);
+  T(tur+' dövüşte kurulum kesildi',a.gun.setup===0);
+  if(high)return;
+  const [s4,d,h]=batarya(tur);s4.engeller.push({x:0,z:0,r:14,h:8,hp:240});adim(6,false);
+  T('engel',!s4.engeller[0].hp&&h.alive===h.n0);
+  const s5=kur({top:{taraf:0,kim:['a3'],sayi:4}}),crew=s5.reds.find(q=>q.gun),friend=s5.reds.find(q=>q.rid==='a0'),target=s5.blues.find(q=>q.rid==='b1');
+  s5.lv={...s5.lv,ai:999999};
+  for(const q of s5.units)if(q!==crew&&q!==target&&q!==friend){q.gone=true;for(const m of q.men)m.gone=true}
+  kaydir(crew,0,-60);kaydir(friend,0,-45);kaydir(target,0,40);
+  adim(4,false);T('dost önündeyken otomatik ateş yok',crew.ammo===48);
+  c.orderAttack(crew,target);adim(3,false);T('elle atışta dost hasarı',friend.alive<friend.n0);
+  const [s6,l,r]=batarya(tur);kaydir(r,90,80);c.orderAttack(l,r);adim(4,false);
+  T('menzil dışına yürür',l.vel>0&&l.ammo===48);
+  for(const m of l.men)m.alive=false;l.alive=0;adim(.1,false);T('mürettebatsız top durur',l.gun.abandoned&&s6.toplar.length===4)}
 const LISTE=[
+ {ad:'top',mek:{top:{taraf:0,kim:['a3'],tur:'top',sayi:4}},ozel(){silahTest('top')}},
+ {ad:'mancinik',mek:{top:{taraf:1,kim:['b4'],tur:'mancinik',sayi:4}},ozel(){silahTest('mancinik')}},
  {ad:'sahteKacis',mek:{sahteKacis:{kim:['suvari'],an:30,mesafe:55}},ozel(){
    const s=duello({sahteKacis:{taraf:0,an:2,mesafe:55}},'yigit','kolay'),u=s.reds[0],e=s.blues[0];
    c.orderAttack(u,e);adim(3,false);T('uzakta kaçmaz',!u.spent);

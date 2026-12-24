@@ -84,12 +84,12 @@ function gunMesh(high){
   for(const side of [-1,1]){
     const x=side*.9,r=high?.43:.69;
     for(const z of high?[-1.1,1.1]:[0]){
-      rod([x-.12,r,z],[x+.12,r,z],r,iron,10);
-      rod([x-.14,r,z],[x+.14,r,z],r*.83,wood,9);
-      rod([x-.19,r,z],[x+.19,r,z],.14,bronze,6);
+      rod([x-.12,r,z],[x+.12,r,z],r,iron,high?6:8);
+      if(!high)rod([x-.14,r,z],[x+.14,r,z],r*.83,wood,7);
+      rod([x-.19,r,z],[x+.19,r,z],.14,bronze,4);
       if(!high)for(let i=0;i<3;i++){
         const a=Math.PI*i/3,y=Math.sin(a)*.57,d=Math.cos(a)*.57;
-        rod([side*1.05,r-y,z-d],[side*1.05,r+y,z+d],.049,iron,4)}}
+        rod([side*1.05,r-y,z-d],[side*1.05,r+y,z+d],.049,iron,3)}}
     if(high){
       box([side*.65,.63,0],[.25,.28,3.55]);box([side*.65,1.43,.35],[.24,1.8,.24]);
       rod([side*.65,.7,-1.42],[side*.65,2.12,.35],.13,wood,4)}
@@ -102,10 +102,10 @@ function gunMesh(high){
     o.ell([0,3.72,-1.58],[.37,.35,.37],6,3,b,M.steel)}
   else{
     box([0,.73,0],[1.95,.24,.26],iron);box([0,.3,-1.65],[1,.22,.36]);
-    o.limb([0,1.09,-1.15],[0,1.49,1.86],.49,.34,10,b,bronze);
-    for(const z of [-.94,-.25,1.74]){
-      const y=1.24+z*.133;rod([0,y,z-.09],[0,y+.025,z+.09],z>0?.416:.52,iron,10)}
-    rod([0,1.48,1.83],[0,1.5,1.91],.26,iron,10)}
+    o.limb([0,1.09,-1.15],[0,1.49,1.86],.49,.34,8,b,bronze);
+    for(const z of [-.94,1.74]){
+      const y=1.24+z*.133;rod([0,y,z-.09],[0,y+.025,z+.09],z>0?.416:.52,iron,8)}
+    rod([0,1.48,1.83],[0,1.5,1.91],.26,iron,7)}
   rod([-.63,.5,-1],[-.63,2.75,-1],.044,wood,4);
   o.tri([-.63,2.7,-1],[-.63,2.08,-1],[-.66,2.35,-2.23],b,M.flag);
   o.tri([-.63,2.7,-1],[-.66,2.35,-2.23],[-.63,2.08,-1],b,M.flag);

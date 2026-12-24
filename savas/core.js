@@ -257,9 +257,12 @@ function battery(u,q){
     const p={u,offset:(i-(n-1)/2)*(high?4:3.5),x:u.x,z:u.z,yaw:u.yaw,px:u.x,pz:u.z,pyaw:u.yaw,placed:false};
     S.toplar.push(p);u.gun.pieces.push(p)}
   if(!u.wait){
-    const dx=(u.x<0?-1:1)*56-u.x;
+    const side=S.units.filter(v=>v.team===u.team&&v.gun&&!v.gun.high).length-1;
+    const dx=(side%2?1:-1)*87-u.x;
     if(!high&&S.units.some(v=>v.team===u.team&&isInf(v)&&!v.wait)){
-      u.x+=dx;u.cx+=dx;u.pcx+=dx;for(const m of u.men){m.x+=dx;m.px=m.x}}
+      const dz=(u.team?1:-1)*(39+Math.floor(side/2)*15)-u.z;
+      u.x+=dx;u.cx+=dx;u.pcx+=dx;u.z+=dz;u.cz+=dz;u.pcz+=dz;
+      for(const m of u.men){m.x+=dx;m.px=m.x;m.z+=dz;m.pz=m.z}}
     gunPose(u)}}
 function gunPose(u){
   const g=u.gun,s=Math.sin(u.yaw),c=Math.cos(u.yaw),front=(Math.ceil(u.alive/u.files)-1)*u.k.sz*.5+3.2;
@@ -296,7 +299,7 @@ function fireGun(p,e,safe){
   if(safe&&!clearShot(u,x,z,tx,tz))return false;
   const len=Math.hypot(tx-x,tz-z)||1;
   S.gulleler.push({u,high,x,y,z,px:x,py:y,pz:z,x0:x,y0:y,z0:z,tx,tz,ty:height(tx,tz)+.25,
-    len,travel:0,speed:high?28:58,rise:high?Math.max(12,len*.27):len*.014,hit:new Set(),left:high?10:5});
+    len,travel:0,speed:high?28:58,rise:high?Math.max(12,len*.27):len*.014,hit:new Set(),left:high?10:7});
   if(!high&&S.parts.length<960){
     for(let i=0;i<3;i++)flame(x,y,z,dx/d*4,dz/d*4,1.5);
     for(let i=0;i<5;i++)S.parts.push({k:4,x,y,z,vx:dx/d*2+rr(-1,1),vy:rr(.7,1.6),vz:dz/d*2+rr(-1,1),s:rr(1,2),a:.62,life:rr(1.2,2.3),t:0})}
@@ -316,10 +319,10 @@ function gunStep(u){
   const e=g.aim;
   if(e&&fighting(e)){
     const angle=Math.atan2(e.cx-u.cx,e.cz-u.cz);
-    if(!u.target)turn(u,angle,.75);
-    if(Math.abs(wrap(angle-u.yaw))>.3)g.setup=0}
+    turn(u,angle,.75)}
   gunPose(u);g.setup=Math.min(3,g.setup+DT);
   if(!e||!fighting(e)||g.setup<3||g.reload>0||S.over)return;
+  if(Math.abs(wrap(Math.atan2(e.cx-u.cx,e.cz-u.cz)-u.yaw))>.26)return;
   const d=Math.hypot(u.cx-e.cx,u.cz-e.cz);if(d<g.min||d>u.range||e.air>.3)return;
   let fired=0;
   for(const p of g.pieces)if(u.ammo&&fired<u.alive&&fireGun(p,e,!manual))fired++;
@@ -338,13 +341,13 @@ function shellHits(a){
   for(let b=Math.max(0,Z-r);b<=Math.min(GN-1,Z+r)&&a.left;b++)
     for(let j=st0[Math.max(X-r,0)+GN*b+1];j<st0[Math.min(GN-1,X+r)+GN*b+2]&&a.left;j++){
       const m=S.men[who_[j]],v=m.u;if(!m.alive||m.gone||v.air>.3||a.hit.has(m))continue;
-      const d2=(m.x-a.x)**2+(m.z-a.z)**2,R=a.high?4.6:v.k.rad+.46;
+      const d2=(m.x-a.x)**2+(m.z-a.z)**2,R=a.high?4.6:v.k.rad+.68;
       if(d2>R*R)continue;
       a.hit.add(m);const by=v.team===a.u.team?null:a.u;
       const chance=(a.high?.85-.55*d2/(R*R):.9)*(v.big?.46:1)*v.b.def;
       if(rnd()>chance)continue;
-      a.left--;v.morale=Math.max(0,v.morale-(a.high?.038:.052));
-      if(v.solo){const hits=Math.min(7,Math.ceil(m.hp*.18));for(let i=0;i<hits&&m.hp>1;i++)hurt(m,by)}
+      a.left--;v.morale=Math.max(0,v.morale-(a.high?.052:.081));
+      if(v.solo){const hits=Math.min(7,Math.ceil(v.hp0*.18));for(let i=0;i<hits&&m.alive;i++)hurt(m,by)}
       else{m.vx=(a.tx-a.x0)/a.len*6;m.vz=(a.tz-a.z0)/a.len*6;m.stun=S.t+.5;hurt(m,by)}}}
 function gunsStep(){
   for(const u of S.units)if(u.gun)gunStep(u);
@@ -531,14 +534,14 @@ function aiStep(t,side=BLU){const me=side?S.blues:S.reds,en=(side?S.reds:S.blues
   if(S.toplar.length){
     const guns=me.filter(u=>u.gun&&fighting(u)&&!u.gun.abandoned&&u.ammo);
     hostile=live.filter(u=>u.gun&&!u.gun.abandoned&&u.ammo);
-    if(hostile.length)st.go=true;
+    if(hostile.length||guns.length)st.go=true;
     for(const u of guns)gunOrders(u,t,live,dir,near);
-    if(guns.length&&inf.length>1&&t<110){
+    if(guns.length&&inf.length>1&&(t<24||live.some(v=>v.big&&dist(guns[0],v)<38))){
       const u=guns[0],[threat,d]=near(u,live);
       guard=near(u,inf.filter(e=>e.type==='mizrak'))[0];
       if(guard&&guard.eng<.04){
         if(d<30)orderAttack(guard,threat);
-        else{const x=clamp(u.x+(u.x<0?19:-19),-100,100),z=u.z+dir*7;
+        else{const x=clamp(u.x+(u.x<0?19:-19),-100,100),z=u.z-dir*4;
           if(Math.hypot(guard.x-x,guard.z-z)>6)orderMove(guard,x,z,u.yaw,0,false)}}}}
   // hattı tutan taraf kovalamaz ama dibine gelene karşılık verir, liderin gücünü kullanır
   const tut=()=>{for(const u of inf){if(u.target&&dist(u,u.target)>30)halt(u);if(!u.order&&u.eng<.05){const[e,d]=near(u,live);if(e&&d<20&&!(mounted(e)&&u.type!=='mizrak'))orderAttack(u,e)}}
