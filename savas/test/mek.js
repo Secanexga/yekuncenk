@@ -5,6 +5,10 @@ const kur=(mek,o={})=>{c.newBattle({seed:o.tohum||11,level:'zor',attacker:0,scen
 const adim=(sn,iki=true)=>{const S=c.S;for(let i=0;i<sn*30&&!S.over;i++){c.step();S.ev.length=0;if(iki&&S.step%30===0&&!S.over)c.aiStep(S.t,0)}return S};
 // ad, mek değeri, seçenekler, özel denetim(S) (isteğe bağlı)
 const LISTE=[
+ {ad:'bitis',mek:{bitis:{tur:'dayan',taraf:0,an:75}},ozel(){
+   const s=kur({bitis:{tur:'baris',an:5,karart:true}}),u=s.reds[0];u.rout=true;u.men[0].gone=true;u.alive--;
+   adim(6);const r=c.result();T('barış ve dönüş',r.baris&&r.sides[0].regiments.find(a=>a.id===u.rid).n===u.n0&&Math.abs(r.time-5)<.001);
+   for(const taraf of [0,1]){kur({bitis:{tur:'dayan',taraf,an:3}});adim(4);T('dayan '+taraf,c.result().winner===taraf)}}},
  {ad:'urkme',mek:{urkme:{kim:['canavar','suvari']}},ozel(){
    const s=kur({urkme:{kim:['a5','a8'],sure:1}}),u=s.units.find(o=>o.rid==='a5'),v=s.units.find(o=>o.rid==='a8'),z=u.z;
    u.morale=.4;v.pressure=4;adim(.5,false);c.orderMove(u,10,10,0);
