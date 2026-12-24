@@ -115,7 +115,15 @@ const LISTE=[
    let ic=0,kir=0;for(let i=0;i<6;i++){const w=kur({siper:[{taraf:0,z:-30,en:56,tur:'araba'},{taraf:1,z:34,en:50,tur:'araba'}]},{tohum:50+i,a:L.playable[i],b:L.playable[i+4]}),iz=new Map();
      for(let k=0;k<2400&&!w.over;k++){adim(.1);for(const a of w.esya)for(const m of w.men)if(m.alive&&!m.gone&&m.u.big&&!m.u.solo&&!m.u.fly&&Math.abs(m.x-a.x)<1.6&&Math.abs(m.z-a.z)<3){const q=a.id??(a.id=w.esya.indexOf(a)),y=Math.sign(m.z-a.z),e=iz.get(m);if(a.hp>0&&e&&e[0]===q&&e[1]!==y&&w.t-e[2]<.3)ic++;iz.set(m,[q,y,w.t])}}kir+=w.esya.filter(a=>a.hp<=0).length;T('araba savaşı biter',!!w.over||w.t>239)}
    T('atlı sağlam arabayı aşamaz '+ic,ic<3);console.log('  kırılan araba',kir)}},
- // {ad:'irmak',mek:{irmak:{z:0,gecit:[{x:0}]}},ozel(){const S=kur({irmak:{z:0}});T('ırmak yatağı çukur',c.height(0,0)<c.height(0,30)-.5)}},
+ {ad:'irmak',mek:{irmak:{z:4,en:14,gecit:[{x:-30},{x:45,en:16}]}},ozel(){let w=kur({irmak:{z:0,gecit:[{x:0,en:20}]}});
+   T('derin yer çukur',c.height(60,c.irmZ(60))<-1.2);T('geçit sığ',c.height(0,c.irmZ(0))>-.7&&c.height(0,c.irmZ(0))<-.35);T('alanın dışında da akar',c.height(-300,c.irmZ(-300))<-1);
+   T('kimse suda başlamaz',w.men.every(m=>c.suDer(m.x,m.z)<.05));T('uzak geçit yerine düz geçilir',!c.suGecit(100,-20,100,20)||Math.abs(c.suGecit(100,-20,100,20)[0])<20);
+   T('geçide yönlenir',Math.abs(c.suGecit(40,-20,40,20)[0])<10);T('geçitte yönlenmez',!c.suGecit(0,-20,0,20));
+   w=kur({irmak:{z:-30,gecit:[{x:0}]}});T('kayık ırmakta da kimse suda başlamaz',w.men.every(m=>c.suDer(m.x,m.z)<.05));
+   // her hizip karşıya geçer, uçan ve deniz halkı yavaşlamaz
+   for(const f of L.playable){const S=duello({irmak:{z:0,gecit:[{x:0,en:20}]}},f);S.lv={...S.lv,ai:999999};const u=S.reds[0];u.k={...u.k};kaydir(u,40,-24);c.orderMove(u,40,24,0,0,true);let t=0,derin=0;while(t++<45*30&&!(u.cz>20&&!u.order)){c.step();S.ev.length=0;if(u.su>.85)derin++}T(f+' geçti '+(t/30).toFixed(0)+' sn',u.cz>17);T(f+' derine girmedi '+derin,derin<60)}
+   let tak=0;for(let i=0;i<4;i++){const w=kur({irmak:{z:i*8-12,gecit:[{x:i*20-30}]}},{tohum:70+i,a:L.playable[i],b:L.playable[i+5]}),su=new Map();
+     while(!w.over){adim(1);for(const m of w.men)if(m.alive&&!m.gone&&c.suDer(m.x,m.z)>.7&&!m.hit){const n=(su.get(m)||0)+1;su.set(m,n);if(n===40)tak++}else su.set(m,0)}}T('derinde takılan yok '+tak,tak<8)}},
 ];
 for(const q of LISTE){if(process.argv[2]&&process.argv[2]!==q.ad)continue;const w=[0,0];let ms=0,n=0,sure=0;
   // genel denetim: iki bilgisayar, taraflar ve tohumlar değişerek

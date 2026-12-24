@@ -62,8 +62,8 @@ function terrain(sc){const keep=_s;seedRng((S.spec.arazi||S.spec.seed||7)+99);co
   for(let i=0;i<NX;i++)for(let j=0;j<NZ;j++){V(i,j);V(i,j+1);V(i+1,j+1);V(i,j);V(i+1,j+1);V(i+1,j)}
   const m=mb(),grass={col:1200,kar:1800,dag:4500,kiyi:3500,gece:7000}[sc]||9000;
   for(let i=0;i<grass;i++){const x=rr(-120,120),z=rr(-95,75),h=height(x,z),s=rr(.12,.4),a=rr(0,3.14),c=Math.cos(a)*.05,q=Math.sin(a)*.05,l=rr(-.12,.12);
-    m.v.push(x-c,h,z-q,0,1,0,1,M.ground,x+c,h,z+q,0,1,0,1,M.ground,x+l,h+s,z+l,0,1,0,2,M.ground)}
-  const pl=S.spec.place||{},wd=(x,z)=>.5+.5*Math.sin(x*.034+1.7)*Math.cos(z*.041+.4)+.25*Math.sin(x*.09+z*.07),wet=(x,z)=>RIV&&Math.abs(x-rivX(z))<22,out=(x,z)=>!((Math.abs(x)<126&&z<115&&z>-128)||(Math.abs(x+20)<46&&z<230&&z>-200)||sc==='kiyi'&&z>92||wet(x,z));
+    if(IRM&&Math.abs(z-irmZ(x))<IRM.en)continue;m.v.push(x-c,h,z-q,0,1,0,1,M.ground,x+c,h,z+q,0,1,0,1,M.ground,x+l,h+s,z+l,0,1,0,2,M.ground)}
+  const pl=S.spec.place||{},wd=(x,z)=>.5+.5*Math.sin(x*.034+1.7)*Math.cos(z*.041+.4)+.25*Math.sin(x*.09+z*.07),wet=(x,z)=>IRM&&Math.abs(z-irmZ(x))<IRM.en+2||RIV&&Math.abs(x-rivX(z))<22,out=(x,z)=>!((Math.abs(x)<126&&z<115&&z>-128)||(Math.abs(x+20)<46&&z<230&&z>-200)||sc==='kiyi'&&z>92||wet(x,z));
   const nt=({col:40,orman:950,dag:260,kiyi:150,gece:300}[sc]||330)*(pl.trees!=null?.15+pl.trees*1.7:1)|0,palm=sc==='kiyi'||sc==='col';
   for(let i=0;i<nt;i++){let x,z,n=0;do{x=rr(-300,300);z=rr(-230,330);n++}while(n<60&&(!out(x,z)||wd(x,z)<(sc==='orman'?.35:.8)));
     const h=height(x,z)-.2,s=rr(5,11);if(palm){for(let k=0;k<7;k++){const a=k*.9;m.limb([x,h+s*.7,z],[x+Math.cos(a)*2.2,h+s*.7-.6,z+Math.sin(a)*2.2],.3,.03,3,0,M.tree)}m.limb([x,h,z],[x,h+s*.7,z],.25,.16,5,0,M.wood)}
@@ -78,6 +78,12 @@ function terrain(sc){const keep=_s;seedRng((S.spec.arazi||S.spec.seed||7)+99);co
     const at=(f,l,y)=>{const[x,z]=hatXZ(h,f,l);return[x,height(x,z)+y,z]};
     for(let l=-h.L+4;l<h.L-4;l+=2.4){m.limb(at(1.5,l,-.3),at(1.4,l,.75),.1,.08,4,0,M.wood);for(const y of[.2,.48])m.limb(at(1.55,l-.1,y+rr(-.04,.04)),at(1.55,l+2.5,y+rr(-.04,.04)),.12,.1,4,0,M.wood);
       const t=rr(-.5,.5);m.limb(at(5,l+t,-.2),at(6.4,l+t+rr(-.3,.3),1.25),.1,.02,4,0,M.wood);m.limb(at(5,l+1.2+t,-.2),at(6.3,l+1.2+t+rr(-.3,.3),1.05),.09,.02,4,0,M.wood)}}
+  if(IRM){ // su yüzü; ikinci sayı sığlık (geçit)
+    const sig=x=>IRM.g.reduce((a,g)=>Math.max(a,1-sst(g.L-2,g.L+3,Math.abs(x-g.x))),0);let p=null;
+    for(let x=-620;x<=620;x+=Math.abs(x)<130?2.5:12){const z=irmZ(x),s=sig(x),q=[-1,-.35,.35,1].map(k=>[x,SU_Y,z+k*IRM.en,0,1,0,.02+.98*s,M.water]);if(p)for(let i=0;i<3;i++)for(const v of[p[i],p[i+1],q[i+1],p[i],q[i+1],q[i]])m.v.push(...v);p=q}
+    for(const g of IRM.g){for(let i=0;i<26;i++){const x=g.x+rr(-g.L,g.L),z=irmZ(x)+rr(-1,1)*IRM.en,r=rr(.18,.5);m.ell([x,height(x,z)+r*.35,z],[r*rr(.8,1.4),r*.8,r*rr(.8,1.4)],6,4,0,M.stone)}
+      for(const s of[-1,1])for(const y of[-1,1]){const x=g.x+s*g.L,z=irmZ(x)+y*(IRM.en+1.2),h=height(x,z);m.limb([x,h-.3,z],[x,h+2.6,z],.09,.06,5,0,M.wood);for(const[a,b,c,d]of[[2.5,2.5,1.75,1.9]])for(const k of[.03,-.03])m.quad([x,h+a,z+k],[x+1.1,h+b-.1,z+k],[x+1,h+d,z+k],[x,h+c,z+k],0,M.flag)}}
+    for(let i=0;i<420;i++){const x=rr(-190,190),y=i%2?1:-1,z=irmZ(x)+y*(IRM.en+rr(-1.6,1.2));if(sig(x)>.05)continue;const h=height(x,z),l=rr(.7,1.7),a=rr(-.3,.3);m.v.push(x-.05,h,z,0,1,0,1,M.ground,x+.05,h,z,0,1,0,1,M.ground,x+a,h+l,z+rr(-.2,.2),0,1,0,2,M.ground)}}
   if(RIV){const y=-1.75;let p=null;for(let z=-140;z<610;z+=7){const x=rivX(z),d=(rivX(z+2)-rivX(z-2))/4,l=Math.hypot(1,d),w=(17+z*.012)*l,q=[[x+w,y,z],[x-w,y,z]];if(p)m.quad(p[0],p[1],q[1],q[0],0,M.water);p=q}}
   const ns={dag:90,col:40,kiyi:24}[sc]||12;for(let i=0;i<ns;i++){let x,z;do{x=rr(-200,200);z=rr(-220,210)}while(!out(x,z));const r=rr(1,sc==='dag'?7:3);m.ell([x,height(x,z)+r*.2,z],[r*rr(.7,1.3),r*rr(.5,1.1),r*rr(.7,1.3)],6,4,0,M.stone)}
   if(sc==='kiyi'){const y=-3.2;m.quad([-520,y,105],[-520,y,560],[520,y,560],[520,y,105],0,M.water)}

@@ -102,6 +102,7 @@ function degerHtml(u){
  if(u.type==='okcu'||u.bow)li(`Menzil ${Math.round(u.range)} m · ${u.gun?'gülle':'ok'} ${u.ammo}`+(u.gun&&u.gun.min?` · en yakın ${u.gun.min} m`:''));
  if(u.gun)li(`${u.gun.pieces.length} silah, ${u.gun.high?13:9} sn doldurma. Durunca 3 sn'de kurulur, dostu da vurur`);
  // o andaki etkiler
+ if(u.su>.15)li('Suda: yavaş ve savunmasız','kotu');
  if(u.siper&&u.siper.taraf===u.team)li(u.siper.araba?'Arabalar önden koruyor':'Siper önden koruyor','iyi');
  if(u.genNear)li('Lideri yakında, daha kararlı','iyi');
  if(u.flank>.08)li('Yandan ya da arkadan vuruluyor','kotu');
@@ -127,7 +128,9 @@ function fromMap(e){const r=UI.mr||UI.mc.getBoundingClientRect(),a=clampN((e.cli
 function mapPic(){const c=document.createElement('canvas');c.width=c.height=M2;const x=c.getContext('2d'),d=x.createImageData(M2,M2);const hs=(X,Z)=>height(X,Z);for(let j=0;j<M2;j++)for(let i=0;i<M2;i++){const s=((M2-1-j)*M2+(M2-1-i))*4,o=(j*M2+i)*4,X=(.5-i/M2)*2*MAPR,Z=MZ0+(1-j/M2)*(MZ1-MZ0),h=hs(X,Z),sl=clamp(1+(hs(X+3,Z-3)-h)*.10,.7,1.3);const ct=Math.abs(h/2.5-Math.round(h/2.5))<Math.min(.2,.05+Math.hypot(hs(X+1,Z)-h,hs(X,Z+1)-h)*.25)&&Math.abs(h)>3?.86:1;
   for(let k=0;k<3;k++){const v=MAPPX[s+k]/255;let q=Math.pow(1-Math.exp(-v/1.4*GK[k]*2.5),.8);if(S.spec.scene!=='gece')q=q*.9+.04;d.data[o+k]=clamp(q*sl*ct,0,1)*255}d.data[o+3]=255}x.putImageData(d,0,0);
  x.fillStyle='#3c4a2e';if(RIV||S.spec.scene!=='col'){seedRng(9);for(let i=0;i<220;i++){const X=rr(-178,178),Z=rr(-158,198);if(Math.abs(X)<125&&Math.abs(Z)<112||RIV&&Math.abs(X-rivX(Z))<24)continue;const p=toMap(X,Z);x.globalAlpha=.5;x.beginPath();x.arc(p[0],p[1],rr(1.5,3.6),0,7);x.fill()}}x.globalAlpha=1;hatCiz(x);return c}
-function hatCiz(x){for(const h of HAT){x.lineWidth=h.araba?4:3;x.strokeStyle=h.araba?'#4a2f18':'#33261a';x.setLineDash(h.araba?[5,3]:[]);x.beginPath();x.moveTo(...toMap(...hatXZ(h,0,-h.L)));x.lineTo(...toMap(...hatXZ(h,0,h.L)));x.stroke()}x.setLineDash([])}
+function hatCiz(x){
+ if(IRM){const cz=(w,c,a,b)=>{x.lineWidth=w;x.strokeStyle=c;x.beginPath();for(let X=a;X<=b;X+=2){const p=toMap(X,irmZ(X));X===a?x.moveTo(...p):x.lineTo(...p)}x.stroke()},k=Math.abs(toMap(0,0)[1]-toMap(0,IRM.en*2)[1]);x.lineCap='butt';cz(k+2,'#22414b',-MAPR,MAPR);cz(k,'#3f7f92',-MAPR,MAPR);for(const g of IRM.g)cz(k+3,'#d9bd84',g.x-g.L,g.x+g.L)}
+ for(const h of HAT){x.lineWidth=h.araba?4:3;x.strokeStyle=h.araba?'#4a2f18':'#33261a';x.setLineDash(h.araba?[5,3]:[]);x.beginPath();x.moveTo(...toMap(...hatXZ(h,0,-h.L)));x.lineTo(...toMap(...hatXZ(h,0,h.L)));x.stroke()}x.setLineDash([])}
 function drawMap(sel){const x=UI.mx;x.drawImage(UI.base,0,0);
  if((S.t*4|0)%2===0)for(const u of S.units)if(u.ping&&S.t-u.ping.t<5){x.strokeStyle='#ffe08b';x.lineWidth=3;x.beginPath();x.arc(...toMap(u.ping.x,u.ping.z),10,0,2*PI);x.stroke()}
  // kameranın gördüğü alan
