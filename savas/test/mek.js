@@ -5,6 +5,12 @@ const kur=(mek,o={})=>{c.newBattle({seed:o.tohum||11,level:'zor',attacker:0,scen
 const adim=(sn,iki=true)=>{const S=c.S;for(let i=0;i<sn*30&&!S.over;i++){c.step();S.ev.length=0;if(iki&&S.step%30===0&&!S.over)c.aiStep(S.t,0)}return S};
 // ad, mek değeri, seçenekler, özel denetim(S) (isteğe bağlı)
 const LISTE=[
+ {ad:'takviye',mek:{takviye:[{taraf:1,kim:['b5'],an:12,pusu:true}]},ozel(){
+   const s=kur({takviye:[{kim:['b5'],an:2,x:20,z:70,yaw:1,pusu:true}]}),u=s.pending[0],n=s.size[1];
+   adim(1);T('pusu gizli',u.gone&&u.men.every(m=>m.gone)&&s.left[1]===1);
+   adim(1);T('giriş',!u.gone&&s.size[1]>n&&u.yaw===1&&Math.abs(u.cx-20)<1);
+   const a=kur({takviye:{kim:['b3'],an:90}});a.blues.forEach(o=>{if(!o.wait)o.rout=true});adim(.1);T('erken giriş',!a.over&&!a.pending.length);
+   const b=kur({takviye:{kim:['a3'],an:90}});b.reds.forEach(o=>{if(!o.wait)o.rout=true});adim(.1);T('oyuncu yenildi',b.over&&!b.over.win&&b.pending.length===1)}},
  // {ad:'irmak',mek:{irmak:{z:0,gecit:[{x:0}]}},ozel(){const S=kur({irmak:{z:0}});T('ırmak yatağı çukur',c.height(0,0)<c.height(0,30)-.5)}},
 ];
 for(const q of LISTE){if(process.argv[2]&&process.argv[2]!==q.ad)continue;const w=[0,0];let ms=0,n=0,sure=0;
