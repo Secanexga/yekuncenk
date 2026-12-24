@@ -34,6 +34,9 @@ const LISTE=[
      adim(5,false);T(f+' hücum',u.eng>.1||s.over)}
    const short=duello({atliOkcu:{taraf:0,menzil:22,ok:2}}),a=short.reds[0];
    c.orderAttack(a,short.blues[0]);adim(18,false);T('kısa menzile girebilir',a.ammo<2);
+   for(const uzak of [15,30]){const d=duello({atliOkcu:{taraf:0}}),y=d.reds[0],z=d.blues[0].z-uzak-y.z,x=d.blues[0].x-y.x;
+     for(const o of y.men){o.x+=x;o.z+=z}y.x=y.cx+=x;y.z=y.cz+=z;let dokundu=false;for(let i=0;i<30&&!dokundu&&!d.over;i++){adim(1,true);dokundu=y.eng>.1}
+     T('duran atlı okçuya hat saldırır '+uzak,dokundu)}
    const s=duello({atliOkcu:true}),u=s.reds[0];c.bowMode(u,false);T('elle hücum',!u.ranged);c.bowMode(u,true);T('elle yay',u.ranged)}},
  {ad:'bitis',mek:{bitis:{tur:'dayan',taraf:0,an:75}},ozel(){
    const s=kur({bitis:{tur:'baris',an:5,karart:true}}),u=s.reds[0];u.rout=true;u.men[0].gone=true;u.alive--;

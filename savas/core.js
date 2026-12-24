@@ -154,7 +154,7 @@ function enter(t,early=false){
     for(const u of wave){
       const w=width(u)/2,d=Math.ceil(u.alive/u.files)*u.k.sz/2,dx=Math.abs(c)*w+Math.abs(s)*d,dz=Math.abs(s)*w+Math.abs(c)*d;
       offset+=w;u.x=u.cx=u.pcx=clamp(ox+c*offset,-FX+dx,FX-dx);u.z=u.cz=u.pcz=clamp(oz-s*offset,FZ0+dz,FZ1-dz);offset+=w;
-      u.wait=null;u.gone=false;u.yaw=yaw;u.ping={x,z,t,pusu:q.pusu};S.joined[u.team]=true;
+      u.wait=null;u.gone=false;u.yaw=yaw;u.arc=u.x<0?1:-1;u.ping={x,z,t,pusu:q.pusu};S.joined[u.team]=true;
       for(const m of u.men){const [a,b]=slotPos(u,m.slot);m.gone=false;m.x=m.px=a;m.z=m.pz=b;m.yaw=m.pyaw=yaw}
       orderMove(u,u.x+s*14,u.z+c*14,yaw,0,false);if(q.pusu)shock(u)}
     ev('takviye',{x,z});log(q.yazi||(q.pusu?'Pusu!':'Takviye geldi'),first.team?'r':'g');
@@ -403,11 +403,12 @@ function aiStep(t,side=BLU){const me=side?S.blues:S.reds,en=(side?S.reds:S.blues
     orderAttack(u,near(u,arch.length?arch:rear.length?rear:live)[0])}}
   if(!st.go&&(t>(S.spec.sides[side].bekle??S.lv.go*(S.spec.attacker===1-side?1.8:1))||hurtBy>S.lv.hurt||inf.some(u=>near(u,live)[1]<48)))st.go=true;
   if(!st.go)return;
-  const raiders=live.filter(e=>e.ranged&&!e.feint),lineTargets=live.filter(e=>!e.ranged&&!e.feint);
+  // dörtnala dolaşan atlı okçu kovalanmaz, ama duran ya da yanaşan okçuya hat da saldırır
+  const kosan=e=>e.ranged&&e.vel>2,raiders=live.filter(e=>e.ranged&&!e.feint),lineTargets=live.filter(e=>!kosan(e)&&!e.feint);
   const taken=new Map();for(const u of inf)if(u.target)taken.set(u.target,(taken.get(u.target)||0)+1);
   const line=inf.length?inf.reduce((a,u)=>a+u.z,0)/inf.length:0;
   for(const u of inf){
-    if(u.target&&u.target.ranged&&dist(u,u.target)>14)halt(u);
+    if(u.target&&kosan(u.target)&&dist(u,u.target)>14)halt(u);
     if(!lineTargets.length)continue;
     if(u.order&&u.order.type==='attack'&&u.target&&fighting(u.target))continue;if(u.eng>.08)continue;
     let b=null,bs=1e9;for(const e of lineTargets){const d=dist(u,e)+(taken.get(e)||0)*24+(mounted(e)?(u.type==='mizrak'?-5:40):0);if(d<bs){bs=d;b=e}}
