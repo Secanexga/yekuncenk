@@ -64,7 +64,7 @@ function terrain(sc){const keep=_s;seedRng((S.spec.arazi||S.spec.seed||7)+99);co
   const m=mb(),grass={col:1200,kar:1800,dag:4500,kiyi:3500,gece:7000}[sc]||9000;
   for(let i=0;i<grass;i++){const x=rr(-120,120),z=rr(-95,75),h=height(x,z),s=rr(.12,.4),a=rr(0,3.14),c=Math.cos(a)*.05,q=Math.sin(a)*.05,l=rr(-.12,.12);
     if(IRM&&Math.abs(z-irmZ(x))<IRM.en||SUR&&Math.abs(surS(z)-1)<5)continue;m.v.push(x-c,h,z-q,0,1,0,1,M.ground,x+c,h,z+q,0,1,0,1,M.ground,x+l,h+s,z+l,0,1,0,2,M.ground)}
-  const pl=S.spec.place||{},wd=(x,z)=>.5+.5*Math.sin(x*.034+1.7)*Math.cos(z*.041+.4)+.25*Math.sin(x*.09+z*.07),wet=(x,z)=>IRM&&Math.abs(z-irmZ(x))<IRM.en+2||RIV&&Math.abs(x-rivX(z))<22,out=(x,z)=>!((Math.abs(x)<126&&z<115&&z>-128)||(Math.abs(x+20)<46&&z<230&&z>-200)||sc==='kiyi'&&z>92||wet(x,z));
+  const pl=S.spec.place||{},wd=(x,z)=>.5+.5*Math.sin(x*.034+1.7)*Math.cos(z*.041+.4)+.25*Math.sin(x*.09+z*.07),wet=(x,z)=>IRM&&Math.abs(z-irmZ(x))<IRM.en+2||RIV&&Math.abs(x-rivX(z))<22,out=(x,z)=>!((Math.abs(x)<126&&z<115&&z>-128)||(Math.abs(x+20)<46&&z<230&&z>-200)||sc==='kiyi'&&z*SEY>92||wet(x,z));
   const nt=({col:40,orman:950,dag:260,kiyi:150,gece:300}[sc]||330)*(pl.trees!=null?.15+pl.trees*1.7:1)|0,palm=sc==='kiyi'||sc==='col';
   for(let i=0;i<nt;i++){let x,z,n=0;do{x=rr(-300,300);z=rr(-230,330);n++}while(n<60&&(!out(x,z)||wd(x,z)<(sc==='orman'?.35:.8)));
     const h=height(x,z)-.2,s=rr(5,11);if(palm){for(let k=0;k<7;k++){const a=k*.9;m.limb([x,h+s*.7,z],[x+Math.cos(a)*2.2,h+s*.7-.6,z+Math.sin(a)*2.2],.3,.03,3,0,M.tree)}m.limb([x,h,z],[x,h+s*.7,z],.25,.16,5,0,M.wood)}
@@ -87,9 +87,9 @@ function terrain(sc){const keep=_s;seedRng((S.spec.arazi||S.spec.seed||7)+99);co
     for(let i=0;i<420;i++){const x=rr(-190,190),y=i%2?1:-1,z=irmZ(x)+y*(IRM.en+rr(-1.6,1.2));if(sig(x)>.05)continue;const h=height(x,z),l=rr(.7,1.7),a=rr(-.3,.3);m.v.push(x-.05,h,z,0,1,0,1,M.ground,x+.05,h,z,0,1,0,1,M.ground,x+a,h+l,z+rr(-.2,.2),0,1,0,2,M.ground)}}
   if(RIV){const y=-1.75;let p=null;for(let z=-140;z<610;z+=7){const x=rivX(z),d=(rivX(z+2)-rivX(z-2))/4,l=Math.hypot(1,d),w=(17+z*.012)*l,q=[[x+w,y,z],[x-w,y,z]];if(p)m.quad(p[0],p[1],q[1],q[0],0,M.water);p=q}}
   const ns={dag:90,col:40,kiyi:24}[sc]||12;for(let i=0;i<ns;i++){let x,z;do{x=rr(-200,200);z=rr(-220,210)}while(!out(x,z));const r=rr(1,sc==='dag'?7:3);m.ell([x,height(x,z)+r*.2,z],[r*rr(.7,1.3),r*rr(.5,1.1),r*rr(.7,1.3)],6,4,0,M.stone)}
-  if(sc==='kiyi'){const y=-3.2;m.quad([-520,y,105],[-520,y,560],[520,y,560],[520,y,105],0,M.water)}
+  if(sc==='kiyi'){const y=-3.2;m.quad([-520*SEY,y,(GEM?92:105)*SEY],[-520*SEY,y,560*SEY],[520*SEY,y,560*SEY],[520*SEY,y,(GEM?92:105)*SEY],0,M.water)}
   if(SUR)sehir(m);
-  if((S.spec.walls||SUR)&&S.spec.attacker!=null){const back=S.spec.attacker===1,cx=back?0:sc==='kiyi'?-70:-20,cz=back?-172:sc==='kiyi'?96:205,ch=height(cx,cz)-1,t=S.spec.walls||SUR.sv;const bx=(x,y,z,a,b,c)=>m.box([cx+x,ch+y+b/2,cz+z],[a,b,c],0,M.stone),k=.7+t*.15;
+  if((S.spec.walls||SUR)&&S.spec.attacker!=null){const back=S.spec.attacker===1,cx=back?0:sc==='kiyi'&&SEY>0?-70:-20,cz=back?-172:sc==='kiyi'&&SEY>0?96:205,ch=height(cx,cz)-1,t=S.spec.walls||SUR.sv;const bx=(x,y,z,a,b,c)=>m.box([cx+x,ch+y+b/2,cz+z],[a,b,c],0,M.stone),k=.7+t*.15;
   bx(0,0,0,58,11*k,4);for(let i=-9;i<=9;i++)bx(i*3.1,11*k,0,1.6,1.6,4);
   for(const[x,h0,w]of[[-29,19,8],[29,19,8],[-7,17,7],[7,17,7],[2,31,11]]){const h=h0*k;bx(x,0,x===2?(back?-12:12):0,w,h,w);const zz=x===2?(back?-12:12):0;for(const i of[-1,0,1])bx(x+i*w*.4,h,zz,w*.2,1.8,w);m.limb([cx+x,ch+h+1,cz+zz],[cx+x,ch+h+w,cz+zz],w*.42,.05,6,0,M.stone)}}
   _s=keep;const r=new Float32Array(o.length+m.v.length);r.set(o);r.set(m.v,o.length);return r}
@@ -121,6 +121,13 @@ function kapiMesh(hal){const o=mb(),b=B.rleg,H=SUR.H,T=M.stone,box=(p,s,m=T)=>o.
   for(const s of[-1,1]){if(hal){box([s*4.75,2.2,-.4],[.3,4.3,4.7],M.wood);for(const y of[.9,2.2,3.5])box([s*4.57,y,-.4],[.08,.22,4.7],M.steel)}
     else{box([s*2.5,2.2,2.05],[4.94,4.4,.34],M.wood);for(const y of[.8,2.1,3.4])box([s*2.5,y,2.27],[4.8,.26,.1],M.steel);for(let i=0;i<4;i++)box([s*(.7+i*1.2),2.2,2.25],[.08,4.2,.05],M.leather)}}
   if(!hal)box([0,2.1,1.7],[8.4,.34,.3],M.wood);return o.v}
+// Çıkarma kayığı ve açıkta demirli yelkenli; burun +z yönünde, y=0 su yüzeyi
+function tekne(o,L,W,H,b,d=.5){const K=[[-1,.62],[-.8,.9],[-.3,1],[.35,.96],[.75,.62],[1,.06]];for(let i=0;i<5;i++){const[a,p]=K[i],[c,q]=K[i+1],y=k=>H*(1+.5*k*k);for(const s of[-1,1]){const A=[s*p*W,y(a),a*L],B_=[s*q*W,y(c),c*L],C=[s*q*W*.55,-d,c*L*.92],D=[s*p*W*.55,-d,a*L*.92];o.quad(A,B_,C,D,b,M.wood);o.quad(D,C,B_,A,b,M.wood);o.limb(A,B_,.09*L/6,.09*L/6,4,b,M.leather)}o.quad([-p*W*.8,.08,a*L],[-q*W*.8,.08,c*L],[q*W*.8,.08,c*L],[p*W*.8,.08,a*L],b,M.wood)}
+  o.quad([-.62*W,H*1.5,-L],[.62*W,H*1.5,-L],[.34*W,-d,-L*.92],[-.34*W,-d,-L*.92],b,M.wood);o.quad([-.34*W,-d,-L*.92],[.34*W,-d,-L*.92],[.62*W,H*1.5,-L],[-.62*W,H*1.5,-L],b,M.wood)}
+function kayikMesh(){const o=mb(),b=B.rleg;tekne(o,6.6,2.15,.62,b);for(const z of[-3.4,-1.2,1,3])for(const s of[-1,1]){o.limb([s*1.7,.8,z],[s*3.9,-.15,z-1.1],.05,.05,4,b,M.wood);o.box([s*4.1,-.2,z-1.2],[.5,.06,.3],b,M.wood)}return o.v}
+function gemiMesh(){const o=mb(),b=B.rleg;tekne(o,15,3.9,2.3,b,1.2);o.box([0,2.9,-11.5],[5,2,5.4],b,M.wood);o.box([0,2.3,0],[6.4,.3,20],b,M.leather);
+  for(const[z,h]of[[-7,13],[1.5,17],[9,12]]){o.limb([0,1,z],[0,h,z],.28,.16,7,b,M.wood);o.limb([-4.6,h*.86,z],[4.6,h*.86,z],.13,.13,5,b,M.wood);const n=5,y0=h*.85,y1=h*.36;for(let i=0;i<n;i++){const p=k=>[Math.sin(k/n*Math.PI)*1.5,y0+(y1-y0)*k/n,4.3+.5*k/n],[a,c,w]=p(i),[d,e,q]=p(i+1),A=[-w,c,z+a],B_=[w,c,z+a],C=[q,e,z+d],D=[-q,e,z+d];o.quad(A,B_,C,D,b,M.flag);o.quad(D,C,B_,A,b,M.flag)}}
+  o.limb([0,3,14],[0,5.4,20],.2,.1,5,b,M.wood);return o.v}
 // Merdiven (hal 0: omuzda, 1: surda, 2: devrik) ve koçbaşı
 function merdMesh(hal){const o=mb(),b=B.rleg,H=SUR.H+.9,W=M.wood,p=hal===1?(t,x)=>[x,t*H,2.7*(1-t)+.1]:hal?(t,x)=>[x+t*1.5,.12,1+t*H]:(t,x)=>[x,1.45,(t-.5)*H];
   for(const s of[-.42,.42])o.limb(p(0,s),p(1,s),.085,.075,5,b,W);for(let i=1;i<10;i++)o.limb(p(i/10,-.42),p(i/10,.42),.05,.05,4,b,W);return o.v}

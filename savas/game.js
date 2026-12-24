@@ -1,6 +1,7 @@
 const face=id=>window.anFace?window.anFace(id):"";
 // Girdi, kamera, emirler, oyun döngüsü
 const view={x:0,z:-14,d:86,yaw:0,tilt:0},goal={...view},sel=new Set(),keys=new Set(),ptr={x:.5,y:.5,in:false};
+if(GEM&&!GEM.L)view.z=goal.z=-96;
 let paused=true,started=false,speed=1,hover=null,drag=null,lastR={t:0},markers=[],acc=0,last=0,time=0,fps={n:0,t:0,v:0,sim:0,low:0};
 let talk=null,auto=false,aimP=-1,ending=false;const ZMIN=16,ZMAX=150,pitchOf=v=>clamp(.12+.42*(Math.log(v.d/ZMIN)/Math.log(ZMAX/ZMIN))**5+v.tilt,.08,1.35);
 function applyCam(v){const p=pitchOf(v),y=height(v.x,v.z)+1,c=Math.cos(p)*v.d,e=[v.x-Math.sin(v.yaw)*c,y+Math.sin(p)*v.d,v.z-Math.cos(v.yaw)*c];e[1]=Math.max(e[1],height(e[0],e[2])+3);setCam(e,[v.x,y,v.z],42)}
@@ -114,6 +115,7 @@ function decals(al){if(aimP>=0&&S.lords[0]){const L=S.lords[0],p=POW[L.fac][aimP
     for(const m of u.men)if(m.alive&&!m.gone)flat(m.px+(m.x-m.px)*al,m.pz+(m.z-m.pz)*al,decR(u),[.2,1,.85,.62],2)}
   if(hover&&!sel.has(hover)&&hover.alive&&!hover.gone){const c=hover.team?[1,.3,.2,.6]:[.5,.8,1,.5];for(const m of hover.men)if(m.alive&&!m.gone)flat(m.px+(m.x-m.px)*al,m.pz+(m.z-m.pz)*al,decR(hover),c,2)}
   const show=(o,a)=>{const k=o.u.k;for(let i=0;i<o.u.alive;i++){const p=slotPos(o.u,i,o.x,o.z,o.yaw,o.files);flat(p[0],p[1],decR(o.u)*.6,[.25*a,1*a,.85*a,a],1)}const f=3+Math.ceil(o.u.alive/o.files)/2*k.sz,s=Math.sin(o.yaw),c=Math.cos(o.yaw),q=(x,z)=>[x,height(x,z)+.16,z],X=o.x+s*f,Z=o.z+c*f;qq(q(X+s*2.4,Z+c*2.4),q(X-c*1.8,Z+s*1.8),q(X,Z),q(X+c*1.8,Z-s*1.8),[.25*a,1*a,.85*a,a],0)};
+  if(GEM&&!GEM.L)for(const u of S.reds)if(u.gem&&u.alive){const X=u.gem.hx??u.gem.x,a=sel.has(u)?1:.45;ring(X,-101,4,[.25*a,1.1*a,.9*a,-1],0)}
   if(SUR){const M=SUR.meydan,a=M.say>0?.75+.25*Math.sin(time*5):.35;ring(M.x,M.z,M.r+1.5,M.say>0?(SUR.D?[.3,1.2,.9,-1]:[1.3,.35,.2,-1]).map((v,i)=>i<3?v*a:v):[1*a,.8*a,.4*a,-1],0)}
   // yer verilirken kendi siperi parlar
   if(HAT.length&&[...sel].some(u=>!u.team&&isInf(u))){const e=ptr.in&&!ptr.ui?ground(ptr.x,ptr.y):null;for(const h of HAT)if(!h.taraf){const f=e?hatF(h,e[0],e[1]):99,on=e&&f>-13&&f<7&&Math.abs(hatL(h,e[0],e[1]))<h.L,a=on?.8:.25,q=(f,l)=>{const[x,z]=hatXZ(h,f,l);return[x,height(x,z)+.14,z]};for(let l=-h.L;l<h.L-1;l+=2)qq(q(-3.4,l),q(-3.4,l+2),q(-3,l+2),q(-3,l),[.25*a,1*a,.85*a,a],0)}}
