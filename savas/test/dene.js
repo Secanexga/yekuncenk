@@ -1,0 +1,3 @@
+// Elle deneme: dene.html?a=yigit&b=vampir&sahne=cayir&sur=0&saldiran=0&oyuncu=0&zorluk=kolay&mek={"irmak":{"z":0}}
+(()=>{const q=new URLSearchParams(location.search),g=(k,d)=>q.get(k)??d,A=(f,t)=>({faction:f,lord:LEG.factions[f].lord?{level:2,hp:1}:null,regiments:['kilic','mizrak','okcu','suvari','seckin','canavar','kilic','okcu','suvari'].filter(k=>LEG.units[f+'_'+k]).map((k,i)=>({id:(t?'b':'a')+i,unit:f+'_'+k}))});
+const go=()=>LegBattle.start({seed:+g('tohum',5),level:g('zorluk','kolay'),player:+g('oyuncu',0),attacker:+g('saldiran',0),scene:g('sahne','cayir'),walls:+g('sur',0),mek:JSON.parse(g('mek','null'))||undefined,sides:[A(g('a','yigit'),0),A(g('b','vampir'),1)]}).then(r=>{console.log('SONUÇ',r);go()});go()})();

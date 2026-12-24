@@ -1,0 +1,23 @@
+const{chromium}=require('./tarayici.js');let ok=0,bad=0;const T=(n,c)=>{c?ok++:bad++;if(!c)console.log('KALDI',n)};
+(async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:1280,height:720}});const er=[];p.on('pageerror',e=>er.push(e.message));p.on('console',m=>m.type()==='error'&&er.push(m.text().slice(0,300)));
+await p.goto('file://'+__dirname+'/../test.html?test');
+const start=(o)=>p.evaluate(o=>{window.R=null;const army=(f,k)=>({faction:f,lord:LEG.factions[f].lord?{level:2,hp:.8}:null,mods:k?{atk:1.1,cooldown:.5}:undefined,regiments:['kilic','mizrak','okcu','suvari','seckin','canavar'].filter(k=>LEG.units[f+'_'+k]).map((k,i)=>({id:f+i,unit:f+'_'+k,n:k==='kilic'?77:undefined,stars:2,name:'x'}))});LegBattle.start({seed:3,level:o.lv||'kolay',player:o.pl||0,attacker:0,scene:o.sc||'cayir',walls:o.w||0,sides:[army(o.a,1),army(o.b)]}).then(r=>window.R=r,e=>window.R='HATA '+e)},o);
+const f=n=>p.evaluate(n=>{for(let i=0;i<n;i++){window.tt=(window.tt||0)+33;LBT.frame(tt)}},n);
+await start({a:'yigit',b:'deniz'});await f(2);T('menü',await p.isVisible('#legb .go'));await p.click('#legb .go');await f(3);
+const S=e=>p.evaluate(e);
+const at=(t,k)=>p.evaluate(([t,k])=>{const u=LBT.S.units.find(u=>u.team===t&&u.type===k),q=LBT.proj(u.cx,LBT.height(u.cx,u.cz)+1,u.cz);return[q[0]*innerWidth,q[1]*innerHeight]},[t,k]);
+let c=await at(0,'kilic');await p.mouse.click(...c);await f(1);T('tıkla seç',await S(()=>[...LBT.sel].length===1));
+await p.mouse.click(640,300,{button:'right'});await f(2);T('yürü emri',await S(()=>!![...LBT.sel][0].order));
+await p.keyboard.press('Control+a');T('hepsi',await S(()=>LBT.sel.size===7));await p.keyboard.press('Control+c');T('süvari',await S(()=>LBT.sel.size>=1));
+await p.keyboard.press('0');T('0 lider',await S(()=>[...LBT.sel][0].lord===true));
+await S(()=>{LBT.S.cd[0]=[0,0,0]});await p.keyboard.press('u');await f(1);T('ordu gücü',await S(()=>LBT.S.fx.length===1&&LBT.S.cd[0][2]>5));
+await p.keyboard.press('t');T('nişan',await S(()=>LBT.aimP===0));await p.mouse.move(640,300);await f(2);await p.screenshot({path:require('os').tmpdir()+'/t1a.png'});await p.mouse.click(640,300);await f(2);T('dalış',await S(()=>!!LBT.S.lords[0].dive));await f(30);T('dalış bitti',await S(()=>!LBT.S.lords[0].dive));
+await S(()=>{LBT.S.cd[0]=[0,0,0]});await f(1);await p.click('#legb .g0');await f(1);T('güç düğmesi',await S(()=>LBT.aimP===0));
+await p.keyboard.press('Escape');T('nişan iptal',await S(()=>LBT.aimP===-1));await p.keyboard.press('p');await f(1);T('durdur',await S(()=>/Devam/.test(document.querySelector('#legb .pause').textContent)));await p.keyboard.press('p');
+await p.keyboard.press('k');await f(2);await p.screenshot({path:require('os').tmpdir()+'/t1b.png'});await p.keyboard.press('k');
+await S(()=>{for(let i=0;i<20000&&!LBT.S.over;i++){LBT.step();LBT.S.ev.length=0}for(let i=0;i<130;i++)LBT.step()});await f(3);T('bitiş paneli',await p.isVisible('#legb .done'));await p.screenshot({path:require('os').tmpdir()+'/t1c.png'});await p.click('#legb .done');await p.waitForTimeout(50);
+let r=await S(()=>window.R);T('sonuç',r&&r.sides&&r.sides[0].regiments[0].id.startsWith('yigit')&&r.sides[0].regiments.every(x=>x.n>=0&&x.n<=x.n0));T('temiz',await S(()=>!document.querySelector('#legb')));console.log(JSON.stringify(r).slice(0,420));
+// ikinci taraf oyuncu, geri çekilme
+await start({a:'harami',b:'vampir',pl:1,w:2,sc:'kar'});await f(2);T('oyuncu 1',await S(()=>LBT.S.lords[0]&&LBT.S.lords[0].fac==='vampir'&&LBT.S.walls[0]===2));await p.click('#legb .go');await f(2);await p.keyboard.press('Escape');await p.click('#legb .flee');await p.click('#legb .done');await p.waitForTimeout(50);r=await S(()=>window.R);T('geri çekil',r.retreated&&r.winner===0&&r.sides[1].regiments[0].id.startsWith('vampir'));
+const t0=Date.now();for(let i=0;i<20;i++){await start({a:'dev',b:'ejder',sc:['col','gece','dag'][i%3]});await S(()=>LBT.close({ok:1}))}T('20 kez aç kapa',await S(()=>window.R&&window.R.ok===1));console.log('açılış ort',(Date.now()-t0)/20,'ms');
+T('hata yok',!er.length);console.log(er.slice(0,5));console.log(ok,'tamam',bad,'kaldı');await b.close()})();

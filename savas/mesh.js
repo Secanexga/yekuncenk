@@ -1,0 +1,78 @@
+// Düşük poligonlu modeller. Tepe: konum(3) normal(3) kemik malzeme
+const B={torso:0,head:1,thL:2,thR:3,armL:4,armR:5,flag:6,shL:7,shR:8,wpn:9,hbody:10,neck:11,hl:12,tail:16,hs:17,rleg:21,cape:22,offh:23,arrow:24};
+const M={tunic:0,steel:1,skin:2,wood:3,leather:4,shield:5,emblem:6,coat:7,flag:8,fire:9,gold:10,mane:11,ground:12,tree:13,stone:14,water:15};
+let lite=false,kit=false; // kit: yalnız teçhizat, gövde başka modelden gelir
+function mb(){const v=[];
+  const norm=a=>{const l=Math.hypot(...a)||1;return a.map(x=>x/l)},sub=(a,b)=>a.map((x,i)=>x-b[i]),cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const pv=(p,n,b,m)=>v.push(...p,...n,b,m);
+  const o={v,tri(a,b,c,bn,m){const n=norm(cr(sub(b,a),sub(c,a)));pv(a,n,bn,m);pv(b,n,bn,m);pv(c,n,bn,m);return o},
+  quad(a,b,c,d,bn,m){o.tri(a,b,c,bn,m);o.tri(a,c,d,bn,m);return o},
+  // a'dan b'ye uzanan konik prizma, sx yan genişlik çarpanı
+  limb(a,b,ra,rb,n,bn,m,sx=1){const d=norm(sub(b,a)),up=Math.abs(d[0])>.9?[0,1,0]:[1,0,0],w=norm(cr(d,up)),u=cr(w,d);
+    const pt=(c,r,i)=>{const t=i/n*6.28319+.3,x=Math.cos(t)*sx,y=Math.sin(t);return{p:c.map((q,k)=>q+r*(u[k]*x+w[k]*y)),n:norm(u.map((q,k)=>q*Math.cos(t)/sx+w[k]*Math.sin(t)))}};
+    for(let i=0;i<n;i++){const A=pt(a,ra,i),C=pt(a,ra,i+1),D=pt(b,rb,i),E=pt(b,rb,i+1);
+      for(const q of[A,C,E,A,E,D])pv(q.p,q.n,bn,m);
+      const nd=d.map(x=>-x);if(!lite){for(const q of[A.p,C.p,a])pv(q,nd,bn,m);for(const q of[D.p,E.p,b])pv(q,d,bn,m)}}
+    return o},
+  ell(c,r,n,k,bn,m){const P=(i,j)=>{const a=i/n*6.28319,b=j/k*Math.PI,q=[Math.cos(a)*Math.sin(b),Math.cos(b),Math.sin(a)*Math.sin(b)];return{p:q.map((x,l)=>c[l]+x*r[l]),n:norm(q.map((x,l)=>x/r[l]))}};
+    for(let i=0;i<n;i++)for(let j=0;j<k;j++){const a=P(i,j),b=P(i+1,j),e=P(i,j+1),d=P(i+1,j+1);for(const q of[a,b,d,a,d,e])pv(q.p,q.n,bn,m)}return o},
+  box(c,s,bn,m){const[x,y,z]=c,[a,b,d]=s.map(q=>q/2),p=(i,j,k)=>[x+i*a,y+j*b,z+k*d];
+    o.quad(p(-1,-1,1),p(1,-1,1),p(1,1,1),p(-1,1,1),bn,m);o.quad(p(1,-1,-1),p(-1,-1,-1),p(-1,1,-1),p(1,1,-1),bn,m);
+    o.quad(p(1,-1,1),p(1,-1,-1),p(1,1,-1),p(1,1,1),bn,m);o.quad(p(-1,-1,-1),p(-1,-1,1),p(-1,1,1),p(-1,1,-1),bn,m);
+    o.quad(p(-1,1,1),p(1,1,1),p(1,1,-1),p(-1,1,-1),bn,m);return o}};
+  return o}
+function human(o,n,mounted,gen){if(kit)return;
+  o.limb([0,.86,0],[0,1.18,0],.2,.17,n,B.torso,M.tunic,1.25);
+  o.limb([0,1.18,0],[0,1.5,0],.18,.2,n,B.torso,gen?M.gold:M.steel,1.35);
+  o.limb([0,1.5,0],[0,1.56,0],.2,.07,n,B.torso,M.steel,1.3);
+  o.ell([0,1.68,0],[.115,.15,.13],n,4,B.head,M.skin);
+  o.limb([0,1.7,-.01],[0,1.9,-.01],.15,.03,n,B.head,gen?M.gold:M.steel);
+  for(const s of[1,-1]){
+    if(!mounted){o.limb([s*.11,.92,0],[s*.11,.48,0],.115,.085,n,s>0?B.thL:B.thR,M.tunic);o.limb([s*.11,.5,0],[s*.11,.04,0],.08,.06,n,s>0?B.shL:B.shR,M.leather);o.box([s*.11,.05,.07],[.11,.1,.27],s>0?B.shL:B.shR,M.leather)}
+    else{o.limb([s*.16,.92,0],[s*.36,.72,.32],.13,.1,n,B.rleg,M.tunic);o.limb([s*.36,.74,.32],[s*.38,.25,.18],.09,.06,n,B.rleg,M.leather)}
+    const b=s>0?B.armL:B.armR;o.limb([s*.27,1.46,0],[s*.29,.92,0],.085,.055,n,b,M.steel);
+  }
+}
+function shield(o,n){const f=.06,pts=[[0,.42],[.27,.36],[.3,.05],[.18,-.32],[0,-.55],[-.18,-.32],[-.3,.05],[-.27,.36]];
+  for(let i=0;i<8;i++){const a=pts[i],b=pts[(i+1)%8];
+    o.tri([0,0,f+.07],[b[0]*.86,b[1]*.86,f+.01],[a[0]*.86,a[1]*.86,f+.01],B.offh,M.shield);
+    o.quad([a[0]*.86,a[1]*.86,f+.01],[b[0]*.86,b[1]*.86,f+.01],[b[0],b[1],f],[a[0],a[1],f],B.offh,M.emblem);
+    o.tri([0,0,f-.02],[a[0],a[1],f-.02],[b[0],b[1],f-.02],B.offh,M.wood)}
+  o.box([0,-.03,.12],[.07,.7,.03],B.offh,M.emblem);o.box([0,.08,.125],[.42,.08,.03],B.offh,M.emblem)}
+function sword(o){o.box([0,.5,0],[.06,.85,.03],B.wpn,M.steel);o.box([0,.08,0],[.24,.05,.06],B.wpn,M.gold);o.box([0,-.05,0],[.05,.2,.05],B.wpn,M.wood)}
+function pole(o,l,back,r){o.limb([0,-back,0],[0,l,0],r,r*.8,4,B.wpn,M.wood);o.limb([0,l,0],[0,l+.32,0],.07,.005,4,B.wpn,M.steel)}
+function horse(o,n){
+  o.ell([0,1.22,.42],[.3,.36,.5],n+2,5,B.hbody,M.coat);o.ell([0,1.25,-.45],[.32,.37,.52],n+2,5,B.hbody,M.coat);o.limb([0,1.23,.5],[0,1.25,-.5],.32,.33,n,B.hbody,M.flag,.95);
+  o.limb([0,1.3,.68],[0,1.95,1.12],.26,.15,n,B.neck,M.coat,.65);o.limb([0,2.02,1.05],[0,1.72,1.55],.15,.085,n,B.neck,M.coat,.75);
+  for(const s of[1,-1])o.limb([s*.07,2.05,1.05],[s*.08,2.22,1.04],.04,.005,3,B.neck,M.coat);
+  o.limb([0,1.62,.62],[0,2.12,1.0],.09,.07,4,B.neck,M.mane,.5);
+  o.limb([0,1.42,-.9],[0,.65,-1.05],.1,.05,4,B.tail,M.mane);
+  let i=0;for(const z of[.62,-.68])for(const s of[1,-1]){o.limb([s*.17,1.1,z],[s*.17,.52,z],.13,.07,n,B.hl+i,M.coat);o.limb([s*.17,.54,z],[s*.17,.0,z],.065,.06,n,B.hs+i,M.mane);i++}
+}
+function cloth(o,bn,m,x0,x1,y0,y1,z,nx,ny){for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const a=x0+(x1-x0)*i/nx,b=x0+(x1-x0)*(i+1)/nx,c=y0+(y1-y0)*j/ny,d=y0+(y1-y0)*(j+1)/ny;o.quad([a,c,z],[b,c,z],[b,d,z],[a,d,z],bn,m)}}
+
+function terrain(sc){const keep=_s;seedRng((S.spec.arazi||S.spec.seed||7)+99);const o=[];const G=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
+  // ortada sık, uzakta seyrek ızgara
+  const NX=170,NZ=170,xs=G(-1,1,NX).map(t=>200*t+440*t**5),zs=G(-1,1,NZ).map(t=>20+190*t+440*t**5);
+  const nrm=(x,z)=>{const e=1,a=height(x-e,z)-height(x+e,z),b=height(x,z-e)-height(x,z+e),l=Math.hypot(a,2*e,b);return[a/l,2*e/l,b/l]};
+  const VX=[];for(let i=0;i<=NX;i++)for(let j=0;j<=NZ;j++)VX.push([xs[i],height(xs[i],zs[j]),zs[j],...nrm(xs[i],zs[j]),0,M.ground]);
+  const V=(i,j)=>{const a=VX[i*(NZ+1)+j];for(let k=0;k<8;k++)o.push(a[k])};
+  for(let i=0;i<NX;i++)for(let j=0;j<NZ;j++){V(i,j);V(i,j+1);V(i+1,j+1);V(i,j);V(i+1,j+1);V(i+1,j)}
+  const m=mb(),grass={col:1200,kar:1800,dag:4500,kiyi:3500,gece:7000}[sc]||9000;
+  for(let i=0;i<grass;i++){const x=rr(-120,120),z=rr(-95,75),h=height(x,z),s=rr(.12,.4),a=rr(0,3.14),c=Math.cos(a)*.05,q=Math.sin(a)*.05,l=rr(-.12,.12);
+    m.v.push(x-c,h,z-q,0,1,0,1,M.ground,x+c,h,z+q,0,1,0,1,M.ground,x+l,h+s,z+l,0,1,0,2,M.ground)}
+  const pl=S.spec.place||{},wd=(x,z)=>.5+.5*Math.sin(x*.034+1.7)*Math.cos(z*.041+.4)+.25*Math.sin(x*.09+z*.07),wet=(x,z)=>RIV&&Math.abs(x-rivX(z))<22,out=(x,z)=>!((Math.abs(x)<126&&z<115&&z>-128)||(Math.abs(x+20)<46&&z<230&&z>-200)||sc==='kiyi'&&z>92||wet(x,z));
+  const nt=({col:40,orman:950,dag:260,kiyi:150,gece:300}[sc]||330)*(pl.trees!=null?.15+pl.trees*1.7:1)|0,palm=sc==='kiyi'||sc==='col';
+  for(let i=0;i<nt;i++){let x,z,n=0;do{x=rr(-300,300);z=rr(-230,330);n++}while(n<60&&(!out(x,z)||wd(x,z)<(sc==='orman'?.35:.8)));
+    const h=height(x,z)-.2,s=rr(5,11);if(palm){for(let k=0;k<7;k++){const a=k*.9;m.limb([x,h+s*.7,z],[x+Math.cos(a)*2.2,h+s*.7-.6,z+Math.sin(a)*2.2],.3,.03,3,0,M.tree)}m.limb([x,h,z],[x,h+s*.7,z],.25,.16,5,0,M.wood)}
+    else if(i%4===3){m.limb([x,h,z],[x,h+s*.35,z],.22,.16,4,0,M.wood);for(let k=0;k<3;k++)m.ell([x+rr(-.8,.8),h+s*(.36+k*.1),z+rr(-.8,.8)],[s*.2,s*.17,s*.2],6,4,0,M.tree)}
+    else{m.limb([x,h,z],[x,h+s*.3,z],.25,.2,4,0,M.wood);const L_=Math.hypot(x,z)>210?2:4;for(let k=0;k<L_;k++){const q=k/L_;m.limb([x,h+s*(.14+q*.78),z],[x,h+s*(.14+(q+1.5/L_)*.78),z],s*.25*(1-q*.72),.02,6,0,M.tree)}}}
+  // çalılar
+  const sh=(sc==='col'?90:sc==='kar'?110:260)*(pl.trees!=null?.5+pl.trees:1)|0;for(let i=0;i<sh;i++){let x,z,n=0;do{x=rr(-260,260);z=rr(-200,300);n++}while(n<40&&!out(x,z));const h=height(x,z),s=rr(.7,1.8);for(let k=0;k<2;k++)m.ell([x+rr(-1,1)*s*.6,h+s*.3,z+rr(-1,1)*s*.6],[s,s*.75,s],5,3,0,M.tree)}
+  if(RIV){const y=-1.75;let p=null;for(let z=-140;z<610;z+=7){const x=rivX(z),d=(rivX(z+2)-rivX(z-2))/4,l=Math.hypot(1,d),w=(17+z*.012)*l,q=[[x+w,y,z],[x-w,y,z]];if(p)m.quad(p[0],p[1],q[1],q[0],0,M.water);p=q}}
+  const ns={dag:90,col:40,kiyi:24}[sc]||12;for(let i=0;i<ns;i++){let x,z;do{x=rr(-200,200);z=rr(-220,210)}while(!out(x,z));const r=rr(1,sc==='dag'?7:3);m.ell([x,height(x,z)+r*.2,z],[r*rr(.7,1.3),r*rr(.5,1.1),r*rr(.7,1.3)],6,4,0,M.stone)}
+  if(sc==='kiyi'){const y=-3.2;m.quad([-520,y,105],[-520,y,560],[520,y,560],[520,y,105],0,M.water)}
+  if(S.spec.walls&&S.spec.attacker!=null){const back=S.spec.attacker===1,cx=back?0:sc==='kiyi'?-70:-20,cz=back?-172:sc==='kiyi'?96:205,ch=height(cx,cz)-1,t=S.spec.walls;const bx=(x,y,z,a,b,c)=>m.box([cx+x,ch+y+b/2,cz+z],[a,b,c],0,M.stone),k=.7+t*.15;
+  bx(0,0,0,58,11*k,4);for(let i=-9;i<=9;i++)bx(i*3.1,11*k,0,1.6,1.6,4);
+  for(const[x,h0,w]of[[-29,19,8],[29,19,8],[-7,17,7],[7,17,7],[2,31,11]]){const h=h0*k;bx(x,0,x===2?(back?-12:12):0,w,h,w);const zz=x===2?(back?-12:12):0;for(const i of[-1,0,1])bx(x+i*w*.4,h,zz,w*.2,1.8,w);m.limb([cx+x,ch+h+1,cz+zz],[cx+x,ch+h+w,cz+zz],w*.42,.05,6,0,M.stone)}}
+  _s=keep;const r=new Float32Array(o.length+m.v.length);r.set(o);r.set(m.v,o.length);return r}

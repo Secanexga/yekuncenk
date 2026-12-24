@@ -1,0 +1,7 @@
+// node test/resim.js çıktı sahne A B saniye en boy [js]
+const{chromium}=require('./tarayici.js');const[,,out,sc='cayir',A='yigit',B='iskelet',sec='8',w='1600',h='900',js='',opt='{}']=process.argv;(async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:+w,height:+h}});p.on('pageerror',e=>console.log('HATA',e.message));p.on('console',m=>(m.type()==='error'||m.text().startsWith('#'))&&console.log(m.text().slice(0,900)));
+await p.goto('file://'+__dirname+'/../test.html?test');
+await p.evaluate(([sc,A,B,opt])=>{const army=f=>({faction:f,lord:LEG.factions[f].lord?{level:2,hp:1}:null,regiments:['kilic','mizrak','okcu','suvari','seckin','canavar','kilic','okcu','suvari'].filter(k=>LEG.units[f+'_'+k]).map((k,i)=>({id:f+i,unit:f+'_'+k,stars:i%4,name:LEG.units[f+'_'+k].name}))});LegBattle.start({seed:5,level:'orta',player:0,attacker:0,scene:sc,walls:0,yer:sc==='cayir'?{ad:'Malazgirt Ovası',tarih:'26 Ağustos 1071',not:'Sınama notu.'}:null,sides:[army(A),army(B)],...JSON.parse(opt)}).catch(e=>console.error('BAŞLAMADI '+(e.stack||e)))},[sc,A,B,opt]);
+await p.evaluate(()=>{window.tt=0;for(let i=0;i<3;i++)LBT.frame(tt+=33)});
+if(js!=='menu'){await p.evaluate(([s,js])=>{LBT.begin();const n=s*30;for(let i=0;i<n;i++)LBT.step();if(js)eval(js);for(let i=0;i<8;i++)LBT.frame(tt+=33)},[+sec,js]);}
+await p.waitForTimeout(400);await p.screenshot({path:out});await b.close()})()
