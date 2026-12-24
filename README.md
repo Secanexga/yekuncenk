@@ -68,3 +68,9 @@ Her mekanik bir anahtardır. Anahtar yoksa mekanik yoktur ve savaş eskisiyle **
 | `gemi` | `[{taraf:0, kim:['a0','a1'], an:20, x:-30}]` |
 
 `taraf`: 0 ya da 1. `takviye` ve `safDegis` kayıtlarında `kim` yazılmalıdır. `kim`: alay kimlikleri (`regiments[].id`) ya da sınıf adları. `an`: saniye. Hazır yardımcılar: `mekL('top')` her zaman dizi verir, `mekKim(kayit, alay)` kaydın o alayı kapsayıp kapsamadığını söyler.
+
+### Atlı okçu ve sahte kaçış
+
+- `atliOkcu` yalnızca binekli alayları etkiler. Sağ tıkla saldırı emri verildiğinde alay hedefin çevresinden geçerken ok atar. `G` veya karttaki yay düğmesi uzaktan atış ile hücum arasında geçiş yapar. Ok bitince alay hücuma geçer. Sınıfı değişmez.
+- `sahteKacis` tanımlı bir alay `an` saniyesinden itibaren piyade veya süvari 25 metreye yaklaşınca ya da temas başlayınca çekilir. Atlı okçulara ve bu kayıtla belirtilen alaylara `B` veya karttaki ok düğmesiyle erken emir verilebilir. Alay savaş başına bir kez çekilir. Takipçi hattından kopunca veya mesafe tamamlanınca karşı hücum başlar.
+- `node test/atli-denge.js` aynı iki ordu ve aynı tohumla yayı sırayla iki tarafa verir. 24 savaşın 9–15'ini atlı okçulu tarafın kazanması beklenir.
