@@ -5,6 +5,11 @@ const kur=(mek,o={})=>{c.newBattle({seed:o.tohum||11,level:'zor',attacker:0,scen
 const adim=(sn,iki=true)=>{const S=c.S;for(let i=0;i<sn*30&&!S.over;i++){c.step();S.ev.length=0;if(iki&&S.step%30===0&&!S.over)c.aiStep(S.t,0)}return S};
 // ad, mek değeri, seçenekler, özel denetim(S) (isteğe bağlı)
 const LISTE=[
+ {ad:'urkme',mek:{urkme:{kim:['canavar','suvari']}},ozel(){
+   const s=kur({urkme:{kim:['a5','a8'],sure:1}}),u=s.units.find(o=>o.rid==='a5'),v=s.units.find(o=>o.rid==='a8'),z=u.z;
+   u.morale=.4;v.pressure=4;adim(.5,false);c.orderMove(u,10,10,0);
+   T('ürküp geri koşar',u.panic&&v.panic&&!u.order&&u.cz<z);
+   adim(1,false);u.morale=.4;adim(.1,false);T('yalnız bir defa',!u.panic&&!u.fear&&!u.rout)}},
  {ad:'safDegis',mek:{safDegis:[{kim:['a5','b3'],an:15}]},ozel(){
    const s=kur({safDegis:{kim:['b5'],an:1}}),u=s.changes[0],n=s.size[0];adim(1);
    T('yeni taraf',s.reds.includes(u)&&!s.blues.includes(u)&&s.size[0]===n+u.n0&&u.pauseT>s.t);
