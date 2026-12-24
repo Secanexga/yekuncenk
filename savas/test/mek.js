@@ -59,9 +59,9 @@ const LISTE=[
    adim(2,false);T('moral korunur',u.morale===m&&!u.rout);
    for(let i=0;i<450&&!u.counter;i++)c.step();
    T('karşı hücum',u.counter&&u.target===e&&u.counter.split&&!u.feint);
-   const p=duello({sahteKacis:{taraf:0,an:60}}),b=p.reds[0],r=p.blues[0];
+   const p=duello({sahteKacis:{taraf:0,an:60}});p.lv={...p.lv,ai:999999};const b=p.reds[0],r=p.blues[0];
    c.orderAttack(b,r);adim(7,false);T('an gelmeden bekler',!b.feint&&!b.spent);
-   T('erken elle emir',c.feint(b));c.orderAttack(r,b);adim(6,false);
+   T('erken elle emir',c.feint(b));c.orderAttack(r,b);for(let i=0;i<450&&!b.counter;i++)c.step();
    T('elle kovalayan da kopar',b.counter&&b.counter.split);
    const a=duello({atliOkcu:{taraf:0}}),v=a.reds[0];
    for(const o of v.men){o.x+=90;o.z-=43}v.x=v.cx+=90;v.z=v.cz-=43;
@@ -128,7 +128,16 @@ const LISTE=[
    S=tek({},'canavar');u=S.reds[0];kaydir(S.blues.find(q=>q.type==='kilic'),-95,c.surZ(20));kaydir(u,0,c.SUR.meydan.z);adim(20,false);T('tek canavar meydanı alamaz',c.SUR.meydan.say===0);
    S=tek({kule:4});u=S.reds[0];kaydir(u,34,c.surZ(-40));kaydir(S.blues.find(q=>q.type==='okcu'),-60,c.surZ(.6));kaydir(S.blues.find(q=>q.type==='kilic'),40,c.surZ(20));const n=u.alive;adim(25,false);T('kule vurur '+(n-u.alive),n-u.alive>2);
    S=tek({sure:60});kaydir(S.reds[0],0,c.surZ(-60));adim(61,false);T('süre dolunca savunan kazanır',S.over&&!S.over.win);
-   let gec=0,tak=0;for(let i=0;i<4;i++){const w=c.newBattle({seed:90+i,level:'zor',attacker:i&1,scene:'cayir',sides:[army(L.playable[i*2],0),army(L.playable[i*2+3],1)],mek:{kusatma:{sur:1+i%3,kule:i,hendek:1,gedik:i%3}}}),y=new Map();while(!w.over){c.step();w.ev.length=0;if(w.step%30===0&&!w.over)c.aiStep(w.t,0);for(const m of w.men){if(!m.alive||m.gone||m.u.air>0||m.u.dive){y.delete(m);continue}const d=c.surS(m.z)<-1.5,b=y.get(m);if(b!=null&&b!==d&&!(Math.abs(m.x)<5.2&&(c.SUR.kapi.hp<=0||c.SUR.kapi.acik))&&!c.SUR.gedik.some(p=>Math.abs(p.x-m.x)<4.2))gec++;y.set(m,d)}}if(w.t>890)tak++}T('kapalı surdan kimse geçmez '+gec,!gec);T('kuşatma tıkanmaz '+tak,tak<2)}},
+   const ik=(k,f='yigit',b='kilic')=>{const S=c.newBattle({seed:9,level:'zor',attacker:0,scene:'cayir',sides:[{faction:f,regiments:[{id:'a',unit:f+'_'+b},{id:'a2',unit:f+'_mizrak'}]},{faction:'vampir',regiments:[{id:'b',unit:'vampir_kilic'}]}],mek:{kusatma:{taraf:1,sur:1,...k}}});S.lv={...S.lv,ai:999999};kaydir(S.blues.find(q=>q.uid==='vampir_kilic')||S.reds.find(q=>q.uid==='vampir_kilic')||S.units.find(q=>q.uid==='vampir_kilic'),-90,c.surZ(60));return S};
+   const bul=id=>c.S.units.find(q=>q.uid===id),icer=u=>u.men.filter(m=>m.alive&&!m.gone&&!(m.tir>0)&&c.surS(m.z)>-1.5).length;
+   S=ik({merdiven:2});adim(.1,false);T('merdivenler taşınır',c.SUR.mrd.length===6&&c.SUR.mer.length===0);u=bul('yigit_kilic');kaydir(u,-26,c.surZ(-16));c.orderMove(u,-26,c.surZ(24),0,0,true);adim(3,false);T('merdiven sura gitmeden dayanmaz',!c.SUR.mer.length);adim(9,false);T('merdiven sura dayanır',c.SUR.mer.length===1);adim(45,false);T('merdivenden çıkılır '+icer(u),icer(u)>.8*u.alive&&c.SUR.kapi.hp>0);T('kapı kırılmadı',c.result().kusatma.kapi===0);
+   T('merdivende asılı kalan yok',!u.men.some(m=>m.alive&&m.tir>0&&m.tir>=1));
+   S=ik({merdiven:0});u=bul('yigit_kilic');adim(.1,false);kaydir(u,-26,c.surZ(-16));c.orderMove(u,-26,c.surZ(24),0,0,true);const kh=c.SUR.kapi.hp;adim(25,false);T('merdivensiz çıkılmaz',icer(u)===0||c.SUR.kapi.hp<=0);
+   S=ik({},'vampir','seckin');u=bul('vampir_seckin');adim(.1,false);kaydir(u,-30,c.surZ(-12));c.orderMove(u,-30,c.surZ(24),0,0,true);adim(25,false);T('Kurtadamlar merdivensiz tırmanır '+icer(u),icer(u)>.8*u.alive&&c.SUR.kapi.hp>0);
+   S=ik({},'mahzen','seckin');u=bul('mahzen_seckin');adim(.1,false);kaydir(u,-30,c.surZ(-12));c.orderMove(u,-30,c.surZ(24),0,0,true);adim(40,false);T('Kümbet Nöbetçileri surun altından geçer '+icer(u),icer(u)>.8*u.alive&&c.SUR.kapi.hp>0);
+   S=ik({kocbasi:1});adim(.1,false);const ko=c.SUR.koc;T('koçbaşı bir alayda',!!ko&&!!ko.u);u=ko.u;kaydir(u,0,c.surZ(-20));ko.x=0;ko.z=c.surZ(-12);c.kapiVur(c.SUR.kapi,0);c.orderMove(u,0,c.surZ(24),0,0,true);const h0=c.SUR.kapi.hp;adim(12,false);T('koçbaşı kapıyı döver',c.SUR.kapi.hp<h0-100||ko.hp<=0);
+   S=ik({kocbasi:1});adim(.1,false);const k2=c.SUR.koc,sa=k2.u;k2.u.rout=true;k2.u.panic=9;adim(.2,false);T('bozulan alay koçbaşını bırakır',k2.u!==sa);const di=S.units.find(q=>q.team===0&&q!==sa&&!q.solo);kaydir(di,k2.x,k2.z);adim(1.5,false);T('başka alay koçbaşını alır',k2.u===di);
+   let gec=0,tak=0;for(let i=0;i<4;i++){const w=c.newBattle({seed:90+i,level:'zor',attacker:i&1,scene:'cayir',sides:[army(L.playable[i*2],0),army(L.playable[i*2+3],1)],mek:{kusatma:{sur:1+i%3,kule:i,hendek:1,gedik:i%3,merdiven:i,kocbasi:i&1}}}),y=new Map();while(!w.over){c.step();w.ev.length=0;if(w.step%30===0&&!w.over)c.aiStep(w.t,0);for(const m of w.men){if(!m.alive||m.gone||m.u.air>0||m.u.dive){y.delete(m);continue}const d=c.surS(m.z)<-1.5,b=y.get(m);if(b!=null&&b!==d&&!m.tk&&!(Math.abs(m.x)<5.2&&(c.SUR.kapi.hp<=0||c.SUR.kapi.acik))&&!c.SUR.gedik.some(p=>Math.abs(p.x-m.x)<4.2))gec++;y.set(m,d)}}if(w.t>890)tak++}T('kapalı surdan kimse geçmez '+gec,!gec);T('kuşatma tıkanmaz '+tak,tak<2)}},
  {ad:'tepe',mek:{tepe:[{x:0,z:36,r:50,h:10},{x:-60,z:-20,r:30,h:6}]},ozel(){const tek=[{x:0,z:0,r:40,h:10}];let S=kur({tepe:tek});
    T('tepe yüksekliği',Math.abs(c.tepY(0,0)-10)<.01&&c.tepY(41,0)===0&&c.height(0,0)>8);
    const kos=(z0,z1)=>{const S=duello({tepe:tek});S.lv={...S.lv,ai:999999};const u=S.reds[0];kaydir(u,0,z0);u.yaw=z1>z0?0:Math.PI;c.orderMove(u,0,z1,u.yaw,0,true);let t=0;while(t++<1200&&Math.abs(u.cz-z1)>6){c.step();S.ev.length=0}return t/30};

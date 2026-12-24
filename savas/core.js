@@ -36,7 +36,7 @@ const T={ // sınıf tabanı: yürüme, koşma, aralık x/z, saldırı/sn, alın
 const FULL={kilic:120,mizrak:120,okcu:90,suvari:40,seckin:80,canavar:1,lider:1};
 const BIG={ejder_canavar:1,pegasus_canavar:1,yigit_canavar:1,pegasus_suvari:1,pegasus_lider:1}; // uçanlar
 // denge payı: yüzlerce bilgisayar savaşından ölçüldü (sim.js)
-const BAL={vampir:1.111,bogaz:1.02,iskelet:.996,mahzen:.888,ejder:.845,deniz:1.053,derin:.967,pegasus:1.177,yigit:1.036,dev:.975,sis:.951,harami:1},PACE=.85;
+const BAL={vampir:1.109,bogaz:1.01,iskelet:.995,mahzen:.882,ejder:.849,deniz:1.053,derin:.968,pegasus:1.173,yigit:1.042,dev:.988,sis:.952,harami:1},PACE=.85;
 const RANGE=92,GC=1.6,GN=170,st0=new Int32Array(GN*GN+2),MX=6000,cell=new Int32Array(MX),who_=new Int32Array(MX),ax=new Float32Array(MX),az=new Float32Array(MX),aR=new Float32Array(MX),aT=new Uint8Array(MX),aU=new Uint8Array(MX);
 // Zorluk: atk düşman isabeti, mb/mr düşman ve oyuncu moral payı, ai karar aralığı (adım), go saldırıya geçiş (sn), hurt erken saldırı eşiği, pw düşman liderin güç bekleme çarpanı
 const LEVELS={kolay:{atk:.68,mb:-.06,mr:.08,ai:75,go:38,hurt:60,help:26,pw:2.2},orta:{atk:.86,mb:-.02,mr:.04,ai:45,go:24,hurt:35,help:15,pw:1.4},zor:{atk:1,mb:0,mr:0,ai:30,go:12,hurt:12,help:0,pw:1}};
@@ -58,10 +58,10 @@ function addUnit(team,sp,x,z,files){const side=S.spec.sides[team],D=sp.lord?{fac
   const k={...b};if(big&&!so){Object.assign(k,{sx:2.1,sz:3.5,rad:1,reach:2.3})}if(huge){k.sx=2.2;k.sz=2.6;k.rad=.95;k.reach=2.5}k.walk*=.5+.5*q;k.run*=q;
   if(sp.lord&&!big&&side.faction!=='ejder'){k.run*=.72}
   const lv=sp.lord?1+.05*((side.lord.level||1)-1):1,A=D.atk/100*ps*(1+.08*st)*(M.atk||1)*(sp.atk||1)*lv*BAL[side.faction]*PACE,H=D.dur/100*ps*(1+.06*st)*(M.hp||1)*BAL[side.faction];
-  const u={id:S.units.length,rid:sp.id,origin:team,gun:null,lure:null,feint:null,spent:false,chase:null,counter:null,bow:false,ranged:false,arc:0,wx:.01,wz:.01,swap:null,fear:null,panic:0,pressure:.01,back:-1.5,pauseT:-1.5,shockT:-99.5,wait:null,ping:null,team,fac:side.faction,uid:sp.lord?side.faction+'_lider':sp.unit,type:cls,name:D.name,nick:sp.name||null,stars:st,k,big,solo:so,huge,fly:!!BIG[sp.lord?side.faction+'_lider':sp.unit],air:0,pair:0,A,Dm:b.def/H,x,z,yaw,files:files||k.files,men:[],alive:n,n0:n,morale:1,run:false,order:null,vel:0,eng:0,flank:0,loss:0,rout:false,gone:false,rallied:0,ammo:18,target:null,forced:false,dirty:0,shotT:0,cohesion:0,kills:0,leech:0,breathT:-99,b:{atk:1,def:1,spd:1,arrow:1,tgt:0,leech:1},range:RANGE*(D.mnz||100)/100,huc:(D.huc||100)/100+1e-9,oka:100/(D.zrh||100)+1e-9,moral:((D.mor||100)-100)*.005+1e-9,cx:x+.001,cz:z+.001,pcx:x+.001,pcz:z+.001,siren:-1.5,basinc:-1.5,su:0,ty:.01,egim:.01,dty:.01,rg0:0,ust:0,kulT:-1.5,canT:.01,crumble:0,siper:null,yer:null,gun_:false,yol:null,dive:null,lkF:null,aim:null,routT:-1.5,hold:false,vis:1.01,lo:null,kk:{walk:.1,run:.1}};
+  const u={id:S.units.length,rid:sp.id,origin:team,gun:null,lure:null,feint:null,spent:false,chase:null,counter:null,bow:false,ranged:false,arc:0,wx:.01,wz:.01,swap:null,fear:null,panic:0,pressure:.01,back:-1.5,pauseT:-1.5,shockT:-99.5,wait:null,ping:null,team,fac:side.faction,uid:sp.lord?side.faction+'_lider':sp.unit,type:cls,name:D.name,nick:sp.name||null,stars:st,k,big,solo:so,huge,fly:!!BIG[sp.lord?side.faction+'_lider':sp.unit],air:0,pair:0,A,Dm:b.def/H,x,z,yaw,files:files||k.files,men:[],alive:n,n0:n,morale:1,run:false,order:null,vel:0,eng:0,flank:0,loss:0,rout:false,gone:false,rallied:0,ammo:18,target:null,forced:false,dirty:0,shotT:0,cohesion:0,kills:0,leech:0,breathT:-99,b:{atk:1,def:1,spd:1,arrow:1,tgt:0,leech:1},range:RANGE*(D.mnz||100)/100,huc:(D.huc||100)/100+1e-9,oka:100/(D.zrh||100)+1e-9,moral:((D.mor||100)-100)*.005+1e-9,cx:x+.001,cz:z+.001,pcx:x+.001,pcz:z+.001,siren:-1.5,basinc:-1.5,su:0,ty:.01,egim:.01,dty:.01,rg0:0,ust:0,mrd:0,kur:.01,kulT:-1.5,canT:.01,crumble:0,siper:null,yer:null,gun_:false,yol:null,dive:null,lkF:null,aim:null,routT:-1.5,hold:false,vis:1.01,lo:null,kk:{walk:.1,run:.1}};
   u.hp0=cls==='canavar'?100*H:sp.lord?80*lv*(M.hp||1)*(M.lordHp||1):.5;S.units.push(u);if(sp.lord){S.lords[team]=u;u.lord=true}
   for(let i=0;i<n;i++){const[a,b_]=slotPos(u,i),mid=u.files>>1;
-    const m={u,slot:i,x:a+rr(-.15,.15),z:b_+rr(-.15,.15),vx:0,vz:0,yaw,sp:0,phase:rr(0,6.28),seed:rnd(),jx:rr(-.16,.16),jz:rr(-.16,.16),dead:0,action:0,act:0,cd:rr(0,1.2),flag:!so&&!big&&n>20&&i===mid,alive:true,gone:false,hp:u.hp0,tg:null,px:.1,pz:.1,pyaw:.1,pph:.1,pact:.1,pdead:.1,flanked:.1,err:.1,swing:0,stun:.1,riseT:0,risen:0,sw:.1,rise:.1,hit:false};m.pdead=m.flanked=m.err=m.stun=m.sw=m.rise=0;
+    const m={u,slot:i,x:a+rr(-.15,.15),z:b_+rr(-.15,.15),vx:0,vz:0,yaw,sp:0,phase:rr(0,6.28),seed:rnd(),jx:rr(-.16,.16),jz:rr(-.16,.16),dead:0,action:0,act:0,cd:rr(0,1.2),flag:!so&&!big&&n>20&&i===mid,alive:true,gone:false,hp:u.hp0,tg:null,px:.1,pz:.1,pyaw:.1,pph:.1,pact:.1,pdead:.1,flanked:.1,err:.1,swing:0,stun:.1,riseT:0,tir:.1,tk:0,td:1,mer:null,risen:0,sw:.1,rise:.1,hit:false};m.tir=m.pdead=m.flanked=m.err=m.stun=m.sw=m.rise=0;
     if(sp.lord&&sp.hp!=null)m.hp*=clamp(sp.hp,.1,1);
     m.px=m.x;m.pz=m.z;m.pyaw=m.yaw;m.pph=m.phase;m.pact=0;u.men.push(m);S.men.push(m)}
   return u}
@@ -94,7 +94,7 @@ function tepeStep(u,B){
 // --- Kuşatma: sur, kapı, gedik, kuleler, meydan
 const KAPI_SILAH={vampir:'Kapının üstünden kaynar kan döküldü',bogaz:'Kapının üstünden kızgın kum döküldü',iskelet:'Kapının üstünden mezar tozu savruldu',mahzen:'Kapının üstünden taş mühürler düştü',ejder:'Kapının ağzından alev püskürdü',deniz:'Kapının üstünden kaynar tuzlu su döküldü',derin:'Kapının üstünden kaynar katran döküldü',pegasus:'Kapının üstünden kızgın yağ döküldü',yigit:'Kapının üstünden kaynar yağ döküldü',dev:'Kapının üstünden kaya yuvarlandı',sis:'Kapının üstünden kor döküldü'};
 function surKur(q){const D=q.taraf??(S.spec.attacker===0?1:0),sd=D?1:-1,sv=clamp(Math.round(q.sur??1),1,3);
-  SUR={D,sd,z:sd*8,H:5+sv*.7,sv,hendek:!!q.hendek,yag:!!q.yag,gedik:[],par:[],kule:[],kapi:null,meydan:{x:0,z:sd*8+sd*46,r:13,say:0},yagT:20,fac:S.spec.sides[D].faction};
+  SUR={D,sd,z:sd*8,H:5+sv*.7,sv,hendek:!!q.hendek,yag:!!q.yag,gedik:[],par:[],kule:[],kapi:null,meydan:{x:0,z:sd*8+sd*46,r:13,say:0},yagT:20,mer:[],mrd:[],koc:null,fac:S.spec.sides[D].faction};
   S.end={tur:'dayan',taraf:D,an:clamp(q.sure??900,60,1200),yazi:'Akşam oldu, kuşatan çekildi'};
   const ek=(tur,x,s,hp,r,o={})=>{const e={tur,team:D,x,z:surZ(s),y:0,yaw:sd>0?PI:0,hp,hp0:hp,r,h:SUR.H+1,...o};S.esya.push(e);return e};
   const k=SUR.kapi=ek('kapi',0,1,[0,420,620,820][sv],4.6,{acik:false});k.vur=g=>kapiVur(k,g.high?50:80);S.engeller.push(k);
@@ -107,22 +107,58 @@ function surVur(e,n,sus){if(e.hp<=0)return;e.hp-=n;if(e.hp>0)return;e.hp=0;SUR.g
   for(let i=0;i<18;i++)puff(e.x+rr(-5,5),e.z+rr(-4,4),rr(1.8,4),.5,2.4);ev('kaya',{x:e.x,z:e.z});log('Surda gedik açıldı!','y');
   for(const m of S.men)if(m.alive&&!m.gone&&m.u.air<.3&&Math.abs(m.x-e.x)<4&&Math.abs(surS(m.z)-1)<3)hurt(m,null)}
 const kapiAcik=()=>SUR.kapi.hp<=0||SUR.kapi.acik;
+// Merdiven, tırmanma ve yer altı: yalnız kuşatanın yayaları
+const TIRMAN=new Set(['vampir_seckin','sis_seckin']),YERALTI=new Set(['mahzen_seckin']);
+const ciktan=u=>u&&u.team!==SUR.D&&!u.big&&!u.solo&&!u.huge&&!u.gun,sizar=u=>ciktan(u)&&(TIRMAN.has(u.uid)?1:YERALTI.has(u.uid)?2:0);
+const bosYer=x=>{let X=(x<0?-1:1)*clamp(Math.abs(x),ASLAN+4.5,92);for(let k=0;k<3;k++)for(const p of SUR.gedik)if(Math.abs(p.x-X)<GG+4)X=p.x+(X<p.x?-1:1)*(GG+4.5);return X};
+const merdAt=x=>{for(const L of SUR.mer)if(L.hp>0&&Math.abs(x-L.x)<L.L)return L;return null};
+// Adam surun dibinde ya da üstünde: çıkışa (ya da inişe) başlar
+function surCik(m,u,x,ic){if(ic?u.team===SUR.D||u.big||u.solo||u.huge:!ciktan(u))return false;const z=sizar(u);
+  if(!ic&&z&&Math.abs(x)>ASLAN+1&&!gedikMi(x)){m.tk=z;m.tir=.01;m.td=1;return true}
+  const L=merdAt(x);if(!L||L.n>=(ic?6:11))return false;L.n++;m.tk=1;m.tir=ic?.99:.01;m.td=ic?-1:1;m.mer=L;m.x=L.x+(Math.round((x-L.x)/2.2)*2.2);return true}
+function tirmanStep(m,u,t){const su=m.tk===2?5.5:TIRMAN.has(u.uid)&&!m.mer?3.2:3.8;m.tir+=m.td*DT/su;m.hit=false;m.tg=null;m.vx=m.vz=0;m.sp=m.tk===2?0:1.2;m.phase+=DT*6;m.yaw=(SUR.sd>0?0:PI);m.action=0;m.z=surZ(m.tk===2?-2+m.tir*8:-1.75);
+  if(m.tir>=1||m.tir<=0){m.z=surZ(m.td<0?-2.2:m.tk===2?7:-.9);m.tir=0;m.mer=null}
+  m.err=0}
+const tirY=m=>m.tk===2?-(surY(m.x,m.z)+Math.sin(Math.min(1,m.tir)*PI)*2.6*(m.tir<.9?1:.5)):m.tir*SUR.H;
+// Taşıyan alay sur dibine varınca merdivenler kalkar; koçbaşı kapıyı döver
+function merStep(t){const Y=SUR;
+  for(const e of Y.mrd){const u=e.u;if(!u||e.acik||e.hp<=0)continue;if(!fighting(u)){if(!u.alive||u.gone||u.rout)e.u=null;continue}
+    const s=Math.sin(u.yaw),c=Math.cos(u.yaw);e.x=u.cx+c*e.o*3;e.z=u.cz-s*e.o*3;e.yaw=u.yaw}
+  for(const u of S.units){if(!u.mrd||!fighting(u)||surS(u.cz)>-1.5&&u.mrd<1)continue;
+    if(S.step%6)continue;let n=0,X=0;for(const m of u.men)if(m.alive&&!m.gone&&Math.abs(m.x)>ASLAN+1&&surS(m.z)>-6&&surS(m.z)<-1.4){n++;X+=m.x}
+    if(n<8){u.kur=Math.max(0,u.kur-DT*3);continue}u.kur+=DT*6;if(u.kur<3.5)continue;
+    const x=bosYer(X/n);u.mrd=0;Y.mer.push({x,L:3.4,n:0,hp:1,son:t});let i=-1;for(const e of Y.mrd)if(e.u===u){e.u=null;e.acik=true;e.x=x+(i++)*2.2;e.z=surZ(-1.5);e.yaw=Y.sd>0?PI:0;e.mer=Y.mer[Y.mer.length-1]}
+    log(who(u)+': merdivenler dayandı','y');ev('kaya',{x,z:surZ(-2)})}
+  if(S.step%30===0)for(const L of Y.mer){if(L.hp<=0)continue;L.n=0;for(const m of S.men)if(m.tir>0&&m.alive&&m.mer===L)L.n++;
+    let sav=0,sal=0;for(const m of S.men)if(m.alive&&!m.gone&&!m.tir&&Math.abs(m.x-L.x)<6&&surS(m.z)>-1.5&&surS(m.z)<4.5)m.u.team===Y.D?m.u.rout||sav++:sal++;
+    if(sav>=6&&sal<3&&t>L.son+7&&rnd()<.07){L.hp=0;for(const e of Y.mrd)if(e.mer===L)e.hp=0;for(const m of S.men)if(m.mer===L&&m.tir>0){if(rnd()<.55)hurt(m,Y.nisan);m.tir=0;m.mer=null;m.z=surZ(-2.4)}log('Merdivenler devrildi!',Y.D?'r':'g');ev('kaya',{x:L.x,z:surZ(-2)})}}
+  const k=Y.koc;if(k&&k.hp>0){let u=k.u;if(u&&!fighting(u))u=k.u=null;
+    if(!u&&S.step%15===0&&Y.kapi.hp>0)for(const v of S.units)if(ciktan(v)&&fighting(v)&&v.eng<.05&&Math.hypot(v.cx-k.x,v.cz-k.z)<10){k.u=v;break}
+    if(u){const s=surS(u.cz),d=Math.abs(u.cx)<9&&s>-15?1:0,X=d?0:u.cx,Z=d?surZ(-5.2):u.cz+Math.cos(u.yaw)*(derinlik(u)/2+2.4),q=Math.hypot(X-k.x,Z-k.z),v=Math.min(q,3.4*DT);if(q>.02&&(surS(Z)<-4.5||surS(k.z)>0)){k.x+=(X-k.x)/q*v;k.z+=(Z-k.z)/q*v}k.yaw=d?(Y.sd>0?0:PI):u.yaw;
+      if(Y.kapi.hp>0&&!Y.kapi.acik&&Math.abs(k.x)<1&&surS(k.z)>-6.2){k.t-=DT;if(k.t<=0){k.t=2.4;kapiVur(Y.kapi,58);ev('kaya',{x:0,z:Y.kapi.z});for(let i=0;i<3;i++)puff(rr(-1,1),surZ(-1.6),1.2,.3,1)}}}}}
 function gecitler(){const a=SUR.gedik.map(p=>({x:p.x,L:GG,g:1}));if(kapiAcik())a.push({x:0,L:KG,g:0});return a}
 function kapiAc(t){const k=SUR.kapi;if(t!==SUR.D||k.hp<=0)return false;if(k.acik&&S.men.some(m=>m.alive&&!m.gone&&Math.abs(m.x)<5&&Math.abs(surS(m.z)+1)<2.5)){log('Kapı ağzı dolu, kapanmıyor','y');return false}k.acik=!k.acik;log(k.acik?'Kapı açıldı: herkes geçebilir':'Kapı kapandı','y');ev('kaya',{x:k.x,z:k.z});return true}
+// Kuşatma gereci: koçbaşı en kalabalık alaya, merdivenler ötekilere
+function gerecVer(q){const a=S.units.filter(u=>ciktan(u)&&isInf(u)&&!u.wait).sort((p,r)=>r.n0-p.n0||p.id-r.id),yon=SUR.sd>0?0:PI;
+  if(q.kocbasi&&a.length){const u=a.shift(),e={tur:'koc',team:1-SUR.D,x:u.cx,z:u.cz+Math.cos(yon)*8,y:0,yaw:yon,hp:1,hp0:1,r:2,h:3,u,t:1};SUR.koc=e;S.esya.push(e)}
+  for(const u of a.filter(u=>!sizar(u)).slice(0,clamp(q.merdiven??0,0,3))){u.mrd=1;for(const o of[-1,0,1]){const e={tur:'mrd',team:1-SUR.D,x:u.cx+o*3,z:u.cz,y:0,yaw:yon,hp:1,hp0:1,r:1,h:1,u,o,acik:false};SUR.mrd.push(e);S.esya.push(e)}}}
 // Okçular sur üstünde başlar; ötekiler kapının ardında
 function surDiz(){const ok=S.units.filter(u=>u.team===SUR.D&&u.type==='okcu'&&!u.wait).slice(0,4);
   ok.forEach((u,i)=>{const f=Math.ceil(u.alive/2),w=f*u.k.sx,y=i%2?1:-1;u.files=f;reslot(u);yerKoy(u,y*Math.min(FX-4-w/2,ASLAN+2+w/2+(i>>1)*(w+3)),surZ(.6),SUR.sd>0?PI:0)})
-  for(const u of S.units)if(u.team===SUR.D&&surS(u.z)<22&&!ok.includes(u)||u.team!==SUR.D&&surS(u.z)>-20)yerKoy(u,u.x,surZ(u.team===SUR.D?26:-40),u.yaw)}
+  for(const u of S.units)if(u.team===SUR.D&&surS(u.z)<22&&!ok.includes(u)||u.team!==SUR.D&&surS(u.z)>-20)yerKoy(u,u.x,surZ(u.team===SUR.D?26:-40),u.yaw);gerecVer(mekL('kusatma')[0])}
 // Aralarında sur, kapı kanadı ya da kapı var mı (yakın dövüş için)
 function surArada(x,z,X,Z){const a=surS(z),b=surS(Z);if((a<-1.5)!==(b<-1.5)){if(!gecitler().some(p=>Math.abs(x-p.x)<p.L+.8&&Math.abs(X-p.x)<p.L+.8))return true}
   return Math.min(a,b)<14&&Math.max(a,b)>-1.5&&(Math.abs(x)<5)!==(Math.abs(X)<5)&&Math.min(a,b)<11}
 // Sura göre yol: geçilecek yerin başı
-function surYol(x,z,tx,tz,team){const a=surS(z),b=surS(tz),ax=Math.abs(x),ic=a>=-1.5;
+function surYol(x,z,tx,tz,u){const a=surS(z),b=surS(tz),ax=Math.abs(x),ic=a>=-1.5,team=u?u.team:SUR.D;
   if(ic&&ax<5&&a<13&&b>=-1.5&&!(Math.abs(tx)<5&&b<13))return[clamp(x,-3.5,3.5),surZ(16)];
   if(ic===b>=-1.5){if(!ic||a>13&&b>13)return null;
     if(a<=13&&ax>=5&&Math.abs(tx)<5&&b<13)return[Math.sign(x)*ASLAN,surZ(17)];
     return Math.sign(x)!==Math.sign(tx)&&(a<13&&ax>=5||b<13&&Math.abs(tx)>=5)&&Math.min(a,b)<13?a<13?[x,surZ(17)]:Math.abs(tx-x)>6&&a<17.5&&Math.sign(x)!==Math.sign(tx)?[tx,surZ(18)]:null:null}
   let g=null,bd=1e9;for(const p of gecitler()){const d=Math.abs(x-p.x)+Math.abs(tx-p.x)+(p.g?6:0);if(d<bd){bd=d;g=p}}
+  if(ciktan(u)&&(SUR.mer.length||u.mrd||sizar(u))){let m=null;for(const L of SUR.mer)if(L.hp>0){const d=Math.abs(x-L.x)+Math.abs(tx-L.x)+14+L.n*1.5;if(d<bd){bd=d;m=L}}
+    if(!ic&&!m&&(sizar(u)||u.mrd)&&bd>30){const X=bosYer(tx);return[Math.abs(x-X)<12?bosYer(x):X,surZ(sizar(u)?-1.2:-1.9)]}
+    if(m){const X=clamp(x,m.x-2.6,m.x+2.6);return Math.abs(x-m.x)<m.L-.3?[X,surZ(ic?-4:0)]:[X,surZ(ic?clamp(a,0,3):a>-4.4?-5:-4)]}}
   if(!g)return ic?[clamp(x,-14,14),surZ(18)]:team===SUR.D?[clamp(x,-4,4),surZ(-4)]:[clamp(x,-3.8,3.8),surZ(-1.9)];
   const d=Math.abs(x-g.x),X=clamp(x,g.x-g.L+1.2,g.x+g.L-1.2);
   if(!ic)return d<g.L-.5?[X,surZ(g.g?6:16)]:[X,surZ(a>-5?-6:-4.5)];
@@ -133,12 +169,12 @@ function surYuru(m,u,mo,so){const s0=surS(m.z),ax=Math.abs(m.x);let c=99;
   if(c<99){const v=Math.hypot(m.vx,m.vz);if(v>c){m.vx*=c/v;m.vz*=c/v}}
   let x=m.x+m.vx*DT,z=m.z+m.vz*DT;const s1=surS(z);
   if(s1>-1.5&&s1<13&&s0<13&&((Math.abs(x)<5)!==(ax<5)||Math.abs(x)<ASLAN&&ax>=ASLAN))x=m.x; // kapı kulelerinin yan yüzü
-  if((s0<-1.5)!==(s1<-1.5)){const g=Math.abs(x)<4.8?kapiAcik():!!gedikMi(x);if(!g)z=surZ(s0<-1.5?Math.min(s0,-1.55):Math.max(s0,-1.45))}
+  if((s0<-1.5)!==(s1<-1.5)){const g=Math.abs(x)<4.8?kapiAcik():!!gedikMi(x);if(!g&&surCik(m,u,x,s0>=-1.5))return;if(!g)z=surZ(s0<-1.5?Math.min(s0,-1.55):Math.max(s0,-1.45))}
   if(s0>=13&&s1<13&&Math.abs(x)>=5&&Math.abs(x)<ASLAN)z=m.z;
   m.x=x;m.z=z;
   // kapıya yüklenen: kuşatanın yaya askeri ve canavarı
-  const k=SUR.kapi;if(u.team!==SUR.D&&!u.rout&&k.hp>0&&!k.acik&&ax<6&&s0<-1.4&&s0>(so?-5:-3.4)&&!m.tg&&u.type!=='okcu'){kapiVur(k,DT*(so?20:u.huge?4:mo?.4:1));m.hit=true;if(rnd()<.5*DT)spark(m.x,1.4,m.z)}}
-function surStep(t){const Y=SUR,k=Y.kapi,D=Y.D;
+  const k=SUR.kapi;if(u.team!==SUR.D&&!u.rout&&k.hp>0&&!k.acik&&ax<5.4&&s0<-1.4&&s0>(so?-5:-3.4)&&!m.tg&&u.type!=='okcu'){kapiVur(k,DT*(so?20:u.huge?4:mo?.4:1));m.hit=true;if(rnd()<.5*DT)spark(m.x,1.4,m.z)}}
+function surStep(t){const Y=SUR,k=Y.kapi,D=Y.D;if(Y.mrd.length||Y.koc)merStep(t);
   if(S.step%10===0){ // meydan sayacı: yalnız kuşatan varken işler, savunan gelince durur
     const M=Y.meydan;let sal=0,sav=0;for(const m of S.men)if(m.alive&&!m.gone&&!m.u.rout&&m.u.air<.3&&(m.x-M.x)**2+(m.z-M.z)**2<(M.r+3)**2)m.u.team===D?sav+=m.u.solo?12:1:m.u.solo||(sal+=1);
     M.sal=sal;M.sav=sav;if(sal>=15&&sav<8){if(!M.say)log(D?'Meydan elimizde, tut!':'Meydan düşüyor!',D?'g':'r');M.say+=DT*10}else if(sal<15)M.say=Math.max(0,M.say-DT*20);
@@ -151,7 +187,7 @@ function surStep(t){const Y=SUR,k=Y.kapi,D=Y.D;
     if(!b)continue;const y0=Y.H+7;for(let i=0;i<3;i++){const o=b.men[rnd()*b.men.length|0];if(!o.alive||o.gone)continue;const d=Math.hypot(o.x-e.x,o.z-e.z),T=clamp(d/40,.6,2),tx=o.x+o.vx*T*.8+rr(-1.4,1.4),tz=o.z+o.vz*T*.8+rr(-1.4,1.4),y1=height(tx,tz)+.8+b.air*FLY;S.arrows.push({x:e.x,y:y0,z:surZ(-2),vx:(tx-e.x)/T,vz:(tz-surZ(-2))/T,vy:(y1-y0)/T+4.9*T,fire:Y.fac==='ejder',u:Y.nisan,t:0})}}
   // kapının kendi silahı
   if(k.hp>0&&t>Y.yagT){const l=S.men.filter(m=>m.alive&&!m.gone&&m.u.team!==D&&m.u.air<.3&&Math.abs(m.x)<6&&surS(m.z)<-1&&surS(m.z)>-7);
-    if(l.length>=6||l.some(m=>m.u.solo)){Y.yagT=t+(Y.yag?9:15);let c=Y.yag?9:4;for(const m of l){if(m.u.solo){for(let i=0;i<(Y.yag?9:5);i++)if(m.alive)hurt(m,Y.nisan)}else if(c-->0)hurt(m,Y.nisan);m.u.morale-=.06/Math.max(1,l.length)}
+    if(l.length>=6||l.some(m=>m.u.solo)){Y.yagT=t+(Y.yag?9:15);if(Y.koc&&Y.koc.hp>0&&Math.abs(Y.koc.x)<4&&surS(Y.koc.z)>-9&&rnd()<(Y.yag?.3:.15)){Y.koc.hp=0;Y.koc.u=null;log('Koçbaşı tutuştu!',D?'r':'g')}let c=Y.yag?9:4;for(const m of l){if(m.u.solo){for(let i=0;i<(Y.yag?9:5);i++)if(m.alive)hurt(m,Y.nisan)}else if(c-->0)hurt(m,Y.nisan);m.u.morale-=.06/Math.max(1,l.length)}
       for(let i=0;i<14;i++)flame(rr(-4,4),Y.H*.9,surZ(-2),rr(-1,1),-Y.sd*rr(1,3),1.3);ev('alev',{u:l[0].u});log(KAPI_SILAH[Y.fac]||'Kapının üstünden kaynar yağ döküldü',D?'r':'g')}}}
 // --- Irmak
 function irmKur(){const q=mekL('irmak')[0],g=q.gecit||[{x:0}];
@@ -650,7 +686,7 @@ function unitStep(u,t){if(!u.alive||u.gone||u.pauseT>t){u.eng=0;return}
   u.vel+=clamp(want-u.vel,-7*DT,(mounted(u)||u.solo?5:4)*DT);
   if(ENG){u.yol=null;if(mounted(u)&&!u.solo&&u.air<.3&&o&&!u.ranged&&d>1&&(u.yol=gecit(u.x,u.z,u.x+dx,u.z+dz))){dx=u.yol[0]-u.x;dz=u.yol[1]-u.z;d=Math.hypot(dx,dz)||1;if(u.eng<.05)want=o.run?k.run:k.walk;turn(u,Math.atan2(dx,dz),2);u.vel+=clamp(want-u.vel,-7*DT,5*DT)}}
   if((SUR||SUG&&suEt(u))&&u.air<.3){if(!ENG)u.yol=null;
-    if(!u.yol&&o&&!u.ranged&&d>1&&want>0&&(u.yol=yolBul(u.x,u.z,u.x+dx,u.z+dz,u.team))){dx=u.yol[0]-u.x;dz=u.yol[1]-u.z;d=Math.hypot(dx,dz)||1;if(u.eng<.05){turn(u,Math.atan2(dx,dz),1.6);want=(o.run?k.run:k.walk)*clamp(1.7-u.cohesion/slack,.4,1);u.vel+=clamp(want-u.vel,-7*DT,5*DT)}}
+    if(!u.yol&&o&&!u.ranged&&d>1&&want>0&&(u.yol=yolBul(u.x,u.z,u.x+dx,u.z+dz,u))){dx=u.yol[0]-u.x;dz=u.yol[1]-u.z;d=Math.hypot(dx,dz)||1;if(u.eng<.05){turn(u,Math.atan2(dx,dz),1.6);want=(o.run?k.run:k.walk)*clamp(1.7-u.cohesion/slack,.4,1);u.vel+=clamp(want-u.vel,-7*DT,5*DT)}}
     if(u.su>.1)u.vel=Math.min(u.vel,(u.big||u.solo?4.4:3)*(1-.55*u.su))}
   if(d>.01){const q=Math.min(d,u.vel*DT);u.x+=dx/d*q;u.z+=dz/d*q}else u.vel*=.8;
   if(u.eng>.12&&!u.forced&&!(u.siper&&!u.order)){const f=.5*DT;u.x+=(u.cx-u.x)*f;u.z+=(u.cz-u.z)*f}
@@ -690,6 +726,7 @@ function trample(m,X,Z,s,c,t){
 function manStep(m,i,t){const u=m.u;if(m.gone)return;const mo=mounted(u),k=u.kk||u.k,K=u.k,so=u.solo;
   if(!m.alive){if(m.riseT&&t>m.riseT&&u.alive&&!u.gone&&!S.over){m.risen=1;stand(m);glow(m.x,height(m.x,m.z)+.5,m.z,PWC.iskelet,.5);return}if(m.dead<1||m.vx||m.vz){m.dead=Math.min(1,m.dead+DT*2.4);m.x+=m.vx*DT;m.z+=m.vz*DT;m.vx*=.88;m.vz*=.88;if(Math.abs(m.vx)+Math.abs(m.vz)<.02)m.vx=m.vz=0}return}
   if(u.pauseT>t){m.sp=m.vx=m.vz=0;return}
+  if(m.tir>0){if(SUR){tirmanStep(m,u,t);return}m.tir=0}
   const X=gx(m.x),Z=gx(m.z),men=S.men;let px=0,pz=0;
   // itişme (3x3 göz)
   if(so&&u.lord&&u.dive)return;const my=K.rad,air=u.air>.3;if(m.rise>0)m.rise-=DT;
@@ -710,12 +747,12 @@ function manStep(m,i,t){const u=m.u;if(m.gone)return;const mo=mounted(u),k=u.kk|
     if(m.sp>2)trample(m,X,Z,s,c,t)}
   else if(u.rout){const dir=u.team?1:-1,a=(m.seed-.5)*1.2,v=(mo?9:4.5)*(.85+m.jx);tx=Math.sin(a)*v;tz=Math.cos(a)*v*dir;if(Math.abs(m.x)>FX)tx=-Math.sign(m.x)*2;
     if(dolan){const w=gecit(m.x,m.z,m.x,dir*110);if(w){const a=w[0]-m.x,b=w[1]-m.z,l=Math.hypot(a,b)||1;tx=a/l*v;tz=b/l*v}}
-    if(kiyi){const w=yolBul(m.x,m.z,m.x,dir*110,u.team);if(w){const a=w[0]-m.x,b=w[1]-m.z,l=Math.hypot(a,b)||1;tx=a/l*v;tz=b/l*v}}
+    if(kiyi){const w=yolBul(m.x,m.z,m.x,dir*110,u);if(w){const a=w[0]-m.x,b=w[1]-m.z,l=Math.hypot(a,b)||1;tx=a/l*v;tz=b/l*v}}
     if(m.z>FZ1+22||m.z<FZ0-22){m.gone=true;u.alive--;return}}
   else{
     const reach=K.reach+(g?g.u.k.rad-.5:0);
     if(g&&(!u.ranged||u.counter)&&!u.forced&&!(u.type==='okcu'&&bd>3)){const dx=g.x-m.x,dz=g.z-m.z;yaw=Math.atan2(dx,dz);const v=mo?(m.sp>5?m.sp:3.6):bd>reach?Math.max(3,Math.min(u.vel+1,k.run)):0;tx=dx/(bd||1)*v;tz=dz/(bd||1)*v}
-    else{let[sx,sz]=slotPos(u,m.slot);if(dolan){const w=gecit(m.x,m.z,sx,sz);if(w)[sx,sz]=w}if(kiyi){const w=yolBul(m.x,m.z,sx,sz,u.team);if(w)[sx,sz]=w}const ex=sx+m.jx-m.x,ez=sz+m.jz-m.z;m.err=Math.hypot(ex,ez);
+    else{let[sx,sz]=slotPos(u,m.slot);if(dolan){const w=gecit(m.x,m.z,sx,sz);if(w)[sx,sz]=w}if(kiyi){const w=yolBul(m.x,m.z,sx,sz,u);if(w)[sx,sz]=w}const ex=sx+m.jx-m.x,ez=sz+m.jz-m.z;m.err=Math.hypot(ex,ez);
       let q=mo||so?1.3:1.9;tx=ex*q;tz=ez*q;const lim=Math.max(u.order&&!u.order.run?k.walk*1.7:k.run*.95,u.vel*1.25),l=Math.hypot(tx,tz);if(l>lim){tx*=lim/l;tz*=lim/l}
       const o=u.order;if(o&&u.vel>.1&&u.ranged&&!u.counter&&o.type==='attack'){tx+=u.wx*u.vel;tz+=u.wz*u.vel}
       else if(u.yol&&u.vel>.1){const a=u.yol[0]-u.x,b=u.yol[1]-u.z,l=Math.hypot(a,b)||1;tx+=a/l*u.vel;tz+=b/l*u.vel}
@@ -784,12 +821,15 @@ function surAi(side,t,me,live,near,dist){
     if(!Y.kapi.acik&&Y.kapi.hp>0&&S.left&&S.left[1-side]<.25&&S.left[side]>.5&&!st.huruc){st.huruc=true;kapiAc(side)}
     if(st.huruc)for(const u of ser)if(!u.target&&u.type!=='okcu'&&u.eng<.05)orderAttack(u,near(u,live)[0])
   }else{
+    const cik=yaya.filter(u=>(u.mrd||sizar(u))&&!st.yuk),mv=SUR.mer.some(L=>L.hp>0);
     const topcu=ser.some(u=>u.gun&&u.ammo&&!u.gun.abandoned),ic=live.filter(icte);
-    const hazir=G.length>0&&(!topcu||G.length>1||t>150);if(hazir&&!st.yuk){st.yuk=t}
+    if(mv)for(const L of SUR.mer)if(L.hp>0&&!G.length)G.push({x:L.x,L:3,m:1});const hazir=G.length>0&&(G[0].m||!topcu||G.length>1||t>150);if(hazir&&!st.yuk){st.yuk=t}
     yaya.sort((a,b)=>b.n0*b.A-a.n0*a.A).forEach((u,i)=>{
       if(u.fly){const o=live.filter(e=>e.type==='okcu'&&!e.gun&&e.eng<.2),h=o.length?o:ic.length?ic:live;if(u.eng<.05&&(!u.target||!fighting(u.target))&&(t>25||st.yuk))orderAttack(u,near(u,h)[0]);return}
       if(u.eng>.08&&!(Y.kapi.hp>0&&surS(u.cz)<-1))return;
-      if(!st.yuk){const on=u.solo||(st.on=[...(st.on||[]).filter(q=>yaya.includes(q)),...yaya.filter(q=>!q.solo&&!q.fly&&!(st.on||[]).includes(q))].slice(0,2)).includes(u);
+      if(SUR.koc&&SUR.koc.hp>0&&SUR.koc.u===u&&SUR.kapi.hp>0){if(t>12&&!st.yuk&&(!u.order||u.order.type!=='move'))orderMove(u,0,surZ(-8.2-derinlik(u)/2),yon,0,true);if(!st.yuk||t<st.yuk+20)return}
+      if((u.mrd||sizar(u))&&surS(u.cz)<-1.4){if(t>12&&(!u.order||u.order.type!=='move'||surS(u.order.z)<10)){st.mx??={};const n=st.mx[u.id]??=Object.keys(st.mx).length,X=bosYer([-26,27,-48,49][n%4]);orderMove(u,X,surZ(24),yon,0,true)}return}
+      if(!st.yuk){const on=u.solo||(st.on=[...(st.on||[]).filter(q=>yaya.includes(q)),...yaya.filter(q=>!q.solo&&!q.fly&&!(st.on||[]).includes(q)).sort((a,b)=>(SUR.koc&&SUR.koc.u===b)-(SUR.koc&&SUR.koc.u===a))].slice(0,2)).includes(u);
         if(on&&t>14)git(u,0,surZ(20),true);else git(u,clamp(u.x,-70,70),surZ(-46),false);return}
       const g=G[(i+(st.yuk|0))%G.length],icim=surS(u.cz)>5;
       if(!icim&&u.order&&u.order.type==='move'&&surS(u.order.z)>10)return;
@@ -797,12 +837,12 @@ function surAi(side,t,me,live,near,dist){
       const[e,d]=ic.length?near(u,ic):[null,1e9];if(e&&d<(M.say>1?14:40)){if(u.target!==e)orderAttack(u,e)}else git(u,M.x+(i%3-1)*6,M.z,true)});
     for(const u of ser)if(u.big&&!u.solo){if(u.ranged){if(!u.target)orderAttack(u,near(u,live)[0]);continue}
       if(u.fly){const o=live.filter(e=>e.type==='okcu'&&e.eng<.3);if((!u.target||!fighting(u.target))&&u.eng<.05&&t>25)orderAttack(u,near(u,o.length?o:live)[0]);continue}
-      if(!st.yuk||t<st.yuk+14)continue;if(surS(u.cz)<5){if(!u.order)orderMove(u,G[u.id%G.length].x,surZ(26),yon,0,true)}else{const[e,d]=ic.length?near(u,ic):[null,1e9];if(u.eng<.05){if(e&&d<60){if(u.target!==e)orderAttack(u,e)}else git(u,M.x,M.z,true)}}}
+      if(!st.yuk||t<st.yuk+14||!gecitler().length)continue;if(surS(u.cz)<5){if(!u.order)orderMove(u,gecitler()[0].x,surZ(26),yon,0,true)}else{const[e,d]=ic.length?near(u,ic):[null,1e9];if(u.eng<.05){if(e&&d<60){if(u.target!==e)orderAttack(u,e)}else git(u,M.x,M.z,true)}}}
       else if(u.type==='okcu'&&!u.gun){const o=live.filter(e=>e.type==='okcu'&&e.ust),[e,d]=near(u,o.length?o:live);if(u.ammo<=0){if(st.yuk&&!u.order)orderMove(u,G[0].x,surZ(24),yon,0,true)}else if(u.eng<.05&&(d>u.range*.85||!o.length&&st.yuk&&t>st.yuk+20&&surS(u.cz)<-30)&&!u.order){if(d>u.range*.85){const q=Math.min(18,d-u.range*.75)/d;orderMove(u,u.x+(e.x-u.x)*q,Math.sign(1)*(u.z+(e.z-u.z)*q),yon,0,false)}else if(st.yuk)orderMove(u,G[0].x,surZ(20),yon,0,true)}}}
   if(L&&fighting(L)&&!L.dive){const kav=ser.some(u=>u!==L&&u.eng>.06);
     if(L.men[0].hp/L.hp0<.35){if(!L.order)git(L,side===Y.D?M.x:0,side===Y.D?M.z+Y.sd*8:surZ(-60),true)}
     else if(side===Y.D){const ici=live.filter(icte),[e,d]=ici.length?near(L,ici):[null,1e9];if(e&&d<34&&L.eng<.05){if(L.target!==e)orderAttack(L,e)}else if(!L.order&&L.eng<.05)git(L,0,surZ(st.cek?44:32),false)}
-    else if(st.yuk&&t>st.yuk+18){if(surS(L.cz)<5&&!L.fly){if(!L.order)orderMove(L,G[0].x,surZ(22),yon,0,true)}else{const[e,d]=near(L,live.filter(icte).length?live.filter(icte):live);if(L.eng<.05&&d<40){if(L.target!==e)orderAttack(L,e)}}}
+    else if(st.yuk&&t>st.yuk+18&&gecitler().length){if(surS(L.cz)<5&&!L.fly){if(!L.order)orderMove(L,gecitler()[0].x,surZ(22),yon,0,true)}else{const[e,d]=near(L,live.filter(icte).length?live.filter(icte):live);if(L.eng<.05&&d<40){if(L.target!==e)orderAttack(L,e)}}}
     aiPower(side,L,live,me,kav)}}
 function aiStep(t,side=BLU){const me=side?S.blues:S.reds,en=(side?S.reds:S.blues).filter(e=>e.alive&&!e.gone),live=en.filter(fighting),dir=side?-1:1;if(!live.length)return;
   for(const u of me)if(u.type==='canavar'&&canHazir(u))canKullan(u,BEC[u.fac].tur==='pike'||BEC[u.fac].tur==='hucum'?20:14);

@@ -102,6 +102,7 @@ function degerHtml(u){
  if(u.type==='okcu'||u.bow)li(`Menzil ${Math.round(u.range)} m · ${u.gun?'gülle':'ok'} ${u.ammo}`+(u.gun&&u.gun.min?` · en yakın ${u.gun.min} m`:''));
  if(u.gun)li(`${u.gun.pieces.length} silah, ${u.gun.high?13:9} sn doldurma. Durunca 3 sn'de kurulur, dostu da vurur`);
  // o andaki etkiler
+ if(SUR){if(u.ust&&u.team===SUR.D)li('Surun üstünde: oklar üçte bir isabet eder','iyi');if(u.mrd)li('Merdiven taşıyor: sura yürüt, dayayıp çıkar');if(SUR.koc&&SUR.koc.u===u)li('Koçbaşı taşıyor: kapıya yürüt');const z=sizar(u);if(z)li(z===1?'Sura merdivensiz tırmanır':'Surun altından geçer')}
  if(TEP.length&&u.air<.3&&fighting(u)){if(u.dty>2)li('Yüksekte: sert vurur, morali sağlam, oku uzağa gider','iyi');else if(u.dty<-2)li('Düşman yüksekte: vuruşu ve morali zayıf','kotu');if(u.vel>.5&&u.egim>.08)li('Yokuş yukarı: yavaş','kotu');else if(u.vel>.5&&u.egim<-.08)li('Yokuş aşağı: hızlı','iyi')}
  if(u.su>.15)li('Suda: yavaş ve savunmasız','kotu');
  if(u.siper&&u.siper.taraf===u.team)li(u.siper.araba?'Arabalar önden koruyor':'Siper önden koruyor','iyi');

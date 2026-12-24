@@ -121,6 +121,13 @@ function kapiMesh(hal){const o=mb(),b=B.rleg,H=SUR.H,T=M.stone,box=(p,s,m=T)=>o.
   for(const s of[-1,1]){if(hal){box([s*4.75,2.2,-.4],[.3,4.3,4.7],M.wood);for(const y of[.9,2.2,3.5])box([s*4.57,y,-.4],[.08,.22,4.7],M.steel)}
     else{box([s*2.5,2.2,2.05],[4.94,4.4,.34],M.wood);for(const y of[.8,2.1,3.4])box([s*2.5,y,2.27],[4.8,.26,.1],M.steel);for(let i=0;i<4;i++)box([s*(.7+i*1.2),2.2,2.25],[.08,4.2,.05],M.leather)}}
   if(!hal)box([0,2.1,1.7],[8.4,.34,.3],M.wood);return o.v}
+// Merdiven (hal 0: omuzda, 1: surda, 2: devrik) ve koçbaşı
+function merdMesh(hal){const o=mb(),b=B.rleg,H=SUR.H+.9,W=M.wood,p=hal===1?(t,x)=>[x,t*H,2.7*(1-t)+.1]:hal?(t,x)=>[x+t*1.5,.12,1+t*H]:(t,x)=>[x,1.45,(t-.5)*H];
+  for(const s of[-.42,.42])o.limb(p(0,s),p(1,s),.085,.075,5,b,W);for(let i=1;i<10;i++)o.limb(p(i/10,-.42),p(i/10,.42),.05,.05,4,b,W);return o.v}
+function kocMesh(yanik){const o=mb(),b=B.rleg,W=yanik?M.leather:M.wood,D=M.leather,box=(p,s,m=W)=>o.box(p,s,b,m);
+  for(const x of[-1.35,1.35])for(const z of[-1.9,1.9]){o.limb([x-.1,.6,z],[x+.1,.6,z],.6,.6,9,b,D);box([x*.92,1.7,z],[.2,2.4,.2])}
+  box([-1.25,.75,0],[.22,.22,5]);box([1.25,.75,0],[.22,.22,5]);o.limb([0,1.45,-2.7],[0,1.45,3.1],.34,.34,9,b,W);o.limb([0,1.45,3],[0,1.45,3.7],.4,.2,8,b,M.steel);for(const z of[-1.5,1.5])o.limb([0,1.5,z],[0,2.9,z],.05,.05,4,b,D);
+  if(!yanik)for(const s of[-1,1]){o.quad([s*1.75,2.5,-2.7],[s*1.75,2.5,2.7],[0,3.6,2.7],[0,3.6,-2.7],b,D);o.quad([0,3.6,-2.7],[0,3.6,2.7],[s*1.75,2.5,2.7],[s*1.75,2.5,-2.7],b,D)}return o.v}
 function kuleMesh(){const o=mb(),b=B.rleg,H=SUR.H+4.4,T=M.stone;o.limb([0,0,4.6],[0,H,4.6],3.5,3.1,12,b,T);o.limb([0,H,4.6],[0,H+.7,4.6],3.7,3.7,12,b,T);
   for(let i=0;i<9;i++){const a=i*.698;o.box([Math.sin(a)*3.25,H+1.2,4.6+Math.cos(a)*3.25],[.95,1.1,.95],b,T)}for(let i=0;i<5;i++){const a=(i-2)*.7;o.box([Math.sin(a)*3.32,H-2,4.6+Math.cos(a)*3.32],[.2,1.1,.2],b,M.leather)}
   o.limb([0,H+.6,4.6],[0,H+5.4,4.6],.1,.06,5,b,M.wood);for(const k of[.02,-.02])o.quad([0,H+5.2,4.6+k],[2.1,H+4.8,4.7+k],[1.9,H+3.8,4.7+k],[0,H+3.9,4.6+k],b,M.flag);return o.v}
