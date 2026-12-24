@@ -70,7 +70,9 @@ function newBattle(spec){seedRng(spec.seed||7);SEA=spec.scene==='kiyi';VAL=spec.
   for(const q of mekL('safDegis'))for(const u of S.units)if(!u.lord&&!u.swap&&mekKim(q,u)){u.swap=q;S.changes.push(u)}
   for(const q of mekL('urkme'))for(const u of S.units)if(!u.lord&&(u.big||u.type==='canavar')&&mekKim(q,u)){u.fear=q;u.pressure=0}
   teams();return S}
-function teams(){S.reds=S.units.filter(u=>!u.team);S.blues=S.units.filter(u=>u.team);S.size=[0,1].map(t=>S.units.filter(u=>u.team===t&&!u.wait).reduce((a,u)=>a+val(u),0))}
+function teams(){S.reds=S.units.filter(u=>!u.team);
+  if(S.reds.some(u=>u.origin))S.reds.sort((a,b)=>Number(!!a.lord)-Number(!!b.lord));
+  S.blues=S.units.filter(u=>u.team);S.size=[0,1].map(t=>S.units.filter(u=>u.team===t&&!u.wait).reduce((a,u)=>a+val(u),0))}
 const val=u=>u.solo?60:u.n0;
 // Seçmeli mekanikler: spec.mek yoksa hepsi kapalıdır. mekL('top') her zaman dizi verir; mekKim: kayıt bu alayı kapsıyor mu
 const mekL=k=>{const m=S.spec.mek&&S.spec.mek[k];return !m?[]:m===true?[{}]:Array.isArray(m)?m:[m]};
@@ -134,15 +136,19 @@ const gx=x=>clamp((x/GC+GN/2)|0,2,GN-3);
 function shock(u){
   for(const e of S.units)if(e.team!==u.team&&fighting(e)&&Math.hypot(u.cx-e.cx,u.cz-e.cz)<35)e.morale=Math.max(0,e.morale-.22)}
 function enter(t,early=false){
-  for(const q of new Set(S.pending.map(u=>u.wait))){
-    const wave=S.pending.filter(u=>u.wait===q&&(early?u.team===1:t+1e-8>=(q.an??60)));
+  if(!early&&!S.pending.some(u=>t+1e-8>=(u.wait.an??60)))return;
+  for(const team of [0,1])for(const q of new Set(S.pending.filter(u=>u.team===team).map(u=>u.wait))){
+    const wave=S.pending.filter(u=>u.team===team&&u.wait===q&&(early?u.team===1:t+1e-8>=(q.an??60)));
     if(!wave.length)continue;
     const first=wave[0],yaw=q.yaw??(first.team?PI:0),s=Math.sin(yaw),c=Math.cos(yaw),x=q.x??0,z=q.z??(first.team?85:-98);
     const width=u=>u.files*u.k.sx+3;
-    let offset=-wave.reduce((a,u)=>a+width(u),0)/2;
+    const half=wave.reduce((a,u)=>a+width(u),0)/2,depth=Math.max(...wave.map(u=>Math.ceil(u.alive/u.files)*u.k.sz))/2;
+    const rx=Math.min(FX,Math.abs(c)*half+Math.abs(s)*depth),rz=Math.min((FZ1-FZ0)/2,Math.abs(s)*half+Math.abs(c)*depth);
+    const ox=clamp(x,-FX+rx,FX-rx),oz=clamp(z,FZ0+rz,FZ1-rz);
+    let offset=-half;
     for(const u of wave){
       const w=width(u)/2,d=Math.ceil(u.alive/u.files)*u.k.sz/2,dx=Math.abs(c)*w+Math.abs(s)*d,dz=Math.abs(s)*w+Math.abs(c)*d;
-      offset+=w;u.x=u.cx=u.pcx=clamp(x+c*offset,-FX+dx,FX-dx);u.z=u.cz=u.pcz=clamp(z-s*offset,FZ0+dz,FZ1-dz);offset+=w;
+      offset+=w;u.x=u.cx=u.pcx=clamp(ox+c*offset,-FX+dx,FX-dx);u.z=u.cz=u.pcz=clamp(oz-s*offset,FZ0+dz,FZ1-dz);offset+=w;
       u.wait=null;u.gone=false;u.yaw=yaw;u.ping={x,z,t,pusu:q.pusu};S.joined[u.team]=true;
       for(const m of u.men){const [a,b]=slotPos(u,m.slot);m.gone=false;m.x=m.px=a;m.z=m.pz=b;m.yaw=m.pyaw=yaw}
       orderMove(u,u.x+s*14,u.z+c*14,yaw,0,false);if(q.pusu)shock(u)}
@@ -155,7 +161,7 @@ function changeSide(t){
     for(const e of S.units){if(e.target===u&&e.team===u.team)halt(e);if(e.aim===u)e.aim=null}
     for(const m of S.men)if(m.u===u||m.tg&&m.tg.u===u){m.tg=null;m.hit=false;m.action=0;m.act=0}
     shock(u);teams();S.revision++;log(q.yazi||u.name+' saf değiştirdi',u.team?'r':'g')}
-  S.changes=S.changes.filter(u=>u.swap)}
+  if(S.changes.some(u=>!u.swap))S.changes=S.changes.filter(u=>u.swap)}
 function timedEnd(t){
   const q=S.end,baris=q.tur==='baris',side=q.taraf;
   const win=baris?S.left[0]*S.size[0]>=S.left[1]*S.size[1]:!!(side?S.blues:S.reds).some(fighting)===!side;
@@ -308,7 +314,7 @@ function arrowsStep(){const men=S.men;let w=0;
   S.arrows.length=w;for(const s of S.stuck)s.t+=DT;
   w=0;for(const p of S.parts){p.t+=DT;p.x+=p.vx*DT;p.y+=p.vy*DT;p.z+=p.vz*DT;if(p.k===1)p.vy-=9*DT;if(p.k===2){p.vx*=.94;p.vz*=.94}if(p.t<p.life)S.parts[w++]=p}S.parts.length=w}
 // Boştaki piyade yakına gelen düşmana kendiliğinden karşılık verir. H ile durdurulan birlik yerinde kalır
-function helpStep(){if(S.end&&S.end.tur==='dayan'&&!S.end.taraf)return;const R=S.lv.help;if(!R)return;for(const u of S.reds){if(!isInf(u)||!fighting(u)||u.order||u.hold||u.eng>.05)continue;let b=null,bd=R;for(const e of S.blues){if(!fighting(e)||mounted(e)&&u.type!=='mizrak')continue;const d=Math.hypot(e.cx-u.cx,e.cz-u.cz);if(d<bd){bd=d;b=e}}if(b)orderAttack(u,b)}}
+function helpStep(){if(S.pending.some(u=>!u.team)||S.end&&S.end.tur==='dayan'&&!S.end.taraf)return;const R=S.lv.help;if(!R)return;for(const u of S.reds){if(!isInf(u)||!fighting(u)||u.order||u.hold||u.eng>.05)continue;let b=null,bd=R;for(const e of S.blues){if(!fighting(e)||mounted(e)&&u.type!=='mizrak')continue;const d=Math.hypot(e.cx-u.cx,e.cz-u.cz);if(d<bd){bd=d;b=e}}if(b)orderAttack(u,b)}}
 // --- düşman komutanı (side: hangi ordu)
 function aiStep(t,side=BLU){const me=side?S.blues:S.reds,en=(side?S.reds:S.blues).filter(e=>e.alive&&!e.gone),live=en.filter(fighting),dir=side?-1:1;if(!live.length)return;
   const st=S.aiState[side]||(S.aiState[side]={go:false,flank:{}}),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),near=(u,f)=>{let b=null,bd=1e9;for(const e of f){const d=dist(u,e);if(d<bd){bd=d;b=e}}return[b,bd]};
@@ -331,6 +337,7 @@ function aiStep(t,side=BLU){const me=side?S.blues:S.reds,en=(side?S.reds:S.blues
   for(const u of me)if(u.type==='okcu'&&fighting(u)){const[e,d]=near(u,live);if(u.eng>.05)continue;if(u.ammo<=0){if(!u.target)orderAttack(u,e)}else if(d>u.range*.86&&!u.order){const q=Math.min(18,d-u.range*.78)/d;orderMove(u,u.x+(e.x-u.x)*q,u.z+(e.z-u.z)*q,Math.atan2(e.x-u.x,e.z-u.z),0,false)}}
   const clash=inf.some(u=>u.eng>.06);
   for(const u of me)if(u.big&&!u.solo&&fighting(u)){const threat=live.filter(mounted),[c,cd]=near(u,threat);
+    if(u.ping&&u.ping.pusu&&t-u.ping.t<4&&u.target)continue;
     if(c&&cd<42&&(!u.target||!u.target.big)&&u.eng<.05){orderAttack(u,c);continue}
     if(u.target&&u.order)continue;if(!clash&&t<55)continue;
     const pool=live.filter(e=>e.type==='okcu'),[e]=near(u,pool.length?pool:live.filter(q=>q.type!=='mizrak').length?live.filter(q=>q.type!=='mizrak'):live);
