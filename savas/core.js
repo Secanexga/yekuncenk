@@ -299,7 +299,7 @@ function fireGun(p,e,safe){
   if(safe&&!clearShot(u,x,z,tx,tz))return false;
   const len=Math.hypot(tx-x,tz-z)||1;
   S.gulleler.push({u,high,x,y,z,px:x,py:y,pz:z,x0:x,y0:y,z0:z,tx,tz,ty:height(tx,tz)+.25,
-    len,travel:0,speed:high?28:58,rise:high?Math.max(12,len*.27):len*.014,hit:new Set(),left:high?10:7});
+    len,travel:0,speed:high?28:58,rise:high?Math.max(12,len*.27):len*.014,hit:new Set(),kork:null,left:high?10:7});
   if(!high&&S.parts.length<960){
     for(let i=0;i<3;i++)flame(x,y,z,dx/d*4,dz/d*4,1.5);
     for(let i=0;i<5;i++)S.parts.push({k:4,x,y,z,vx:dx/d*2+rr(-1,1),vy:rr(.7,1.6),vz:dz/d*2+rr(-1,1),s:rr(1,2),a:.62,life:rr(1.2,2.3),t:0})}
@@ -307,7 +307,8 @@ function fireGun(p,e,safe){
 function gunStep(u){
   const g=u.gun;
   if(u.wait)return;
-  if(!fighting(u))g.abandoned=true;
+  // Mürettebat kaçarsa silah meydanda kalır, toparlanan alay yakın dövüşe katılır
+  if(!fighting(u)&&!g.abandoned){g.abandoned=true;u.ammo=0}
   if(g.abandoned){gunPose(u);return}
   const moving=u.vel>.12||u.order?.type==='move'||u.cohesion>4||u.eng>.01||u.pauseT>S.t;
   g.reload=Math.max(0,g.reload-DT);
@@ -346,7 +347,8 @@ function shellHits(a){
       a.hit.add(m);const by=v.team===a.u.team?null:a.u;
       const chance=(a.high?.85-.55*d2/(R*R):.9)*(v.big?.46:1)*v.b.def;
       if(rnd()>chance)continue;
-      a.left--;v.morale=Math.max(0,v.morale-(a.high?.052:.081));
+      // Gülle bir alayı bir kez sarsar, sonraki isabetleri az ekler: ilk yaylım kaçırmaz, üst üste gelenler kaçırır
+      a.left--;v.morale=Math.max(0,v.morale-(a.kork===v?.011:.075));a.kork=v;
       if(v.solo){const hits=Math.min(7,Math.ceil(v.hp0*.18));for(let i=0;i<hits&&m.alive;i++)hurt(m,by)}
       else{m.vx=(a.tx-a.x0)/a.len*6;m.vz=(a.tz-a.z0)/a.len*6;m.stun=S.t+.5;hurt(m,by)}}}
 function gunsStep(){
@@ -534,7 +536,7 @@ function aiStep(t,side=BLU){const me=side?S.blues:S.reds,en=(side?S.reds:S.blues
   if(S.toplar.length){
     const guns=me.filter(u=>u.gun&&fighting(u)&&!u.gun.abandoned&&u.ammo);
     hostile=live.filter(u=>u.gun&&!u.gun.abandoned&&u.ammo);
-    if(hostile.length||guns.length)st.go=true;
+    if((hostile.length||guns.length)&&S.spec.sides[side].bekle==null)st.go=true; // mevzide bekleyen taraf topu var diye hattını bırakmaz
     for(const u of guns)gunOrders(u,t,live,dir,near);
     if(guns.length&&inf.length>1&&(t<24||live.some(v=>v.big&&dist(guns[0],v)<38))){
       const u=guns[0],[threat,d]=near(u,live);
@@ -547,7 +549,7 @@ function aiStep(t,side=BLU){const me=side?S.blues:S.reds,en=(side?S.reds:S.blues
   const tut=()=>{for(const u of inf){if(u.target&&dist(u,u.target)>30)halt(u);if(!u.order&&u.eng<.05){const[e,d]=near(u,live);if(e&&d<20&&!(mounted(e)&&u.type!=='mizrak'))orderAttack(u,e)}}
     const L=S.lords[side];if(L&&fighting(L)&&!L.dive)aiPower(side,L,live,me,inf.some(u=>u.eng>.06))};
   if(S.end&&S.end.tur==='dayan'){
-    if(side===S.end.taraf){for(const u of me)if(!inf.includes(u)&&fighting(u)&&u.target&&dist(u,u.target)>12)halt(u);tut();return}
+    if(side===S.end.taraf){for(const u of me)if(!inf.includes(u)&&!(u.gun&&u.ammo)&&fighting(u)&&u.target&&dist(u,u.target)>12)halt(u);tut();return}
     st.go=true
   }else if(S.pending.some(u=>u.team===side)&&hurtBy<S.lv.hurt*2+60){tut();return} // çok kayıp verirse beklemeyi bırakır
   if(S.joined[side]){st.go=true;if(me.some(u=>u.ping&&t-u.ping.t<.5))return;for(const u of me)if(u.ping&&u.ping.pusu&&t-u.ping.t<4&&fighting(u)){

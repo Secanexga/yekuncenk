@@ -25,11 +25,12 @@ function silahTest(tur){
   for(let i=0;i<150;i++){c.step();for(const a of s.gulleler)peak=Math.max(peak,a.y)}
   T(tur+' yörünge',high?peak>15:peak>0&&peak<6);
   T(tur+' hasar',e.alive<e.n0&&e.morale<1&&u.kills>0);
+  T(tur+' tek yaylım alayı kaçırmaz',!e.rallied);
   T(tur+' doldurma',u.ammo===n-4&&u.gun.reload>0);
   const [walk,mobile]=batarya(tur),p=walk.toplar[0],z=p.z;c.orderMove(mobile,0,-28,0,0,true);adim(4,false);
   T(tur+' yürüyüş',!mobile.order.run&&mobile.vel<=1.56&&p.z>z&&mobile.gun.setup===0&&mobile.ammo===n);
   mobile.rout=true;mobile.routT=walk.t;const old=p.z;adim(5,false);
-  T(tur+' terk edildi',mobile.gun.abandoned&&p.z===old&&mobile.ammo===n);
+  T(tur+' terk edildi',mobile.gun.abandoned&&p.z===old&&mobile.ammo===0);
   const [s2,v,w]=batarya(tur);kaydir(w,0,-39);c.orderAttack(v,w);adim(4,false);
   T(tur+' yakın menzil',high?v.ammo===32:v.ammo<48);
   const [s3,a,b]=batarya(tur);c.orderAttack(a,b);a.eng=.85;adim(.5,false);
