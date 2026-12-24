@@ -206,6 +206,8 @@ ${FIG_BAS}vec3 SAC(float a){return a<.24?vec3(.018,.013,.012):a<.46?vec3(.045,.0
   else if(b==4||b==5){float c=b==4?uR2.y:-uR2.y;p.x=c+(p.x-c)*en;p.z*=en;}else if(b==30||b==31)p.xz*=en;
   else if(b==2||b==3||b==7||b==8){float c=p.x>0.?uR1.y:-uR1.y;p.x=c+(p.x-c)*mix(1.,en,.8);p.z*=mix(1.,en,.8);}else if(b==32||b==33)p.xz*=mix(1.,en,.6);
   if(b==1){if(kdn&&(m==41||m==44||m==45))m=49;else if(!kdn&&m==49)m=44;else if(aX.y<.5&&(m==41||m==44)){float y3=fract(iC.y*23.1+.17);m=y3<.5?m:y3<.75?85-m:45;}}}
+ // bu askerde olmayan parça (öteki saç, sakal, takı) burada biter
+ {float sd=iC.y,cs=floor(aX.y/100.+.001),va=aX.y-cs*100.,g=floor(va/10.+.01);if(cs>.5&&(cs<1.5)==kdn||va>.5&&abs(floor(fract(sd*(5.3+g*2.7)+g*.37)*3.)+1.-va+g*10.)>.5){vC=vN=vW=vM=vec3(0.);vA=vec2(0.);vK=0.;gl_Position=vec4(2,2,2,1);return;}}
  float ph=iB.x,sp=iB.y,sd=iC.y,e=iC.z,s1=fract(sd*7.31+.13),s2=fract(sd*17.7+.4);int ac=int(iB.z+.5);
  float am=${at?'0.':'clamp(sp*.8,0.,1.)'},run=${at?'0.':'smoothstep(2.6,4.6,sp)'},A=(ac==3||ac==1${at?'||ac==2':''})?smoothstep(0.,1.,clamp(iB.w,0.,1.)):0.;bool okc=uAt.w>1.5,flg=!okc&&uAt.w>.5;
  // saldırı seçimi: her askerin kendi temposu ve sırası
@@ -268,7 +270,6 @@ ${at?AT_G:''} float by=uR3.y-hy;vec3 bel=pv+Mp*vec3(0.,by,0.);
    else if(b==7||b==8){mat3 R=seg(an-kn,X);p=kn+R*(p-vec3(sg*uR1.y,hy-uR1.z,0.));n=R*n;}
    else{mat3 R=ry(sg*(.12+gu*.3))*rx(am*(max(0.,-sin(f))*.75*(cos(f)<0.?1.:-.35)));p=an+R*(p-vec3(sg*uR1.y,uR3.x,0.));n=R*n;}}${at?'':'}'}
  }
- {float cs=floor(aX.y/100.+.001),va=aX.y-cs*100.;if(cs>.5&&(cs<1.5)==kdn)hide=true;if(va>.5){float g=floor(va/10.+.01),q=va-g*10.;if(abs(floor(fract(sd*(5.3+g*2.7)+g*.37)*3.)+1.-q)>.5)hide=true;}}
  if(b==9&&yay>.5&&ac!=1)hide=true;float ly=p.y;
  if(e>0.){float g=e*e;${at?'if(b<40)p+=vec3((sd>.5?-.5:.5),-.35,-.2)*g;mat3 R=rz((sd>.5?1.45:-1.45)*g);p.y-=.0;p=R*p;n=R*n;p.y+=.3*g;}if(false){float g=0.;':''}mat3 R=ry((s1-.5)*2.4*g)*rx((sd>.4?-1.5:1.5)*g)*rz((s2-.5)*.7*g);p=R*p;n=R*n;p.y+=.15*g;}
  p*=S*(.95+sd*.1)*(uKd==0.?1.:${at?'1.':'(1.-.055*kf)*mix(.97,1.03,fract(sd*31.7))'});mat3 Y=ry(iA.w);p=Y*p;n=Y*n;

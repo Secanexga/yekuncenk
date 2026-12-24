@@ -12,7 +12,7 @@ b="""// Yekuncenk: Anadolu savaşı. LegBattle.start(spec) -> Promise(sonuç). d
 const LegBattle=(()=>{"use strict";
 """+r('models.js')+dom+"""// Yontulmuş figürlerin saklandığı yer: kartlar ve savaşlar aynı ağı yeniden üretmez
 const FIGONB=new Map();
-const TEST=typeof location!=='undefined'&&new URLSearchParams(location.search).has('test');
+"""+r('hafif.js')+"""const TEST=typeof location!=='undefined'&&new URLSearchParams(location.search).has('test');
 const OPT={skin:'smooth',crt:0};try{const o=JSON.parse(localStorage.getItem('legSavas')||'{}');if(o.skin==='ascii')OPT.skin='ascii';if(o.crt)OPT.crt=+o.crt}catch{}
 const saveOpt=()=>{try{localStorage.setItem('legSavas',JSON.stringify(OPT))}catch{}};
 function run(spec,done,fail){
