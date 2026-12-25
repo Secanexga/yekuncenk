@@ -54,10 +54,10 @@ function cloth(o,bn,m,x0,x1,y0,y1,z,nx,ny){for(let i=0;i<nx;i++)for(let j=0;j<ny
 function terrain(sc){const keep=_s;seedRng((S.spec.arazi||S.spec.seed||7)+99);const o=[];const G=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
   // ortada sık, uzakta seyrek ızgara
   const NX=170,NZ=170,xs=G(-1,1,NX).map(t=>200*t+440*t**5),zs=G(-1,1,NZ).map(t=>20+190*t+440*t**5);
-  const nrm=(x,z)=>{const e=1,a=height(x-e,z)-height(x+e,z),b=height(x,z-e)-height(x,z+e),l=Math.hypot(a,2*e,b);return[a/l,2*e/l,b/l]};
+  const yuk=(x,z)=>SUR?height(x,z)-surA(x,z):height(x,z),nrm=(x,z)=>{const e=1,a=yuk(x-e,z)-yuk(x+e,z),b=yuk(x,z-e)-yuk(x,z+e),l=Math.hypot(a,2*e,b);return[a/l,2*e/l,b/l]};
   // siperin altındaki seyrek ızgara çöker, yerini aşağıdaki sık şerit alır
   const cok=(x,z)=>HAT.some(h=>{const f=hatF(h,x,z);return!h.araba&&f>-3.4&&f<6.6&&Math.abs(hatL(h,x,z))<h.L-.2})?1.6:0;
-  const surA=(x,z)=>{if(!SUR)return 0;const s=surS(z);return s>-4&&s<2.4&&Math.abs(x)>=5?surY(x,z):0};
+  const surA=(x,z)=>{if(!SUR)return 0;const s=surS(z);return s>-4&&s<=16&&Math.abs(x)>=5?surY(x,z):0};
   const VX=[];for(let i=0;i<=NX;i++)for(let j=0;j<=NZ;j++)VX.push([xs[i],height(xs[i],zs[j])-cok(xs[i],zs[j])-surA(xs[i],zs[j]),zs[j],...nrm(xs[i],zs[j]),0,M.ground]);
   const V=(i,j)=>{const a=VX[i*(NZ+1)+j];for(let k=0;k<8;k++)o.push(a[k])};
   for(let i=0;i<NX;i++)for(let j=0;j<NZ;j++){V(i,j);V(i,j+1);V(i+1,j+1);V(i,j);V(i+1,j+1);V(i+1,j)}
@@ -103,18 +103,23 @@ function sehir(m){const ev=(x,z)=>{const h=height(x,z)-.4,w=rr(5,8),d=rr(5,8),b=
   const h=height(q.x,q.z);m.limb([q.x,h-.2,q.z],[q.x,h+.5,q.z],1.7,1.7,10,0,M.stone);m.limb([q.x,h,q.z],[q.x,h+2.6,q.z],.35,.25,7,0,M.stone);m.ell([q.x,h+2.7,q.z],[.6,.3,.6],8,4,0,M.stone)}
 // Surun 8 metrelik parçası; dış yüzü +z. Yürüme yolu H yüksekliğinde
 function surMesh(kirik){const o=mb(),b=B.rleg,H=SUR.H,T=M.stone,box=(p,s,m=T)=>o.box(p,s,b,m);
-  if(kirik){const y=lz=>H*.96*sst(-9,-1.6,1-lz),n=9,g=[-4,-2.4,-.8,.8,2.4,4],yy=(x,i)=>{const lz=2.6+i*7.6/n;return[x,Math.max(-.2,y(lz)+(i&&i<n?Math.sin(x*3+i*2)*.12:0)),lz]};
-    for(let i=0;i<n;i++)for(let j=0;j<5;j++)o.quad(yy(g[j],i+1),yy(g[j+1],i+1),yy(g[j+1],i),yy(g[j],i),b,T);
-    box([0,H*.48,-.6],[8,H*.96,6.2]);for(const s of[-1,1]){box([s*3.7,H+.2,.6],[.9,1.1,3]);box([s*3.9,H*.8,2.9],[.7,H*.7,1])}
-    for(let i=0;i<22;i++){const x=Math.sin(i*7.3)*3.9,lz=3+((i*2.7)%7.4),r=.3+(i%4)*.16;o.ell([x,Math.max(0,y(lz))+r*.4,lz],[r*1.3,r*.8,r],5,3,b,T)}return o.v}
-  box([0,H/2,-.6],[8,H,6.2]);box([0,.5,-.4],[8,1,6.9]);box([0,H-.35,.1],[8,.28,5.1]);
+  // içteki geniş taş basamaklar (yürüyen eğim boyunca)
+  const bas=(x0,x1)=>{const n=Math.round(H*2);for(let i=0;i<n;i++){const y=H*(1-i/n),z=-3-12*i/n,d=12/n,y1=H*(1-(i+1)/n);o.quad([x0,y,z],[x1,y,z],[x1,y,z-d],[x0,y,z-d],b,T);o.quad([x1,y,z-d],[x0,y,z-d],[x0,y1,z-d],[x1,y1,z-d],b,T)}};
+  const yan=(x,s)=>{const A=[x,0,-3],C=[x,H,-3],D=[x,0,-15];s>0?o.tri(A,C,D,b,T):o.tri(A,D,C,b,T)};
+  if(kirik){const g=GG,w=4-g,n=14,nx=6,yy=(i,j)=>{const lz=8.6-i*17.2/n,x=-g+j*2*g/nx,d=lz>2.5?1-sst(GG-1.1,GG,Math.abs(x)):1;return[x,molozY(-x,1-lz)*d+.03,lz]};
+    for(const s of[-1,1]){const cx=s*(g+w/2);box([cx,H/2,-.6],[w,H,6.2]);box([cx,.5,-.4],[w,1,6.9]);box([cx,H+.62,2.15],[w*.8,1.25,.7]);s>0?bas(g,4):bas(-4,-g);yan(s*g,-s);
+      for(let i=0;i<Math.round(H*1.1);i++){const y=.7+i*.9,q=.22+.3*Math.abs(Math.sin(i*2.7+s));box([s*(g-q*.35),y,1.2-((i*2.3)%4.4)],[q,.75,1.1+((i*1.7)%1.3)])}}
+    for(let i=0;i<n;i++)for(let j=0;j<nx;j++)o.quad(yy(i,j),yy(i,j+1),yy(i+1,j+1),yy(i+1,j),b,T);
+    for(let i=0;i<34;i++){const x=Math.sin(i*7.3)*(i%3?2.4:4.6),lz=i%3?7-((i*2.7)%13):3.2+((i*1.7)%4.6),r=.2+(i%4)*.13;if(i%3===0||Math.abs(x)>1.2||i%2)o.ell([x,(Math.abs(x)<g?molozY(-x,1-lz):0)+r*.3,lz],[r*1.4,r*.8,r],5,3,b,T)}return o.v}
+  box([0,H/2,-.6],[8,H,6.2]);box([0,.5,-.4],[8,1,6.9]);box([0,H-.35,.1],[8,.28,5.1]);if(H>8)box([0,H*.55,.05],[8,.22,5.1]);bas(-4,4);yan(4,1);yan(-4,-1);
   for(let i=0;i<4;i++)box([-3+i*2,H+.62,2.15],[1.15,1.25,.7]);box([0,H+.2,2.15],[8,.4,.6]);
-  for(let i=0;i<9;i++){const x=((i*3.7)%7)-3.4,y=1.3+((i*1.9)%(H-2.2));box([x,y,2.53],[1.1,.5,.12])}
+  for(let i=0;i<Math.round(H*1.4);i++){const x=((i*3.7)%7)-3.4,y=1.3+((i*1.9)%(H-2.2));box([x,y,2.53],[1.1,.5,.12])}
   for(const x of[-2,2])box([x,H-1.7,2.55],[.18,.95,.1],M.leather);return o.v}
 // Kapı: iki kule arası kemer. hal: 0 kapalı, 1 açık, 2 kırık
 function kapiMesh(hal){const o=mb(),b=B.rleg,H=SUR.H,T=M.stone,box=(p,s,m=T)=>o.box(p,s,b,m),U=H+3.4;
   for(const s of[-1,1]){box([s*6.8,U/2,-4],[3.6,U,16.2]);box([s*6.8,.6,3.6],[4,1.2,1.4]);box([s*6.8,U-.5,-4],[4,.35,16.6]);for(let i=0;i<8;i++)box([s*(i%2?8.3:5.3),U+.5,4-(i>>1)*4.9],[.8,1,1.1]);for(const x of[-1,0,1])box([s*6.8+x*1.35,U+.5,4],[.8,1,.7]);
-    for(const y of[3,6.2])box([s*6.8,y,4.15],[.22,1.1,.1],M.leather);o.limb([s*6.8,U,3],[s*6.8,U+3.2,3],.08,.05,5,b,M.wood);o.quad([s*6.8,U+3.1,3],[s*6.8+1.9,U+2.8,3.1],[s*6.8+1.7,U+1.9,3.1],[s*6.8,U+2,3],b,M.flag);o.quad([s*6.8,U+3.1,2.98],[s*6.8,U+2,2.98],[s*6.8+1.7,U+1.9,3.08],[s*6.8+1.9,U+2.8,3.08],b,M.flag)}
+    for(let y=3;y<U-2;y+=3.2)box([s*6.8,y,4.15],[.22,1.1,.1],M.leather);o.limb([s*6.8,U,3],[s*6.8,U+3.2,3],.08,.05,5,b,M.wood);o.quad([s*6.8,U+3.1,3],[s*6.8+1.9,U+2.8,3.1],[s*6.8+1.7,U+1.9,3.1],[s*6.8,U+2,3],b,M.flag);o.quad([s*6.8,U+3.1,2.98],[s*6.8,U+2,2.98],[s*6.8+1.7,U+1.9,3.08],[s*6.8+1.9,U+2.8,3.08],b,M.flag)}
+  for(const s of[-1,1]){const y=H*.25,[p,q]=s>0?[5,8.6]:[-8.6,-5];o.quad([p,y,-12],[q,y,-12],[q,0,-15],[p,0,-15],b,T);for(const x of[p,q])for(const f of[0,1])f?o.tri([x,0,-12],[x,y,-12],[x,0,-15],b,T):o.tri([x,0,-12],[x,0,-15],[x,y,-12],b,T)}
   const A=4.4;box([0,(A+H+.6)/2+.4,.2],[10.2,H+.6-A+.2,4.8]);for(let i=0;i<5;i++)box([-4+i*2,H+1.6,2.2],[1.15,1.2,.7]);
   for(const s of[-1,1]){o.quad([s*5,A-1.4,2.55],[s*5,A+.6,2.55],[s*2.4,A+.6,2.55],[s*3.6,A-.1,2.55],b,T);o.quad([s*3.6,A-.1,2.55],[s*2.4,A+.6,2.55],[s*5,A+.6,2.55],[s*5,A-1.4,2.55],b,T)}
   if(hal===2){for(let i=0;i<12;i++){const x=Math.sin(i*5.1)*4,z=2+Math.cos(i*3.3)*3.4,a=i*.9;o.limb([x,.12,z],[x+Math.cos(a)*1.9,.2+(i%3)*.12,z+Math.sin(a)*1.9],.16,.1,4,b,M.wood)}return o.v}
@@ -129,8 +134,8 @@ function gemiMesh(){const o=mb(),b=B.rleg;tekne(o,15,3.9,2.3,b,1.2);o.box([0,2.9
   for(const[z,h]of[[-7,13],[1.5,17],[9,12]]){o.limb([0,1,z],[0,h,z],.28,.16,7,b,M.wood);o.limb([-4.6,h*.86,z],[4.6,h*.86,z],.13,.13,5,b,M.wood);const n=5,y0=h*.85,y1=h*.36;for(let i=0;i<n;i++){const p=k=>[Math.sin(k/n*Math.PI)*1.5,y0+(y1-y0)*k/n,4.3+.5*k/n],[a,c,w]=p(i),[d,e,q]=p(i+1),A=[-w,c,z+a],B_=[w,c,z+a],C=[q,e,z+d],D=[-q,e,z+d];o.quad(A,B_,C,D,b,M.flag);o.quad(D,C,B_,A,b,M.flag)}}
   o.limb([0,3,14],[0,5.4,20],.2,.1,5,b,M.wood);return o.v}
 // Merdiven (hal 0: omuzda, 1: surda, 2: devrik) ve koçbaşı
-function merdMesh(hal){const o=mb(),b=B.rleg,H=SUR.H+.9,W=M.wood,p=hal===1?(t,x)=>[x,t*H,2.7*(1-t)+.1]:hal?(t,x)=>[x+t*1.5,.12,1+t*H]:(t,x)=>[x,1.45,(t-.5)*H];
-  for(const s of[-.42,.42])o.limb(p(0,s),p(1,s),.085,.075,5,b,W);for(let i=1;i<10;i++)o.limb(p(i/10,-.42),p(i/10,.42),.05,.05,4,b,W);return o.v}
+function merdMesh(hal){const o=mb(),b=B.rleg,H=SUR.H+.9,W=M.wood,p=hal===1?(t,x)=>[x,t*H,.2*SUR.H*(1-t)+.25]:hal?(t,x)=>[x+t*1.5,.12,1+t*H]:(t,x)=>[x,1.45,(t-.5)*H];
+  for(const s of[-.42,.42])o.limb(p(0,s),p(1,s),.085,.075,5,b,W);const n=Math.round(H*1.4);for(let i=1;i<n;i++)o.limb(p(i/n,-.42),p(i/n,.42),.05,.05,4,b,W);return o.v}
 function kocMesh(yanik){const o=mb(),b=B.rleg,W=yanik?M.leather:M.wood,D=M.leather,box=(p,s,m=W)=>o.box(p,s,b,m);
   for(const x of[-1.35,1.35])for(const z of[-1.9,1.9]){o.limb([x-.1,.6,z],[x+.1,.6,z],.6,.6,9,b,D);box([x*.92,1.7,z],[.2,2.4,.2])}
   box([-1.25,.75,0],[.22,.22,5]);box([1.25,.75,0],[.22,.22,5]);o.limb([0,1.45,-2.7],[0,1.45,3.1],.34,.34,9,b,W);o.limb([0,1.45,3],[0,1.45,3.7],.4,.2,8,b,M.steel);for(const z of[-1.5,1.5])o.limb([0,1.5,z],[0,2.9,z],.05,.05,4,b,D);

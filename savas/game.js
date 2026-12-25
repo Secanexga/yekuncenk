@@ -1,6 +1,6 @@
 const face=id=>window.anFace?window.anFace(id):"";
 // Girdi, kamera, emirler, oyun döngüsü
-const view={x:0,z:-14,d:86,yaw:0,tilt:0},goal={...view},sel=new Set(),keys=new Set(),ptr={x:.5,y:.5,in:false};
+const view={x:0,z:SUR?-22:-14,d:86,yaw:0,tilt:SUR?.04+.09*SUR.sv:0},goal={...view},sel=new Set(),keys=new Set(),ptr={x:.5,y:.5,in:false};
 if(GEM&&!GEM.L)view.z=goal.z=-96;
 let paused=true,started=false,speed=1,hover=null,drag=null,lastR={t:0},markers=[],acc=0,last=0,time=0,fps={n:0,t:0,v:0,sim:0,low:0};
 let talk=null,auto=false,aimP=-1,ending=false;const ZMIN=16,ZMAX=150,pitchOf=v=>clamp(.12+.42*(Math.log(v.d/ZMIN)/Math.log(ZMAX/ZMIN))**5+v.tilt,.08,1.35);

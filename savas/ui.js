@@ -55,14 +55,14 @@ const SCNAME={cayir:'Bozkır',orman:'Orman Kıyısı',dag:'Dağ Geçidi',col:'Ç
 const set=(o,k,el,v)=>{if(o[k]!==v){o[k]=v;return true}return false};
 function buildCards(){
  UI.revision=S.revision;UI.cards=[];$('.cards').textContent='';UI.hov=UI.tip=null;
- const box=$('.cards');S.reds.forEach((u,i)=>{if(u.lord)return;const d=document.createElement('div');d.className='kart';d.innerHTML=`<i class="res"></i><b class="no">${i<9?i+1:''}</b><em class="yl">${'★'.repeat(u.stars||0)}</em><span class="ad">${esc(u.name)}</span><span class="sy"></span><i class="cb"><u></u></i><i class="mb"><u></u></i>`;
+ const box=$('.cards');S.reds.forEach((u,i)=>{if(u.lord)return;const d=document.createElement('div');d.className='kart';d.innerHTML=`<i class="res"></i><b class="no">${i<9?i+1:''}</b><em class="yl">${'★'.repeat(u.stars||0)}</em><span class="ad">${esc(u.name)}</span><span class="sy"></span><i class="cb"><u></u></i><i class="mb"><u></u></i><i class="yb"><u></u></i>`;
  // komut düğmeleri kartın üstünde kendi yerinde durur
  const roz=document.createElement('div');roz.className='rozet';const dug=(k,ic,t,f)=>{const g=document.createElement('button');g.className=k;g.innerHTML=ic;g.title=t;g.onmousedown=e=>e.stopPropagation();g.onclick=f;roz.append(g);d.append(roz)};
  if(u.bow)dug('yay',svgI('bow')+'G','Uzaktan vur / Hücum (G)',()=>toggleBow([u]));
  if(u.bow||u.lure)dug('kacis','↩ B','Sahte kaçış (B)',()=>feint(u));
  if(beceri(u)&&beceri(u).tur!=='kul')dug('bec',svgI('star')+'V',beceri(u).ad+' (V)',()=>beceriKullan([u]));
  if(u.gun){const r=d.querySelector('.res');r.classList.add('makine');r.innerHTML=svgI(gunIcon(u))}
- d._u=u;box.append(d);UI.cards.push({d,u,res:d.querySelector('.res'),sy:d.querySelector('.sy'),cb:d.querySelector('.cb u'),mb:d.querySelector('.mb u'),c:{}})});
+ d._u=u;box.append(d);UI.cards.push({d,u,res:d.querySelector('.res'),sy:d.querySelector('.sy'),cb:d.querySelector('.cb u'),mb:d.querySelector('.mb u'),yb:d.querySelector('.yb u'),c:{}})});
  const todo=[...new Set(S.reds.filter(u=>!u.lord&&!u.gun).map(u=>u.uid))];const nx=()=>{const id=todo.shift();if(!id||dead)return;const p=PICS(id,150);for(const c of UI.cards)if(!c.u.gun&&c.u.uid===id)c.res.style.backgroundImage=`url(${p})`;setTimeout(nx,TEST?0:30)};setTimeout(nx,60);
 }
 function buildHud(){
@@ -94,7 +94,7 @@ function degerHtml(u){
  const sat=(ad,now,base)=>{const v=Math.round(now),q=Math.round(base);return`<span>${ad}</span><i><u style="width:${clamp(now/2,3,100)}%"></u></i><b class="${v<q-1?'az':v>q+1?'cok':''}">${v}</b>`};
  const yuz=(ad,q,yazi)=>`<span>${ad}</span><i><u class="${ad==='Moral'?'':'cz'}" style="width:${Math.round(clampN(q)*100)}%"></u></i><b>${yazi}</b>`;
  let h=`<h3>${esc(u.name)}<em>${u.team?'Düşman':'Bizim'}${st?' · '+'★'.repeat(st):''}</em></h3><p>${SINIF[u.type]||''}${u.lord||!D.tr?'':' · '+esc(D.tr)}</p><div class="st">`;
- h+=yuz(u.solo?'Can':'Asker',hp,u.solo?Math.min(100,Math.ceil(hp*100-.05))+'%':u.alive+' / '+u.n0)+yuz('Moral',u.rout?0:u.morale,mt);
+ h+=yuz(u.solo?'Can':'Asker',hp,u.solo?Math.min(100,Math.ceil(hp*100-.05))+'%':u.alive+' / '+u.n0)+yuz('Moral',u.rout?0:u.morale,mt)+yuz('Dinçlik',1-u.yor,yorAd(u));
  h+=sat('Saldırı',a0*B.atk*(.6+.4*u.morale),a0)+sat('Savunma',d0/B.def,d0)+sat('Hız',h0*B.spd,h0);
  if(D.huc)h+=sat('Hücum',D.huc,D.huc);if(D.zrh)h+=sat('Oka karşı zırh',D.zrh/B.arrow,D.zrh);if(D.mor&&!u.solo)h+=sat('Cesaret',D.mor,D.mor);h+='</div><ul>';
  const li=(s,c='')=>h+=`<li class="${c}">${s}</li>`,tus=(k,s)=>li(`<kbd>${k}</kbd> ${s}`);
@@ -105,6 +105,7 @@ function degerHtml(u){
  if(SUR){if(u.ust&&u.team===SUR.D)li('Surun üstünde: oklar üçte bir isabet eder','iyi');if(u.mrd)li('Merdiven taşıyor: sura yürüt, dayayıp çıkar');if(SUR.koc&&SUR.koc.u===u)li('Koçbaşı taşıyor: kapıya yürüt');const z=sizar(u);if(z)li(z===1?'Sura merdivensiz tırmanır':'Surun altından geçer')}
  if(TEP.length&&u.air<.3&&fighting(u)){if(u.dty>2)li('Yüksekte: sert vurur, morali sağlam, oku uzağa gider','iyi');else if(u.dty<-2)li('Düşman yüksekte: vuruşu ve morali zayıf','kotu');if(u.vel>.5&&u.egim>.08)li('Yokuş yukarı: yavaş','kotu');else if(u.vel>.5&&u.egim<-.08)li('Yokuş aşağı: hızlı','iyi')}
  if(u.gem)li('Kayıkta: sağ tıkla karaya çıkacağı yeri seç');
+ {const q=yorEt(u);if(q>.08)li(`${yorAd(u)}: hızı %${Math.round(q*20)}, vuruşu %${Math.round(q*24)} düşük, morali zayıf`,'kotu');if(YOR.hizip[u.fac]!=null)li('Yarı hızla yorulur','iyi')}
  if(u.su>.15)li('Suda: yavaş ve savunmasız','kotu');
  if(u.siper&&u.siper.taraf===u.team)li(u.siper.araba?'Arabalar önden koruyor':'Siper önden koruyor','iyi');
  if(u.genNear)li('Lideri yakında, daha kararlı','iyi');
@@ -154,7 +155,7 @@ function hudFrame(sel,hover,paused,al,dt){if(UI.revision!==S.revision){buildCard
  for(const k of UI.cards){const u=k.u,c=k.c,off=!u.alive||u.gone,cls='kart'+(sel.has(u)?' sec':'')+(hover===u?' ust':'')+(off?' yok':'')+(u.rout||u.panic?' kac':'')+(!off&&u.eng>.06&&fighting(u)?' dov':'');if(set(c,'k',0,cls))k.d.className=cls;
    if(k.bec===undefined)k.bec=k.d.querySelector('.bec');if(k.bec){const w=Math.ceil(u.canT-S.t),on=canHazir(u),t=w>0&&!off?w+' sn':'V';if(set(c,'bk',0,t))k.bec.lastChild.nodeValue=t;if(set(c,'bd',0,on))k.bec.disabled=!on}
    if(u.bow||u.lure)k.d.querySelector('.kacis').disabled=!canFeint(u);
-   if(u.bow){const g=k.d.querySelector('.yay');g.disabled=off||u.rout||!u.ammo;g.setAttribute('aria-pressed',u.ranged);g.title=u.ranged?'Hücuma geç (G)':u.ammo?'Uzaktan vur (G)':'Ok kalmadı'}const t=u.feint?'Çekiliyor':u.counter?'Hücum':u.panic?'Ürktü':u.gem?Math.ceil(Math.max(0,u.gem.yol?0:u.gem.an-S.t)+(u.gem.z-KAYZ)/4.4)+' sn':u.wait?Math.ceil(Math.max(0,(u.wait.an??60)-S.t-1e-8))+' sn':off?(u.alive?'Kaçtı':'Öldü'):u.gun&&u.ammo?u.ammo+' gülle':u.solo?Math.min(100,Math.ceil(hpOf(u)*100-.05))+'%':u.type==='okcu'||u.bow?u.alive+' ➶'+u.ammo:''+u.alive;if(set(c,'t',0,t)){const q=/^(\d+) ➶(\d+)$/.exec(t);k.sy.innerHTML=q?`${q[1]}<small>➶${q[2]}</small>`:esc(t)}const h=Math.round((off?0:hpOf(u))*100);if(set(c,'h',0,h))k.cb.style.width=h+'%';const m=off||u.rout?0:Math.round(clampN(u.morale)*100);if(set(c,'mo',0,m))k.mb.style.width=m+'%'}
+   if(u.bow){const g=k.d.querySelector('.yay');g.disabled=off||u.rout||!u.ammo;g.setAttribute('aria-pressed',u.ranged);g.title=u.ranged?'Hücuma geç (G)':u.ammo?'Uzaktan vur (G)':'Ok kalmadı'}const t=u.feint?'Çekiliyor':u.counter?'Hücum':u.panic?'Ürktü':u.gem?Math.ceil(Math.max(0,u.gem.yol?0:u.gem.an-S.t)+(u.gem.z-KAYZ)/4.4)+' sn':u.wait?Math.ceil(Math.max(0,(u.wait.an??60)-S.t-1e-8))+' sn':off?(u.alive?'Kaçtı':'Öldü'):u.gun&&u.ammo?u.ammo+' gülle':u.solo?Math.min(100,Math.ceil(hpOf(u)*100-.05))+'%':u.type==='okcu'||u.bow?u.alive+' ➶'+u.ammo:''+u.alive;if(set(c,'t',0,t)){const q=/^(\d+) ➶(\d+)$/.exec(t);k.sy.innerHTML=q?`${q[1]}<small>➶${q[2]}</small>`:esc(t)}const h=Math.round((off?0:hpOf(u))*100);if(set(c,'h',0,h))k.cb.style.width=h+'%';const m=off||u.rout?0:Math.round(clampN(u.morale)*100);if(set(c,'mo',0,m))k.mb.style.width=m+'%';const g=off?0:Math.round((1-clampN(u.yor))*25)*4;if(set(c,'yo',0,g)){k.yb.style.width=g+'%';k.yb.className=g<25?'bit':g<50?'yrg':''}}
  const L=S.lords[0];if(L){const h=Math.round(clampN(hpOf(L))*100);if(set(C,'l',0,h))$('.lead .cr').style.setProperty('--p',h+'%');const lc='lead'+(L.name.length>12?' uzun':'')+(sel.has(L)?' sec':'')+(fighting(L)?'':' yok');if(set(C,'lc',0,lc))$('.lead').className=lc;
   UI.pow.forEach((p,i)=>{const cd=S.cd[0][i],on=canCast(0,i),cl='guc g'+i+(aimP===i?' nis':on?' haz':' bek');if(set(p.c,'k',0,cl))p.d.className=cl;const s=cd>0&&fighting(L)?Math.ceil(cd):'';if(set(p.c,'s',0,s))p.sn.textContent=s;const v=Math.round((1-cd/(p.p.cd||1))*100);if(set(p.c,'v',0,v))p.d.style.setProperty('--v',v+'%')})}
  const lg=S.log.filter(m=>S.t-m.t<8).map(m=>`<p class="lg-${m.c}">${esc(m.s)}</p>`).join('');if(set(UI,'log',0,lg))$('.olay').innerHTML=lg;
