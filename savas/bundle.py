@@ -12,7 +12,7 @@ b="""// Yekuncenk: Anadolu savaşı. LegBattle.start(spec) -> Promise(sonuç). d
 const LegBattle=(()=>{"use strict";
 """+r('models.js')+r('kerberos-veri.js')+r('yeni-veri.js')+dom+"""// Yontulmuş figürlerin saklandığı yer: kartlar ve savaşlar aynı ağı yeniden üretmez
 const FIGONB=new Map();
-"""+r('hafif.js')+"""const TEST=typeof location!=='undefined'&&new URLSearchParams(location.search).has('test');
+"""+r('hafif.js')+r('hareket.js')+"""const TEST=typeof location!=='undefined'&&new URLSearchParams(location.search).has('test');
 // Matrakami şimdilik kapalı (Fatih, 25 Aralık 2026). true yapınca Ayarlar, Görünüm paneli ve K tuşu geri gelir
 const MATRAKAMI=false;
 const OPT={skin:'smooth',crt:0};try{const o=JSON.parse(localStorage.getItem('legSavas')||'{}');if(MATRAKAMI&&o.skin==='matrakami')OPT.skin=o.skin;if(o.crt)OPT.crt=+o.crt}catch{}
@@ -20,7 +20,7 @@ const saveOpt=()=>{try{localStorage.setItem('legSavas',JSON.stringify(OPT))}catc
 function run(spec,done,fail){
 const root=document.createElement('div');root.id='legb';root.innerHTML='<style>'+CSS+'</style>'+DOM;document.body.append(root);const $=q=>root.querySelector(q),LIS=[],on=(t,k,f,o)=>{t.addEventListener(k,f,o);LIS.push([t,k,f,o])};
 const wipe=()=>{for(const[t,k,f,o]of LIS)t.removeEventListener(k,f,o);root.remove()};try{
-"""+core+"warm();newBattle(spec);\n"+r('mesh.js')+r('figur.js')+r('figurler.js')+r('atli.js')+r('birlik.js')+r('birlik2.js')+r('binek.js')+r('canavar.js')+r('kerberos.js')+r('seckin.js')+r('soy.js')+r('beyler.js')+r('cesit.js')+r('pozlar.js')+r('looks.js')+r('ui.js')+r('crt.js')+r('gfx.js').replace('//@shaders',scA+r('shaders.js')).replace('//@scene2',scB).replace('//@matrakami',r('matrakami.js'))+r('game.js')+"""}catch(e){wipe();throw e}}
+"""+core+"warm();newBattle(spec);\n"+r('mesh.js')+r('figur.js')+r('figurler.js')+r('atli.js')+r('birlik.js')+r('birlik2.js')+r('binek.js')+r('canavar.js')+r('kerberos.js')+r('seckin.js')+r('soy.js')+r('beyler.js')+r('cesit.js')+r('pozlar.js')+r('looks.js')+r('ui.js')+r('crt.js')+r('hareket-oyna.js')+r('gfx.js').replace('//@shaders',scA+r('shaders.js')).replace('//@scene2',scB).replace('//@matrakami',r('matrakami.js'))+r('game.js')+"""}catch(e){wipe();throw e}}
 """+pics+"""
 // player 1 ise taraflar çevrilir; içeride oyuncu hep 0. taraftır
 // mek içindeki taraf, x, z de çevrilir (alan 180 derece döner)
@@ -34,6 +34,7 @@ if(typeof window!=='undefined')window.LegBattle=LegBattle;
 assert '</script' not in b
 open('battle.js','w',encoding='utf8').write(b)
 bas='<!doctype html><meta charset=utf-8><title>Savaş sınaması</title><body style="margin:0;background:#000">';js='<script src="data.js"></script><script src="battle.js"></script>'
+if os.path.isdir('yeni'): js=js.replace('<script src="battle.js">',''.join(f'<script src="yeni/{x}"></script>' for x in sorted(os.listdir('yeni')))+'<script src="battle.js">') # yeni asker ağları hazırsa sınama beklemeden başlar
 open('test.html','w',encoding='utf8').write(bas+js) # testler savaşı kendileri başlatır (?test)
 open('dene.html','w',encoding='utf8').write(bas+js+'<script src="test/dene.js"></script>') # elle oynamak için
 print('battle.js',os.path.getsize('battle.js'),'bayt')
