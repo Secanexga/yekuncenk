@@ -51,7 +51,7 @@ function horse(o,n){
 }
 function cloth(o,bn,m,x0,x1,y0,y1,z,nx,ny){for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const a=x0+(x1-x0)*i/nx,b=x0+(x1-x0)*(i+1)/nx,c=y0+(y1-y0)*j/ny,d=y0+(y1-y0)*(j+1)/ny;o.quad([a,c,z],[b,c,z],[b,d,z],[a,d,z],bn,m)}}
 
-function terrain(sc){const keep=_s;seedRng((S.spec.arazi||S.spec.seed||7)+99);const o=[];const G=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
+const BITKI=[];function terrain(sc){const keep=_s;seedRng((S.spec.arazi||S.spec.seed||7)+99);const o=[];const G=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
   // ortada sık, uzakta seyrek ızgara
   const NX=170,NZ=170,xs=G(-1,1,NX).map(t=>200*t+440*t**5),zs=G(-1,1,NZ).map(t=>20+190*t+440*t**5);
   const yuk=(x,z)=>SUR?height(x,z)-surA(x,z):height(x,z),nrm=(x,z)=>{const e=1,a=yuk(x-e,z)-yuk(x+e,z),b=yuk(x,z-e)-yuk(x,z+e),l=Math.hypot(a,2*e,b);return[a/l,2*e/l,b/l]};
@@ -67,11 +67,11 @@ function terrain(sc){const keep=_s;seedRng((S.spec.arazi||S.spec.seed||7)+99);co
   const pl=S.spec.place||{},wd=(x,z)=>.5+.5*Math.sin(x*.034+1.7)*Math.cos(z*.041+.4)+.25*Math.sin(x*.09+z*.07),wet=(x,z)=>IRM&&Math.abs(z-irmZ(x))<IRM.en+2||RIV&&Math.abs(x-rivX(z))<22,out=(x,z)=>!((Math.abs(x)<126&&z<115&&z>-128)||(Math.abs(x+20)<46&&z<230&&z>-200)||sc==='kiyi'&&z*SEY>92||wet(x,z));
   const nt=({col:40,orman:950,dag:260,kiyi:150,gece:300}[sc]||330)*(pl.trees!=null?.15+pl.trees*1.7:1)|0,palm=sc==='kiyi'||sc==='col';
   for(let i=0;i<nt;i++){let x,z,n=0;do{x=rr(-300,300);z=rr(-230,330);n++}while(n<60&&(!out(x,z)||wd(x,z)<(sc==='orman'?.35:.8)));
-    const h=height(x,z)-.2,s=rr(5,11);if(palm){for(let k=0;k<7;k++){const a=k*.9;m.limb([x,h+s*.7,z],[x+Math.cos(a)*2.2,h+s*.7-.6,z+Math.sin(a)*2.2],.3,.03,3,0,M.tree)}m.limb([x,h,z],[x,h+s*.7,z],.25,.16,5,0,M.wood)}
+    const h=height(x,z)-.2,s=rr(5,11);BITKI.push([x,h,z,s,palm?7:i%4===3?1:0,(i*.618)%1]);if(palm){for(let k=0;k<7;k++){const a=k*.9;m.limb([x,h+s*.7,z],[x+Math.cos(a)*2.2,h+s*.7-.6,z+Math.sin(a)*2.2],.3,.03,3,0,M.tree)}m.limb([x,h,z],[x,h+s*.7,z],.25,.16,5,0,M.wood)}
     else if(i%4===3){m.limb([x,h,z],[x,h+s*.35,z],.22,.16,4,0,M.wood);for(let k=0;k<3;k++)m.ell([x+rr(-.8,.8),h+s*(.36+k*.1),z+rr(-.8,.8)],[s*.2,s*.17,s*.2],6,4,0,M.tree)}
     else{m.limb([x,h,z],[x,h+s*.3,z],.25,.2,4,0,M.wood);const L_=Math.hypot(x,z)>210?2:4;for(let k=0;k<L_;k++){const q=k/L_;m.limb([x,h+s*(.14+q*.78),z],[x,h+s*(.14+(q+1.5/L_)*.78),z],s*.25*(1-q*.72),.02,6,0,M.tree)}}}
   // çalılar
-  const sh=(sc==='col'?90:sc==='kar'?110:260)*(pl.trees!=null?.5+pl.trees:1)|0;for(let i=0;i<sh;i++){let x,z,n=0;do{x=rr(-260,260);z=rr(-200,300);n++}while(n<40&&!out(x,z));const h=height(x,z),s=rr(.7,1.8);for(let k=0;k<2;k++)m.ell([x+rr(-1,1)*s*.6,h+s*.3,z+rr(-1,1)*s*.6],[s,s*.75,s],5,3,0,M.tree)}
+  const sh=(sc==='col'?90:sc==='kar'?110:260)*(pl.trees!=null?.5+pl.trees:1)|0;for(let i=0;i<sh;i++){let x,z,n=0;do{x=rr(-260,260);z=rr(-200,300);n++}while(n<40&&!out(x,z));const h=height(x,z),s=rr(.7,1.8);BITKI.push([x,h,z,s*1.9,2,(i*.618)%1]);for(let k=0;k<2;k++)m.ell([x+rr(-1,1)*s*.6,h+s*.3,z+rr(-1,1)*s*.6],[s,s*.75,s],5,3,0,M.tree)}
   for(const h of HAT){if(h.araba)continue;
     const F=[-6.4,-3.2,-2.5,-1.8,-1.1,-.4,.3,1,1.7,2.4,3.1,3.8,4.5,5.2,6.4,9.4],n=Math.ceil((h.L*2+6)/1.6),p=(f,l)=>{const[x,z]=hatXZ(h,f,l);return[x,height(x,z)+.02,z,...nrm(x,z),0,M.ground]};
     for(let i=0;i<n;i++)for(let j=0;j<F.length-1;j++){const a=-h.L-3+i*(h.L*2+6)/n,b=a+(h.L*2+6)/n,q=[p(F[j],a),p(F[j+1],a),p(F[j+1],b),p(F[j],b)];for(const k of[0,1,2,0,2,3])o.push(...q[k])}

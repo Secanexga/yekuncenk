@@ -1,45 +1,45 @@
 // Ortak veri: sefer haritası ve savaş aynı dosyayı kullanır. Bütün adlar halk hikâyelerinden ya da telifi bitmiş eserlerden.
 // Alay: ad, açıklama, atk, dur, spd, fiyat, n (tam alay), huc (hücum), zrh (oka karşı zırh), mor (moral), mnz (menzil). 100 = o sınıfın sıradan alayı. Canavarlar tek figürdür.
 const clans={
-bogaz:['vampir','Boğazın Asilleri','Carmilla','İki Kıyının Hanımı','#c2398c','Boğaz','İpek Muhafızları','İpek Perdesi','Boğaz’ın iki yakası arasında bir gemi bile Carmilla’nın mührü olmadan geçemez.'],
-derin:['deniz','Derinlik Muhafızları','Proteus','Akıntıların Efendisi','#2852ca','Truva Yöresi','Boğaz Dalgıçları','Gelgit','Truva kıyısında bronz kalkanlar dalgaların altından yükselir. Proteus kuzey geçidini tutuyor.'],
-mahzen:['iskelet','Yeraltı Hanedanı','Taç Ana','Kümbetlerin Bekçisi','#199669','Konya Ovası','Kümbet Nöbetçileri','Taş Mühür','Sekiz köşeli yıldız mühürleri kırıldı. Ovanın altındaki taş galerilerden bir hanedan geri döndü.'],
-sis:['dev','Sisli Dağ Klanları','Doruk Ata','Yayla Beyi','#3886bd','Orta Karadeniz','Yayla Baltacıları','Sis Çöküşü','Yayla yolları sise bürününce Doruk Ata’nın bakır çanları çalar. Klanlar orman sınırında birleşir.']};
+bogaz:['vampir','Boğazın Asilleri','Carmilla','İki Kıyının Hanımı','#ad6c8c','Boğaz','İpek Muhafızları','İpek Perdesi','Boğaz’ın iki yakası arasında bir gemi bile Carmilla’nın mührü olmadan geçemez.'],
+derin:['deniz','Derinlik Muhafızları','Proteus','Akıntıların Efendisi','#252856','Truva Yöresi','Boğaz Dalgıçları','Gelgit','Truva kıyısında bronz kalkanlar dalgaların altından yükselir. Proteus kuzey geçidini tutuyor.'],
+mahzen:['iskelet','Yeraltı Hanedanı','Taç Ana','Kümbetlerin Bekçisi','#308163','Konya Ovası','Kümbet Nöbetçileri','Taş Mühür','Sekiz köşeli yıldız mühürleri kırıldı. Ovanın altındaki taş galerilerden bir hanedan geri döndü.'],
+sis:['dev','Sisli Dağ Klanları','Doruk Ata','Yayla Beyi','#8ebbe6','Orta Karadeniz','Yayla Baltacıları','Sis Çöküşü','Yayla yolları sise bürününce Doruk Ata’nın bakır çanları çalar. Klanlar orman sınırında birleşir.']};
 const soy=f=>clans[f]?.[0]||f;
 const LEG=(()=>{
 const CLS={kilic:{n:120,cost:120},mizrak:{n:120,cost:110},okcu:{n:90,cost:125},suvari:{n:40,cost:180},seckin:{n:80,cost:260},canavar:{n:1,cost:350}};
 const F=(id,name,people,color,alt,dark,trim,lord,passive,U)=>({id,name,people,color,alt,dark,trim,lord,passive,U,playable:!!lord});
 const L=(name,title,source,...p)=>({name,title,source,powers:p.map(([name,tr,cd])=>({name,tr,cd}))});
 const list=[
-F('vampir','Gece Beyliği','Vampirler','#a3172e','#2b1b2e','#3a0a14','#d9c7a0',
+F('vampir','Gece Beyliği','Vampirler','#641525','#2b1b2e','#480114','#dac69d',
  L('Kont Dracula','Gecenin Beyi','Bram Stoker, Dracula (1897)',['Yarasa Sürüsü','Hedefteki alayı yarasalar sarar: hasar ve moral kaybı',45],['Kan Çağrısı','15 sn bütün ordu verdiği hasarla daha çok adam diriltir',60],['Sis','12 sn yakındaki dostlara oklar çok az değer',50]),
  {name:'Kan Emme',tr:'Yakın dövüşte öldürdükçe kendi düşen askerleri geri kalkar'},
  {kilic:['Gece Muhafızları','Hızlı ve saldırgan kılıçlı vampirler, zırhları ince',112,91,108,86,120,110,86,100],mizrak:['Kazıklı Mızrakçılar','Atlıyı kazığa oturtan çevik mızrak hattı',104,93,102,81,120,104,90,99],okcu:['Kukuletalı Avcılar','Yakından atıp yer değiştiren gece avcıları',99,89,109,86,90,100,88,98,94],suvari:['Kara Süvariler','Tek hücumda hattı yaran şok süvarisi',121,93,107,127,40,126,91,102],seckin:['Kurtadamlar','Zırhsız, çok hızlı ve vahşi. Ok altında erir',160,114,151,153,64,131,70,97],canavar:['Kerberos','Üç başlı cehennem köpeği (Yunan efsanesi)',96,93,126,191,1,100,92,103]}),
-F('iskelet','Kemik Sarayı','İskeletler','#d8cfae','#5b3f8c','#2b2440','#58e0c0',
+F('iskelet','Kemik Sarayı','İskeletler','#e8dec4','#59457b','#2b2440','#68d3c1',
  L('Ölümsüz Koşçey','Canı iğnede saklı çar','Slav masalı',['Can Hasadı','Hedef alanda hasar verir, yakındaki iskeletleri kaldırır',50],['Kemik Duvar','12 sn dostlar çok az hasar alır ama yavaşlar',55],['Mezar Soğuğu','Alandaki düşman 8 sn yavaşlar ve ürker',45]),
  {name:'Yeniden Kalkanlar',tr:'Düşenlerin üçte biri bir süre sonra kalkar. Kaçmazlar, moralleri bitince dağılırlar'},
  {kilic:['İskelet Kılıççılar','Ucuz ve kalabalık. Oklar kemiklerin arasından geçer',94,94,96,61,150,84,126,99],mizrak:['İskelet Mızrakçılar','Kaçmayan, ucuz mızrak hattı',88,95,95,59,150,80,128,100],okcu:['Kemik Okçular','Ucuz ve kalabalık atış desteği',86,79,97,63,110,100,124,96,97],suvari:['Ölü Atlılar','Yorulmayan ama hafif kemik süvari',98,91,103,99,40,94,122,100],seckin:['Lanetli Mumyalar','Ağır yürür, ağır vurur, zor yıkılır',118,136,75,137,80,86,112,104],canavar:['Kemik Ejder','Korku salan ölü ejder',101,99,109,204,1,100,120,100]}),
-F('ejder','Ejder Soyu','Ejderhalar','#d8342c','#2f7a35','#5a120e','#f2b832',
+F('ejder','Ejder Soyu','Ejderhalar','#ca531b','#46753e','#5d101b','#ecb44a',
  L('Fafnir','Altının Bekçisi','İskandinav efsanesi',['Ateş Nefesi','Önündeki alana ateş püskürtür',45],['Altın Hırsı','15 sn bütün ordu daha sert vurur',60],['Kükreme','Yakındaki düşman ürker, dostlar toparlanır',50]),
  {name:'Ateş Kanı',tr:'Hücumun ilk anında ateş püskürtürler. Az ama güçlü askerler'},
  {kilic:['Pul Muhafızlar','Az ama güçlü, pulları zırh olan kılıçlılar',119,115,99,101,100,113,111,104],mizrak:['Pullu Mızrakçılar','Sert vuran ağır mızrak hattı',115,113,96,96,100,109,112,103],okcu:['Kor Okçuları','Kısa menzilden alevli ok atarlar',112,103,96,101,80,100,108,101,91],suvari:['Raptor Binicileri','Çok hızlı ve ısıran binekler, zırhları ince',118,95,123,136,36,119,94,105],seckin:['Kızıl Kabuklar','Kızıl pullu ağır balyozcular',134,134,93,152,70,107,119,107],canavar:['Zmey','Slav masallarının uçan ejderi',118,110,115,235,1,100,108,106]}),
-F('deniz','Mercan Tahtı','Deniz kızları','#1f9aa8','#e88f7a','#0d4350','#f4e3b5',
+F('deniz','Mercan Tahtı','Deniz kızları','#4fb0a4','#e1927b','#174252','#f1e4c3',
  L('Triton','Dalgaların Boruzanı','Yunan efsanesi',['Dev Dalga','Düşmanı geri savurur ve hasar verir',45],['Şifalı Sular','Alandaki dostların düşenleri geri gelir',55],['Boru Sesi','12 sn bütün ordu cesaretlenir ve hızlanır',60]),
  {name:'Siren Şarkısı',tr:'Yakınlarındaki düşman yavaş vurur ve morali erir'},
  {kilic:['Mercan Kılıçları','Kıvrak ve hızlı dövüşçüler, zırhları hafif',102,97,111,83,120,101,88,102],mizrak:['Üç Dişliler','Üç dişli mızrakla süvari keser',110,101,103,86,120,96,93,102],okcu:['Siren Okçuları','Uzaktan, şarkı söyleyerek nişan alırlar',107,87,107,91,90,100,85,100,106],suvari:['Hipokamp Binicileri','Denizatı bedenli atlarla hızlı kanat süvarisi',103,99,113,121,40,97,95,101],seckin:['Kabuk Muhafızları','Dev kabuk kalkanlarına ok işlemez',111,153,87,146,80,89,136,108],canavar:['Kraken','Karaya çıkmış derinlik canavarı. Ağır ama yıkıcı',110,120,70,210,1,100,104,102]}),
-F('pegasus','Kanatlı Olimpos','Pegasuslar','#3f6fd0','#f6f2e6','#1d2f66','#f0c64a',
+F('pegasus','Kanatlı Olimpos','Pegasuslar','#365d99','#f6f2e6','#262d5e','#f0bd55',
  L('Bellerophon','Pegasus’un Binicisi','Yunan efsanesi',['Gökten Dalış','Seçilen noktaya dalar: hasar ve savurma',45],['Olimpos Işığı','12 sn alandaki dostlar az hasar alır',55],['Rüzgâr Kanadı','15 sn bütün ordu hızlanır',55]),
  {name:'Gök Yolu',tr:'Süvarileri uçar: hattın üstünden geçer, oku menzilli birliklere iner'},
  {kilic:['Hoplitler','Tunç kalkanlı, hattı bozulmayan piyade',97,109,98,87,120,95,115,105],mizrak:['Falanks','Uzun mızraklı sık düzen. Durunca geçilmez, yavaş yürür',99,119,89,89,120,82,119,107],okcu:['Amazon Okçuları','Uzaktan vuran keskin nişancılar',110,91,105,93,90,100,87,103,109],suvari:['Pegasus Süvarisi','Uçan süvari. Hattın üstünden geçer, zırhı ince',107,86,127,140,34,108,78,104],seckin:['Sentorlar','Yarı insan yarı at, hücumu sert',131,125,130,158,44,118,90,103],canavar:['Grifon','Aslan gövdeli, kartal başlı',107,108,131,200,1,100,96,107]}),
-F('yigit','Çamlıbel Yiğitleri','Yiğitler','#d9992b','#2f5f8a','#4a2f10','#f3ead2',
+F('yigit','Çamlıbel Yiğitleri','Yiğitler','#dba543','#335d93','#4a2f1b','#f3ead2',
  L('Köroğlu','Çamlıbel’in Beyi','Köroğlu destanı',['Kırat Hücumu','Kırat şahlanır, önündeki düşmanı savurur',40],['Nara','Kaçan dostlar döner, hepsinin morali yükselir',50],['Koçaklama','15 sn bütün ordu daha sert vurur',60]),
  {name:'Yiğitlik',tr:'Moralleri zor kırılır, kaçarlarsa çabuk toparlanırlar'},
  {kilic:['Yatağan Erleri','Kalkanlı, dengeli ve gözü pek piyade',105,100,102,81,120,106,97,112],mizrak:['Kargıcılar','Ucuz ama yerini bırakmayan mızrak hattı',101,106,100,76,120,99,96,110],okcu:['Çamlıbel Okçuları','En uzun menzilli okçular',108,95,103,87,90,100,92,107,112],suvari:['Bozkır Atlıları','Kalabalık, çevik ve sert süvari',114,97,117,116,44,115,93,111],seckin:['Keleşler','Köroğlu’nun korku bilmeyen seçme yiğitleri',133,127,106,142,80,112,105,118],canavar:['Zümrüdüanka','Küllerinden doğan masal kuşu',105,90,133,206,1,100,90,112]}),
-F('dev','Dev Boyu','Devler','#7d8b4a','#6b4a86','#30361c','#d8b98a',
+F('dev','Dev Boyu','Devler','#52562a','#634d7e','#30361c','#d4bd91',
  L('Tepegöz','Tek Gözlü Dev','Dede Korkut Kitabı',['Kaya Fırlat','Hedef alana dev bir kaya düşer',35],['Yer Sarsıntısı','Çevredeki düşman savrulur ve yavaşlar',45],['Oburluk','Lider can toplar, dostlar coşar',60]),
  {name:'İri Kıyım',tr:'Az ve iri askerler. Hücumla geri itilmezler, vurdukları savrulur'},
  {kilic:['Devler','Az, iri ve sopalı. Vurdukları savrulur',124,124,83,110,48,116,103,95],mizrak:['Kütük Taşıyanlar','Süvariyi koca kütükle karşılar',113,128,79,109,48,106,102,94],okcu:['Karakoncolos Sapancılar','Kısa menzilli, ürkek ama kalabalık taş atıcılar',93,71,114,71,110,100,84,87,87],suvari:['Yaban Domuzu Binicileri','Azgın domuzlu karakoncoloslar, hücumu ağır',119,101,105,115,40,123,99,92],seckin:['Taş Devler','Kayadan yontulmuş, ok işlemeyen ağır devler',132,198,65,157,26,96,150,111],canavar:['Boynuzlu Dev','Labirentten çıkma dev, en sert vuran canavar',134,129,88,220,1,100,102,98]}),
-F('harami','Kırk Haramiler','Haydutlar','#8a7a5a','#4a4038','#2a2520','#c9a86a',null,{name:'Başıbozuk',tr:'Çabuk dağılırlar'},
+F('harami','Kırk Haramiler','Haydutlar','#8a7a5a','#4a4038','#2a2520','#cba461',null,{name:'Başıbozuk',tr:'Çabuk dağılırlar'},
  {kilic:['Harami Palaları','Yol kesen haydutlar',84,80,100,50],mizrak:['Harami Kargıları','Toplama mızrakçılar',82,82,100,48],okcu:['Harami Okçuları','Pusu atıcıları',84,78,100,55],suvari:['Harami Atlıları','Yağmacı süvari',86,82,104,75]})
 ];
 // Liderlerin kendi değerleri: saldırı, dayanıklılık, hız
@@ -53,7 +53,7 @@ const KP={bogaz:{name:'Saray Terbiyesi',tr:'Liderin yanında kolay kolay kaçmaz
 const K={kilic:1.45,mizrak:1.42,okcu:1.42,suvari:1.5,seckin:1.8,canavar:1.72}; // taban fiyatı sefer ekonomisine çevirir
 for(const [id,[base,name,n,title,c,h,elite,skill]] of Object.entries(clans)){
  const f=JSON.parse(JSON.stringify(list.find(x=>x.id===base)));
- Object.assign(f,{id,name,color:c,alt:f.color,trim:'#ffda84'});Object.assign(f.lord,{name:n,title,source:h});
+ Object.assign(f,{id,name,color:c,alt:f.color,trim:'#e3c07e'});Object.assign(f.lord,{name:n,title,source:h});
  let p=f.lord.powers[id==='bogaz'?2:id==='mahzen'?1:0];p.name=skill;p.cd-=10;
  f.U=KU[id];f.passive=KP[id];
  list.splice(list.length-1,0,f);

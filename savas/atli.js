@@ -2,25 +2,25 @@
 // binici: yiğidin gövdesi + 24 kiriş, 25 ok, 27 dizgin. '$0' don rengi, '$1' yele, '$2' bacak ucu.
 FIGR.atli={r:FIGR.yigit.r,etek:FIGR.yigit.etek};
 // don: gövde, yele, bacak ucu (doru, al, yağız, kır, kula, koyu doru, demir kır, doru)
-const DONLAR=[['#80492a','#1d1613','#2a1d17'],['#9a5630','#6f3a20','#7c4427'],['#37302d','#171313','#211c1a'],['#b5aea0','#77716a','#77716b'],['#ab8850','#2a2019','#3b2c20'],['#5a3524','#1a1412','#211815'],['#7d7a78','#35322f','#403c3a'],['#8d5531','#201713','#2e2019']];
+const DONLAR=[['#7d4b2d','#1d1613','#2a1d17'],['#a34d2f','#703f23','#79472a'],['#37302d','#171313','#211c1a'],['#b5aea0','#77716a','#77716b'],['#ae834a','#2a2019','#3b2c20'],['#543525','#1a1412','#211815'],['#7d7a78','#35322f','#403c3a'],['#875434','#201713','#2e2019']];
 const DON_GL=()=>`const vec3 DON[${DONLAR.length*3}]=vec3[${DONLAR.length*3}](${DONLAR.flat().map(h=>'vec3('+fInv(h).map(v=>v.toFixed(4)).join()+')').join()});`;
-FIG.atli=(f,q)=>{const S=f.S,[hy,hx,ut,ub,sy,sx,ua,fa,ay]=FIGR.atli.r,D='$0',Y='$1',U='$2',de='#5e3a24',dk='#3a2417',al='#8a2f28',alt='#a8843f',ce='#848c93',kr='#cfc3a8',X1=[1,0,0];
+FIG.atli=(f,q)=>{const S=f.S,[hy,hx,ut,ub,sy,sx,ua,fa,ay]=FIGR.atli.r,D='$0',Y='$1',U='$2',de='#583927',dk='#3a2417',al='#863028',alt='#ab8042',ce='#848c93',kr='#cfc3a8',X1=[1,0,0];
  // ---- binici: yiğidin üstü; etek, kalkan ve ayak yerine binici parçaları
- FIG.yigit(f,q);{const T=f.T,mail=fc('#6c747b').join(),lev=fc(ce).join();for(let i=T.length-1;i>=0;i--){const t=T[i];if(t.b===33||t.b===23)T.splice(i,1);else if(t.b===0&&t.m===MT.zirh&&t.c.join()===mail){t.m=MT.kumas;t.c=fc('@1*.8')}else if(t.b===0&&t.m===MT.levha&&t.c.join()===lev)t.c=fc('#8a6a49')}}
+ FIG.yigit(f,q);{const T=f.T,mail=fc('#6c747b').join(),lev=fc(ce).join();for(let i=T.length-1;i>=0;i--){const t=T[i];if(t.b===33||t.b===23)T.splice(i,1);else if(t.b===0&&t.m===MT.zirh&&t.c.join()===mail){t.m=MT.kumas;t.c=fc('@1*.8')}else if(t.b===0&&t.m===MT.levha&&t.c.join()===lev)t.c=fc('#966846')}}
  // kaftanın uyluklara düşen etekleri
  for(const s of[1,-1]){const x=s*hx,kn=hy-ut;f.on(s>0?2:3).loft([[x+s*.015,kn-.03,.0,.115,.125,'@0*.72'],[x+s*.015,kn+.015,.0,.115,.125],[x,kn+.25,0,.125,.135],[x,hy+.03,0,.12,.13]],S(12,7,4),'kumas','@1*.8',{cap:0})}
  f.on(32).loft([[0,hy-.2,-.13,.2,.075,'@0*.72'],[0,hy-.16,-.12,.2,.08],[0,hy+.02,-.02,.17,.12]],S(10,6,4),'kumas','@1*.8',{cap:0});
  if(q<2){// sadak: solda kılıfında yay, sağda okluk
-  f.on(32).loft([[.25,hy-.34,.12,.03,.06],[.25,hy-.1,.02,.035,.1],[.235,hy+.13,-.08,.03,.085,alt,'altin'],[.232,hy+.16,-.09,.03,.085]],6,'deri','#7a3526');
+  f.on(32).loft([[.25,hy-.34,.12,.03,.06],[.25,hy-.1,.02,.035,.1],[.235,hy+.13,-.08,.03,.085,alt,'altin'],[.232,hy+.16,-.09,.03,.085]],6,'deri','#7d3025');
   f.loft([[-.25,hy-.28,.06,.05,.04],[-.24,hy+.1,-.1,.06,.05,alt,'altin'],[-.235,hy+.14,-.115,.06,.05]],S(8,5,4),'deri',de);
-  if(q<1)for(let i=0;i<6;i++){const a=i*1.05,x=-.23+Math.cos(a)*.032,z=-.12+Math.sin(a)*.03;f.loft([[x,hy+.1,z,.005],[x-.005,hy+.3,z-.07,.005]],3,'ahsap','#8a6a45');f.box([x-.006,hy+.27,z-.065],[.028,.075,.006],'kumas',i%2?kr:al,{ry:a,rx:-.3})}}
+  if(q<1)for(let i=0;i<6;i++){const a=i*1.05,x=-.23+Math.cos(a)*.032,z=-.12+Math.sin(a)*.03;f.loft([[x,hy+.1,z,.005],[x-.005,hy+.3,z-.07,.005]],3,'ahsap','#966845');f.box([x-.006,hy+.27,z-.065],[.028,.075,.006],'kumas',i%2?kr:al,{ry:a,rx:-.3})}}
  // eldeki yay (kabza sol elde, +z hedef), kiriş, ok
- f.on(23);const K=[[-.6,-.03],[-.55,-.115],[-.43,-.135],[-.25,-.05],[-.1,.0],[0,-.012],[.1,.0],[.25,-.05],[.43,-.135],[.55,-.115],[.6,-.03]];f.loft((q<2?K:K.filter((_,i)=>i%2<1)).map(([y,z])=>[0,y,z,Math.abs(y)<.12?.02:.017,Math.abs(y)<.12?.024:.014,Math.abs(y)<.12?dk:Math.abs(y)>.5?'#cdbf9c':'#7c5230',Math.abs(y)<.12?'deri':'ahsap']),S(6,4,3),'ahsap','#7c5230',{ref:X1});
+ f.on(23);const K=[[-.6,-.03],[-.55,-.115],[-.43,-.135],[-.25,-.05],[-.1,.0],[0,-.012],[.1,.0],[.25,-.05],[.43,-.135],[.55,-.115],[.6,-.03]];f.loft((q<2?K:K.filter((_,i)=>i%2<1)).map(([y,z])=>[0,y,z,Math.abs(y)<.12?.02:.017,Math.abs(y)<.12?.024:.014,Math.abs(y)<.12?dk:Math.abs(y)>.5?'#cdbf9c':'#7d5031',Math.abs(y)<.12?'deri':'ahsap']),S(6,4,3),'ahsap','#7d5031',{ref:X1});
  if(q<2){f.on(24);for(const s of[1,-1])f.loft([[0,s*.56,-.115,.0045],[0,0,-.13,.0045]],3,'kemik','#d8cfb4',{cap:0});
-  f.on(25).loft([[0,0,0,.007],[0,0,.78,.007]],3,'ahsap','#a08258',{ref:X1});f.loft([[0,0,.77,.018,.006],[0,0,.86,.001,.001]],4,'metal',ce,{ref:X1});for(const r of[0,2.09,4.19])f.box([Math.sin(r)*.018,Math.cos(r)*.018,.08],[.005,.035,.12],'kumas',kr,{rz:-r})}
+  f.on(25).loft([[0,0,0,.007],[0,0,.78,.007]],3,'ahsap','#a77e4b',{ref:X1});f.loft([[0,0,.77,.018,.006],[0,0,.86,.001,.001]],4,'metal',ce,{ref:X1});for(const r of[0,2.09,4.19])f.box([Math.sin(r)*.018,Math.cos(r)*.018,.08],[.005,.035,.12],'kumas',kr,{rz:-r})}
  atCiz(f,q)};
 // at gövdesi ve takımı; kir: gövde kemiği uçları için
-function atCiz(f,q,{al='#8a2f28',alt='#a8843f',kr='#cfc3a8',de='#5e3a24',dk='#3a2417',ce='#848c93',bel='@1*.72',belk='@3*.7',ortu=null,ortuk=null,alin=null,tak=true}={}){const S=f.S,[hy,hx,ut,ub,sy,sx,ua,fa,ay]=FIGR.atli.r,D='$0',Y='$1',U='$2',X1=[1,0,0];
+function atCiz(f,q,{al='#863028',alt='#ab8042',kr='#cfc3a8',de='#583927',dk='#3a2417',ce='#848c93',bel='@1*.72',belk='@3*.7',ortu=null,ortuk=null,alin=null,tak=true}={}){const S=f.S,[hy,hx,ut,ub,sy,sx,ua,fa,ay]=FIGR.atli.r,D='$0',Y='$1',U='$2',X1=[1,0,0];
  // ---- AT. gövde: sağrı, bel, göğüs, cidago
  const GV=S([[1.2,-.93,.05,.09],[1.205,-.89,.14,.18],[1.2,-.8,.215,.245],[1.185,-.66,.262,.275],[1.17,-.48,.272,.288],[1.14,-.28,.262,.272],[1.115,-.06,.272,.285],[1.105,.14,.274,.302],[1.12,.32,.25,.328],[1.145,.48,.228,.325],[1.165,.62,.19,.27],[1.175,.72,.12,.18],[1.18,.77,.05,.08]],[[1.2,-.92,.07,.11],[1.2,-.8,.215,.245],[1.17,-.48,.272,.288],[1.115,-.06,.272,.285],[1.12,.32,.25,.328],[1.165,.62,.19,.27],[1.18,.77,.05,.08]],[[1.2,-.9,.1,.13],[1.18,-.6,.27,.28],[1.11,.1,.27,.3],[1.165,.62,.19,.27],[1.18,.77,.05,.08]]).map(([y,z,a,b])=>[0,y,z,a,b]);
  const kas=p=>{let[x,y,z]=p;const s=Math.sign(x),t=Math.max(0,(y-1.16)/.3);x*=1-.26*t*gs(z,.3,.24)-.1*t*gs(z,-.2,.2);x+=s*.022*gs(z,-.55,.15)*gs(y,1.17,.13)+s*.024*gs(z,.44,.1)*gs(y,1.12,.14)-s*.014*gs(z,.24,.05)*gs(y,1.12,.16)-s*.014*gs(z,-.33,.06)*gs(y,1.1,.12);if(z>.6)y-=.0;return[x,y,z]};
@@ -57,8 +57,8 @@ function atCiz(f,q,{al='#8a2f28',alt='#a8843f',kr='#cfc3a8',de='#5e3a24',dk='#3a
  cul([-.52,-.485,-.3,-.1,.1,.265,.3],.022,bel,'kumas',1.86,belk,.004);
  cul([-.32,-.29,-.05,.17,.2],.05,al,'kumas',1.12,kr,.0);
  f.loft([[0,1.44,-.33,.12,.03],[0,1.46,-.24,.15,.045],[0,1.45,-.05,.115,.05],[0,1.465,.1,.09,.045],[0,1.47,.19,.05,.03]],S(10,6,4),'deri',de,{ref:X1});
- f.loft([[0,1.44,-.33,.17,.035],[0,1.53,-.36,.15,.028],[0,1.6,-.385,.09,.022],[0,1.62,-.39,.03,.01]],S(8,5,4),'ahsap','#6b3a22',{ref:X1});
- f.loft([[0,1.45,.19,.1,.035],[0,1.54,.215,.07,.028],[0,1.61,.235,.04,.024,alt,'altin'],[0,1.64,.24,.035,.03,alt,'altin'],[0,1.665,.245,.004]],S(8,5,4),'ahsap','#6b3a22',{ref:X1});
+ f.loft([[0,1.44,-.33,.17,.035],[0,1.53,-.36,.15,.028],[0,1.6,-.385,.09,.022],[0,1.62,-.39,.03,.01]],S(8,5,4),'ahsap','#6d3e23',{ref:X1});
+ f.loft([[0,1.45,.19,.1,.035],[0,1.54,.215,.07,.028],[0,1.61,.235,.04,.024,alt,'altin'],[0,1.64,.24,.035,.03,alt,'altin'],[0,1.665,.245,.004]],S(8,5,4),'ahsap','#6d3e23',{ref:X1});
  if(ortu){cul([-.9,-.86,-.7,-.5,-.36,-.33],.034,ortu,'kumas',2.35,ortuk,.012);cul([.27,.3,.42,.56,.68,.71],.034,ortu,'kumas',2.3,ortuk,.012)}
  if(alin){f.on(42).loft(BS.slice(0,-2).map(([x,y,z,a,b])=>[x,y+.006,z+.006,a+.006,b+.006]),S(12,8,5),'metal',alin,{ref:X1,cap:0,a0:-.1,a1:3.24});f.on(41).loft(BY.map(([x,y,z,a,b])=>[x,y,z,a+.012,b+.012]),S(12,8,5),'levha',alin,{ref:X1,cap:0,a0:-.25,a1:3.39});f.on(40)}
  if(q<2){const ring=(z,w,d,c)=>{const a=at(z-w),b=at(z+w);f.loft([[0,a[1],z-w,a[3]+d,a[4]+d],[0,b[1],z+w,b[3]+d,b[4]+d]],S(18,10,6),'deri',c,{ref:X1,cap:0,w:kas})};ring(.13,.03,.012,dk);

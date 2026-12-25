@@ -8,7 +8,7 @@ const gs=(x,m,s)=>Math.exp(-((x-m)*(x-m))/(2*s*s));
 // ---- ortak: insan ayağı, el
 function fEl(f,q,s,y,r,m,c){f.ell([0,y,.005],[r*.62,r*1.05,r*.95],f.S(8,5,4),m,c);if(q<1){for(let i=0;i<3;i++)f.loft([[s*r*-.1,y+r*(.5-i*.5),r*.55,r*.3,r*.24],[s*-r*.55,y+r*(.48-i*.5),r*.62,r*.27,r*.22],[s*-r*.95,y+r*(.46-i*.5),r*.1,r*.2,r*.18]],5,m,c);f.loft([[s*-r*.3,y+r*.95,r*.3,r*.26],[s*-r*.6,y+r*.6,r*.75,r*.2]],5,m,c)}}
 // ---- YİĞİT
-FIG.yigit=(f,q)=>{const S=f.S,R=FIGR.yigit.r,[hy,hx,ut,ub,sy,sx,ua,fa,ay]=R,ten='#b98560',tg='#8f5f45',k='@1*.8',kk='@1*.62',al='#7e2f28',kr='#cfc3a8',ce='#848c93',de='#5a3a26',sak='#2b1f19',alt='#a8843f';
+FIG.yigit=(f,q)=>{const S=f.S,R=FIGR.yigit.r,[hy,hx,ut,ub,sy,sx,ua,fa,ay]=R,ten='#b88358',tg='#956243',k='@1*.8',kk='@1*.62',al='#7e2d26',kr='#cfc3a8',ce='#848c93',de='#563827',sak='#2b1f19',alt='#ab8042';
  for(const s of[1,-1]){const x=s*hx,th=s>0?2:3,sh=s>0?7:8,ft=s>0?34:35,kn=hy-ut;
   f.on(th).loft([[x,kn-.02,.012,.068,.075],[x,kn+.1,.008,.088,.1],[x,kn+.28,0,.1,.112],[x,hy,0,.1,.105]],S(9,6,4),'kumas','#5b4c3e');
   f.on(sh).loft([[x,ay-.01,-.012,.052,.06],[x,ay+.1,-.016,.055,.064],[x,ay+.24,-.026,.073,.083],[x,kn-.05,-.005,.075,.08,al],[x,kn+.0,.0,.082,.088]],S(9,6,4),'deri',de);
@@ -17,7 +17,7 @@ FIG.yigit=(f,q)=>{const S=f.S,R=FIGR.yigit.r,[hy,hx,ut,ub,sy,sx,ua,fa,ay]=R,ten=
  // kalça ve kaftan eteği (pileli, önü yırtmaçlı)
  const pile=(p,C,Z,i)=>{const w=Math.max(0,(hy-p[1])/.5),a=Math.atan2(p[0],p[2]),d=1+Math.sin(a*9)*.055*w;let z=p[2]*d;if(p[2]>0)z-=Math.max(0,.05-Math.abs(p[0]))*w*1.6;return[p[0]*d,p[1],z]};
  f.on(33).loft([[0,hy-.5,0,.24,.23,'@0*.72'],[0,hy-.455,0,.234,.222],[0,hy-.3,0,.212,.195],[0,hy-.13,0,.19,.165],[0,hy+.03,0,.165,.13]],S(22,10,6),'kumas',k,{w:q<1?pile:null});
- f.on(32).loft([[0,hy-.06,0,.18,.15],[0,hy+.0,0,.182,.148,al,'kumas'],[0,hy+.05,.0,.185,.152,'#6b2621','kumas'],[0,hy+.1,0,.168,.135]],S(14,8,5),'kumas',al);
+ f.on(32).loft([[0,hy-.06,0,.18,.15],[0,hy+.0,0,.182,.148,al,'kumas'],[0,hy+.05,.0,.185,.152,'#71241e','kumas'],[0,hy+.1,0,.168,.135]],S(14,8,5),'kumas',al);
  if(q<2){f.on(33);f.slab([[.05,hy-.34],[.12,hy-.32],[.125,hy],[.06,hy]],.135,.02,'kumas',al,(x,y)=>(hy-y)*.13);f.on(32).box([-.17,hy-.06,.07],[.07,.1,.06],'deri',de,{ry:-1});f.loft([[.16,hy-.16,.1,.022,.03],[.17,hy+.1,.06,.026,.034]],5,'deri','#3a2417');f.loft([[.17,hy+.1,.06,.018],[.175,hy+.18,.045,.024]],5,'kemik','#cdbf9c')}
  // gövde: örme zırh, üstünde pul göğüslük ve ayna
  const sirt=(p)=>{let[x,y,z]=p;if(z>0)z+=.018*gs(y,1.36,.07)*gs(Math.abs(x),.08,.06);else z-=.012*gs(y,1.4,.09);return[x,y,z]};
@@ -49,11 +49,11 @@ FIG.yigit=(f,q)=>{const S=f.S,R=FIGR.yigit.r,[hy,hx,ut,ub,sy,sx,ua,fa,ay]=R,ten=
   f.box([0,.035,0],[.026,.024,.15],'altin',alt);f.loft([[0,-.1,.018,.018,.024],[0,-.07,.002,.014,.018],[0,.03,0,.016,.02]],6,'deri','#33211a')}else f.box([0,.46,-.02],[.02,.92,.05],'metal','#c2c9ce',{rx:-.07});
  // kalkan: hafif bombeli, deri yüzlü, çelik göbekli
  const fz=r=>.095-.075*(r/.31)**2,N=S(22,12,7);const kal=(c1,c2,c3)=>f.disc(q<2?[[0,ce,'metal'],[.03,ce,'metal'],[.07,alt,'altin'],[.082,c1],[.15,(j)=>j%2?c1:c2],[.215,c1],[.23,c3],[.27,c1],[.29,ce,'metal'],[.31]]:[[0,ce,'metal'],[.09,c1],[.31]],N,fz,'deri');
- f.on(23,31);kal(al,alt,'#4a1c18');f.on(23,32);kal('@1*.85',kr,'@1*.5');f.on(23,33);kal('#6a4a2e','#8a2f28','#3f2a1a');f.on(23).loft([[0,0,.0,.312,.312],[0,0,.022,.316,.316]],N,'metal',ce,{ref:[1,0,0],cap:0});f.loft([[0,0,.0,.001,.001],[0,0,.001,.31,.31]],N,'ahsap','#4f3522',{cap:0,ref:[1,0,0]});
+ f.on(23,31);kal(al,alt,'#462419');f.on(23,32);kal('@1*.85',kr,'@1*.5');f.on(23,33);kal('#71482c','#863028','#3f2a1a');f.on(23).loft([[0,0,.0,.312,.312],[0,0,.022,.316,.316]],N,'metal',ce,{ref:[1,0,0],cap:0});f.loft([[0,0,.0,.001,.001],[0,0,.001,.31,.31]],N,'ahsap','#4f3522',{cap:0,ref:[1,0,0]});
  if(q<1)for(let i=0;i<6;i++){const a=i*1.047;f.ell([Math.cos(a)*.25,Math.sin(a)*.25,fz(.25)+.004],[.012,.012,.01],5,'metal',ce)}
 };
 // ---- İSKELET
-FIG.iskelet=(f,q)=>{const S=f.S,[hy,hx,ut,ub,sy,sx,ua,fa,ay]=FIGR.iskelet.r,b='#cabd9b',bd='#978a6c',bk='#3a3028',mor='#54406b',pas='#7a5238',ce='#747a78',de='#463224',is='#57e6d2';
+FIG.iskelet=(f,q)=>{const S=f.S,[hy,hx,ut,ub,sy,sx,ua,fa,ay]=FIGR.iskelet.r,b='#cabd9b',bd='#978a6c',bk='#3a3028',mor='#54426d',pas='#7c5034',ce='#747a78',de='#463224',is='#68d8c9';
  const kem=(a,c,r)=>{const d=[0,1,2].map(i=>c[i]-a[i]),p=t=>a.map((v,i)=>v+d[i]*t);f.loft(q<2?[[...p(0),r*1.0],[...p(.05),r*1.75,r*1.4],[...p(.14),r*1.3],[...p(.3),r*.85],[...p(.65),r*.8],[...p(.87),r*1.25],[...p(.95),r*1.7,r*1.4],[...p(1),r*1.0]]:[[...a,r*1.35],[...c,r*1.35]],S(7,5,3),'kemik',b)};
  for(const s of[1,-1]){const x=s*hx,kn=hy-ut;f.on(s>0?2:3);kem([x,kn+.01,0],[x,hy,0],.027);if(q<1)f.ell([x,kn,.03],[.026,.03,.02],6,'kemik',b);f.on(s>0?7:8);kem([x-s*.006,ay,-.005],[x-s*.006,kn-.01,0],.024);if(q<1)f.loft([[x+s*.03,ay+.02,-.012,.01],[x+s*.036,kn-.05,-.01,.011]],5,'kemik',bd);
   if(s>0){f.loft([[x,ay+.05,-.01,.048,.055],[x,ay+.2,-.012,.062,.07],[x,kn-.06,0,.062,.068],[x,kn-.02,.01,.05,.055]],S(9,6,4),'metal',pas)}else if(q<2){f.loft([[x,ay+.03,-.01,.045,.052],[x,ay+.2,-.012,.058,.064]],S(9,6,4),'deri',de)}
@@ -87,7 +87,7 @@ FIG.iskelet=(f,q)=>{const S=f.S,[hy,hx,ut,ub,sy,sx,ua,fa,ay]=FIGR.iskelet.r,b='#
  if(q<2){f.loft([[0,0,.03,.075,.075],[0,0,.06,.062,.062],[0,0,.085,.02,.02],[0,0,.087,.001]],S(10,6,4),'metal',pas,{ref:[1,0,0]});for(const[a,c]of[[1.9,5.2],[5.7,7.1]]){const P=[],m=S(10,5,0);for(let j=0;j<=m;j++){const t=a+(c-a)*j/m;P.push([Math.cos(t)*.305,Math.sin(t)*.305,-.01])}f.tube(P,.014,S(5,3,3),'metal',pas)}f.box([0,.13,.046],[.46,.03,.012],'metal',pas,{rz:.05})}
 };
 // ---- DEV: iri kemikli, kambur, yaralı; post ve zincir
-FIG.dev=(f,q)=>{const S=f.S,[hy,hx,ut,ub,sy,sx,ua,fa,ay]=FIGR.dev.r,t='#7a836c',tk='#59604e',ta='#928a68',di='#b9ab84',po='#5b4230',pk='#3c2a1f',de='#4a3020',ce='#6a6f72',sac='#2c221c';
+FIG.dev=(f,q)=>{const S=f.S,[hy,hx,ut,ub,sy,sx,ua,fa,ay]=FIGR.dev.r,t='#7a836c',tk='#59604e',ta='#928a68',di='#b6af7e',po='#5b4230',pk='#3c2a1f',de='#4a3020',ce='#6a6f72',sac='#2c221c';
  for(const s of[1,-1]){const x=s*hx,kn=hy-ut;f.on(s>0?2:3).loft([[x,kn-.03,.015,.092,.1],[x,kn+.06,.01,.108,.122],[x,kn+.22,.0,.142,.155],[x,hy,0,.145,.15]],S(11,7,4),'ten',t,{w:q<2?p=>[p[0]+s*.012*gs(p[1],kn+.24,.06),p[1],p[2]+(p[2]>0?.02*gs(p[1],kn+.2,.07):0)]:null});
   f.on(s>0?7:8).loft([[x,ay-.03,-.005,.075,.082],[x,ay+.06,-.01,.076,.085],[x,ay+.2,-.03,.1,.115],[x,kn-.02,.0,.096,.1],[x,kn+.03,.02,.07,.07]],S(11,7,4),'ten',t);f.loft([[x,ay+.02,-.008,.088,.096],[x,ay+.17,-.022,.108,.12]],S(11,7,4),'post',po,{cap:0});if(q<1)for(const y of[ay+.06,ay+.13])f.loft([[x,y-.01,-.013,.1,.108],[x,y+.012,-.015,.103,.111]],11,'deri',de);
   f.on(s>0?34:35).loft([[x,.05,-.13,.06,.05],[x,.075,-.06,.082,.08],[x,.06,.08,.1,.062],[x,.042,.17,.1,.042]],S(9,6,4),'ten',tk);if(q<1)for(let i=0;i<4;i++){const X=x+s*(.075-i*.048);f.ell([X,.034,.195+(i===3?.012:0)-(i===0?.02:0)],[.028+(i===3?.008:0),.032,.046],6,'ten',t);f.box([X,.046,.232-(i===0?.02:0)+(i===3?.012:0)],[.03,.018,.016],'kemik','#6f6348',{bv:0})}}
@@ -119,7 +119,7 @@ FIG.dev=(f,q)=>{const S=f.S,[hy,hx,ut,ub,sy,sx,ua,fa,ay]=FIGR.dev.r,t='#7a836c',
  f.on(9);const w='#5e4530',wd='#46331f';f.loft([[0,-.34,0,.036],[0,-.3,0,.042],[0,.12,0,.04,.04,de,'deri'],[0,.3,.0,.047],[0,.55,.006,.07],[.006,.72,0,.092],[0,.9,0,.108,.104],[-.004,1.05,0,.112],[0,1.18,0,.1,.104],[0,1.23,0,.06]],S(11,7,5),'ahsap',w,{w:q<1?(p,C,Z,i)=>[p[0]*(1+.09*Math.sin(i*5+Math.atan2(C,Z)*3)),p[1],p[2]*(1+.09*Math.cos(i*3+Math.atan2(C,Z)*2))]:null});
  if(q<2){for(const y of[.66,.86,1.08])f.loft([[0,y,0,.1+(y>.7?.017:-.004)],[0,y+.045,0,.105+(y>.7?.016:0)]],S(11,7,4),'metal',ce,{cap:0});for(let i=0;i<S(11,6,0);i++){const a=i*2.4,y=.76+(i%3)*.17,r=.1;f.loft([[Math.cos(a)*r,y,Math.sin(a)*r,.019],[Math.cos(a)*(r+.075),y+.012,Math.sin(a)*(r+.075),.002]],S(5,4,3),'metal','#8b9196')}f.loft([[.03,.45,.03,.022],[.075,.52,.07,.013]],5,'ahsap',wd)}
 };
-function figSancak(f,q){const S=f.S;f.on(9).loft([[0,-1,0,.024],[0,2.3,0,.02]],S(7,4,3),'ahsap','#54392a');f.loft([[0,2.28,0,.03],[0,2.33,0,.045],[0,2.39,0,.03],[0,2.56,0,.003]],S(8,5,3),'altin','#a8843f');
+function figSancak(f,q){const S=f.S;f.on(9).loft([[0,-1,0,.024],[0,2.3,0,.02]],S(7,4,3),'ahsap','#54392a');f.loft([[0,2.28,0,.03],[0,2.33,0,.045],[0,2.39,0,.03],[0,2.56,0,.003]],S(8,5,3),'altin','#ab8042');
  f.on(6);const X0=.02,X1=1.2,Y0=1.3,Y1=2.24,nx=S(10,6,3),yb=x=>Y0+(x>X1-.4?(x-X1+.4)*.5:0),yt=x=>Y1-(x>X1-.4?(x-X1+.4)*.5:0);
  const cell=(a,b,c0,c1,m,c,z)=>{for(const s of[1,-1]){const N=[0,0,s],P=(x,k)=>[x,yb(x)+(yt(x)-yb(x))*k,z*s];f.poly([P(a,c0),P(b,c0),P(b,c1),P(a,c1)],N,m,c)}};
  for(let i=0;i<nx;i++){const a=X0+(X1-X0)*i/nx,b=X0+(X1-X0)*(i+1)/nx;cell(a,b,0,.08,'kumas','@3*.7',.004);cell(a,b,.08,.92,'kumas',i<1?'@3*.7':'@0*.8',.004);cell(a,b,.92,1,'kumas','@3*.7',.004)}

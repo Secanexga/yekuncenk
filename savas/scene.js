@@ -3,12 +3,12 @@
 const inv=(h,k=1)=>[1,3,5].map(i=>{const t=Math.min(.985,Math.pow(parseInt(h.substr(i,2),16)/255,1.25));return-Math.log(1-t)/2.5*k});
 // g: zemin koyu, açık, ot ucu, toprak | sis, güneş yönünde sis | ışık, gölge ışığı | ağaç | gök tepe, orta | bulut ışık, gölge | dağ ışık, gölge | kar 0-1, dağ boyu, yıldız, bulut
 const PAINT={
- cayir:{g:['#7e6638','#bb9550','#cfab5c','#8f7048'],fog:'#c99a72',fogS:'#f6c987',li:[1.62,1.2,.78],am:[.36,.32,.38],tr:'#565628',top:'#84748a',mid:'#dca47c',cl:'#f2b07c',cs:'#8a6272',mt:['#c38a66','#6f5668'],p:[.85,1,0,1]},
- orman:{g:['#5f6a30','#9a9044','#b5a450','#7d6638'],fog:'#b0a078',fogS:'#f0cc88',li:[1.5,1.22,.8],am:[.34,.35,.36],tr:'#3f5426',top:'#6f7580',mid:'#cda678',cl:'#f2c488',cs:'#8c7c80',mt:['#9a8a66','#565c60'],p:[.4,.75,0,.9]},
- dag:{g:['#7a6850','#aa9068','#a8985c','#84705c'],fog:'#b498a0',fogS:'#f2c498',li:[1.5,1.2,.92],am:[.36,.35,.44],tr:'#46502e',top:'#66688c',mid:'#c99a96',cl:'#f6ba94',cs:'#84708c',mt:['#b48a78','#5c5270'],p:[1.25,1.5,0,1]},
- col:{g:['#b0803e','#dfb068','#cda55c','#c08a50'],fog:'#e0ae78',fogS:'#ffdc98',li:[1.62,1.26,.8],am:[.4,.34,.34],tr:'#6e6e34',top:'#8c8290',mid:'#e6ae78',cl:'#fcca90',cs:'#b48c84',mt:['#d09a68','#8a6258'],p:[0,.7,0,.45]},
- kar:{g:['#a8a4b4','#e2d8d8','#b8a684','#94867e'],fog:'#c4b0bc',fogS:'#fad4b4',li:[1.35,1.14,.96],am:[.42,.44,.56],tr:'#4e5e58',top:'#6c7494',mid:'#d4a8a8',cl:'#fac8ac',cs:'#8e84a0',mt:['#c8a8a0','#6c6888'],p:[2.6,1.2,0,1]},
- kiyi:{g:['#94784a','#d0ac6c','#b4a45c','#b89460'],fog:'#cca488',fogS:'#fcd094',li:[1.6,1.22,.82],am:[.36,.35,.42],tr:'#56622e',top:'#6e7694',mid:'#dca47c',cl:'#fabc84',cs:'#98788a',mt:['#bc8e74','#6c5c74'],p:[.6,.55,0,1]},
+ cayir:{g:['#746845','#ba9859','#ccab67','#986e43'],fog:'#d1b38a',fogS:'#f0d39b',li:[1.62,1.2,.78],am:[.36,.32,.38],tr:'#565628',top:'#888b98',mid:'#dcb78a',cl:'#efc99b',cs:'#957c7d',mt:['#c9886b','#6f5668'],p:[.85,1,0,1]},
+ orman:{g:['#5f693a','#919451','#baa25c','#746844'],fog:'#c7b58c',fogS:'#eed49b',li:[1.5,1.22,.8],am:[.34,.35,.36],tr:'#3f5426',top:'#7f8b94',mid:'#d6b789',cl:'#efd1a0',cs:'#968782',mt:['#9a8a66','#565c60'],p:[.4,.75,0,.9]},
+ dag:{g:['#7a6850','#a89166','#a89762','#84705c'],fog:'#c8b29d',fogS:'#efd1a2',li:[1.5,1.2,.92],am:[.36,.35,.44],tr:'#46502e',top:'#7b8699',mid:'#d5b395',cl:'#f1cda5',cs:'#928288',mt:['#b88768','#5c5270'],p:[1.25,1.5,0,1]},
+ col:{g:['#b17e47','#dab370','#c9a665','#be8854'],fog:'#dabb8d',fogS:'#f4daa2',li:[1.62,1.26,.8],am:[.4,.34,.34],tr:'#6e6e34',top:'#8b909b',mid:'#e0bb89',cl:'#f3d3a3',cs:'#a68d84',mt:['#cc9c61','#8a6258'],p:[0,.7,0,.45]},
+ kar:{g:['#a8a4b4','#e2d8d8','#b8a684','#94867e'],fog:'#c9b6b3',fogS:'#f6d6b0',li:[1.35,1.14,.96],am:[.42,.44,.56],tr:'#4e5e58',top:'#757f98',mid:'#d6b0a3',cl:'#f6cdad',cs:'#928798',mt:['#c8a8a0','#6c6888'],p:[2.6,1.2,0,1]},
+ kiyi:{g:['#9e7547','#cdac6f','#b9a362','#b19665'],fog:'#d2b793',fogS:'#f3d5a0',li:[1.6,1.22,.82],am:[.36,.35,.42],tr:'#56622e',top:'#7f8c9d',mid:'#dcb78a',cl:'#f2ce9f',cs:'#9a8587',mt:['#c68a72','#6c5c74'],p:[.6,.55,0,1]},
  gece:{g:['#2c3a3e','#4c5c5c','#5a7064','#3c4244'],fog:'#3c4866',fogS:'#7484ac',li:[.6,.7,1.0],am:[.2,.23,.36],tr:'#2a3c38',top:'#0e1630',mid:'#324064',cl:'#7886a8',cs:'#1e2844',mt:['#5a6a8c','#1e2640'],p:[1,1,1,.7]}};
 const PT=PAINT[S.spec.scene]||PAINT.cayir,GK=PT.li.map((v,i)=>v*.55+PT.am[i]+.03),alb=h=>inv(h).map((v,i)=>v/GK[i]);
 const SCU=new Float32Array([...PT.g.slice(0,3).map(alb),inv(PT.fog),inv(PT.fogS),PT.li,PT.am,alb(PT.tr)].flat()),DUST=inv(PT.fogS).map((v,i)=>v*.62+inv(PT.fog)[i]*.5);
@@ -40,7 +40,7 @@ void main(){float a=(q.x-.5)*6.2831853,tt=q.y/1.28,e=.45*tt/(1.-tt)-.04;vec3 d=v
    float hzf=(k==0?.62:k==1?.3:.3)+.55*exp(-max(e,0.)*(k==2?60.:26.));vec3 fg=mix(uSc[3],uSc[4],pow(su,5.));c=mix(m,fg,clamp(hzf,0.,1.));mask=0.;}}
  if(e<.004)c=mix(c,mix(uSc[3],uSc[4],pow(su,5.)),smoothstep(.02,-.01,e));
  c+=(hs(gl_FragCoord.xy)-.5)*.004;o=vec4(clamp(c*.5,0.,1.),mask);}`);
- gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.viewport(0,0,W,H_);gl.disable(gl.DEPTH_TEST);gl.useProgram(P.p);gl.uniform1f(P.u.uSm,1);gl.uniform3fv(P.u['uSc[0]'],SCU);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.viewport(0,0,W,H_);gl.disable(gl.DEPTH_TEST);gl.useProgram(P.p);gl.uniform3fv(P.u['uSc[0]'],SCU);
  const sn=inv(S.spec.scene==='gece'?'#a8b8dc':'#fff0dc');gl.uniform3fv(P.u['uK[0]'],new Float32Array([inv(PT.top),inv(PT.mid),inv(PT.cl),inv(PT.cs),inv(PT.mt[0]),inv(PT.mt[1]),sn,sn,sn].flat()));gl.uniform4f(P.u.uP,PT.p[0],PT.p[1],PT.p[2],PT.p[3]);gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLES,0,3);gl.deleteFramebuffer(f);gl.deleteProgram(P.p);return t}
 // Zemin boyası: x -300..300, z -160..440. Küçük harita da bunu kullanır.
 const GR=[-300,-160,600];
@@ -57,7 +57,7 @@ void main(){vec2 p=vec2(${GR[0]}.,${GR[1]}.)+q*${GR[2]}.;float big=fb(p*.011+4.)
   float k=smoothstep(L+2.,L-1.5,l+n)*(ar?smoothstep(4.,1.,abs(f)+n)*.6:smoothstep(-6.,-2.5,f+n)*smoothstep(8.5,5.,f+n));c=mix(c,uK[0]*(ar?1.:.72+.5*smoothstep(1.2,3.6,f))*(.8+.4*fi),k);}
  if(abs(uSea)>.5){c=mix(c,uK[0]*1.2,smoothstep(78.,100.,p.y*sign(uSea)+8.*(m-.5)));c=mix(c,uK[1],smoothstep(106.,112.,p.y*sign(uSea)));}
  o=vec4(clamp(c*1.4,0.,1.),1);}`);
- gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.viewport(0,0,N,N);gl.disable(gl.DEPTH_TEST);gl.useProgram(P.p);gl.uniform1f(P.u.uSm,1);gl.uniform3fv(P.u['uSc[0]'],SCU);gl.uniform3fv(P.u['uK[0]'],new Float32Array([alb(PT.g[3]),alb(PT.mid).map((v,i)=>v*.45+alb('#5c8c94')[i]*.4)].flat()));
+ gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.viewport(0,0,N,N);gl.disable(gl.DEPTH_TEST);gl.useProgram(P.p);gl.uniform3fv(P.u['uSc[0]'],SCU);gl.uniform3fv(P.u['uK[0]'],new Float32Array([alb(PT.g[3]),alb(PT.mid).map((v,i)=>v*.45+alb('#5c8c94')[i]*.4)].flat()));
  gl.uniform1fv(P.u['uRv[0]'],Float32Array.from({length:48},(_,i)=>rivX(i*16-80)));gl.uniform1f(P.u.uRon,RIV?1:0);gl.uniform3f(P.u.uIr,IRM?IRM.z:0,IRM?IRM.en:0,IRM?1:0);if(IRM){const a=new Float32Array(8);IRM.g.forEach((g,i)=>a.set([g.x,g.L],i*2));gl.uniform2fv(P.u['uIg[0]'],a)}if(HAT.length){const a=new Float32Array(24),l=new Float32Array(6);HAT.forEach((h,i)=>{a.set([h.x,h.z,h.s,h.c],i*4);l[i]=h.araba?-h.L:h.L});gl.uniform4fv(P.u['uHa[0]'],a);gl.uniform1fv(P.u['uHl[0]'],l)}gl.uniform1f(P.u.uSea,SEA?SEY:0);gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLES,0,3);
  // küçük harita resmi
  const n=256,s=rgba(n,n);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,f);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,s.f);const m=v=>(v-GR[0])/GR[2]*N,mz=v=>(v-GR[1])/GR[2]*N;gl.blitFramebuffer(m(-MAPR),mz(MZ0),m(MAPR),mz(MZ1),0,0,n,n,gl.COLOR_BUFFER_BIT,gl.LINEAR);MAPPX=new Uint8Array(n*n*4);gl.bindFramebuffer(gl.FRAMEBUFFER,s.f);gl.readPixels(0,0,n,n,gl.RGBA,gl.UNSIGNED_BYTE,MAPPX);gl.deleteFramebuffer(s.f);gl.deleteTexture(s.t);
