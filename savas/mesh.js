@@ -190,3 +190,10 @@ function gunMesh(high){
   o.tri([-.63,2.7,-1],[-.63,2.08,-1],[-.66,2.35,-2.23],b,M.flag);
   o.tri([-.63,2.7,-1],[-.66,2.35,-2.23],[-.63,2.08,-1],b,M.flag);
   return o.v}
+// Uçanların yüksekliği (FLY cinsinden): herkes kendi katında ağır ağır süzülür, kalkış ve iniş alaya yayılır. Yalnız görüntü, kurallara karışmaz
+let ucT=0;
+function ucus(m,u,dt){const s=m.seed,s2=(s*7.31+.13)%1,say=u.solo?0:(m.slot/Math.max(1,u.n0)*.6+s*.4)*.42,a=u.solo?(u.dive?u.fa:u.fa*u.fa*(3-2*u.fa)):sst(say,say+.58,u.fa),t=time,k=u.solo?.45:1;
+  const w1=.5+.3*s2,w2=1.1+.5*s,p1=s*31,p2=s2*47,h=1+(u.solo?0:(s2-.5)*.38)+k*(.12*Math.sin(t*w1+p1)+.05*Math.sin(t*w2+p2)),vh=k*(.12*w1*Math.cos(t*w1+p1)+.05*w2*Math.cos(t*w2+p2))*a,y=a*h;
+  // tırmanırken burun kalkar, inerken eğilir, dönerken yana yatar; hepsi yumuşatılır
+  const da=m.fa==null||dt<=0?0:clamp((a-m.fa)/dt,-2,2);m.fa=a;const pt=clamp((da*.55+vh)*FLY/Math.max(5,m.sp+3),-.5,.5)*Math.min(1,a*4),rl=clamp(wrap(m.yaw-m.pyaw)/DT*.32,-.5,.5)*Math.min(1,a*2)+k*.05*Math.sin(t*w1*.8+p2)*a,q=1-Math.exp(-3*dt);
+  m.fp+=(pt-m.fp)*q;m.fr+=(rl-m.fr)*q;return y}
