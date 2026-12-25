@@ -874,16 +874,17 @@ function surAi(side,t,me,live,near,dist){
   }else{
     const cik=yaya.filter(u=>(u.mrd||sizar(u))&&!st.yuk),mv=SUR.mer.some(L=>L.hp>0);
     const topcu=ser.some(u=>u.gun&&u.ammo&&!u.gun.abandoned),ic=live.filter(icte);
-    if(mv)for(const L of SUR.mer)if(L.hp>0&&!G.length)G.push({x:L.x,L:3,m:1});const hazir=G.length>0&&(G[0].m||!topcu||G.length>1||t>150);if(hazir&&!st.yuk){st.yuk=t}
+    if(mv)for(const L of SUR.mer)if(L.hp>0&&!G.length)G.push({x:L.x,L:3,m:1});if(!G.length)st.yuk=0;if(!gecitler().length){// geçecek yer ve onu açacak kimse kalmadıysa kuşatan çekilir
+      if(t>60&&!me.some(u=>fighting(u)&&!u.big&&!u.lord&&u.type!=='okcu'||fighting(u)&&u.ammo>0&&(u.gun||u.type==='okcu')||u.fly&&fighting(u))){for(const u of me)if(fighting(u))startRout(u);return}}const hazir=G.length>0&&(G[0].m||!topcu||G.length>1||t>150);if(hazir&&!st.yuk){st.yuk=t}
     yaya.sort((a,b)=>b.n0*b.A-a.n0*a.A).forEach((u,i)=>{
       if(u.fly){const o=live.filter(e=>e.type==='okcu'&&!e.gun&&e.eng<.2),h=o.length?o:ic.length?ic:live;if(u.eng<.05&&(!u.target||!fighting(u.target))&&(t>25||st.yuk))orderAttack(u,near(u,h)[0]);return}
       if(u.eng>.08&&!(Y.kapi.hp>0&&surS(u.cz)<-1))return;
       if(SUR.koc&&SUR.koc.hp>0&&SUR.koc.u===u&&SUR.kapi.hp>0){if(t>12&&!st.yuk&&(!u.order||u.order.type!=='move'))orderMove(u,0,surZ(-8.2-derinlik(u)/2),yon,0,true);if(!st.yuk||t<st.yuk+20)return}
       if((u.mrd||sizar(u))&&surS(u.cz)<-1.4){if(t>12&&(!u.order||u.order.type!=='move'||surS(u.order.z)<10)){st.mx??={};const n=st.mx[u.id]??=Object.keys(st.mx).length,X=bosYer([-26,27,-60,61][n%4]);orderMove(u,X,surZ(24),yon,0,true)}return}
       if(sizar(u)!==2&&(st.mx&&u.id in st.mx)&&!st.yuk&&surS(u.cz)<8){const ust=S.units.filter(o=>o.team===side&&st.mx[o.id]!=null&&fighting(o)&&surS(o.cz)>-1.4).length;if(ust<2&&u.alive>12){const X=bosYer([-26,27,-60,61][st.mx[u.id]%4]);if(u.eng<.05&&(!u.order||u.order.type!=='move'||surS(u.order.z)>6))orderMove(u,X,surZ(2),yon,0,true);return}}
-      if(!st.yuk){const on=u.solo||(st.on=[...(st.on||[]).filter(q=>yaya.includes(q)),...yaya.filter(q=>!q.solo&&!q.fly&&!(st.on||[]).includes(q)).sort((a,b)=>(SUR.koc&&SUR.koc.u===b)-(SUR.koc&&SUR.koc.u===a))].slice(0,2)).includes(u);
+      if(!st.yuk&&surS(u.cz)<-1.4){const on=u.solo||(st.on=[...(st.on||[]).filter(q=>yaya.includes(q)),...yaya.filter(q=>!q.solo&&!q.fly&&!(st.on||[]).includes(q)).sort((a,b)=>(SUR.koc&&SUR.koc.u===b)-(SUR.koc&&SUR.koc.u===a))].slice(0,2)).includes(u);
         if(on&&t>14)git(u,0,surZ(20),true);else git(u,clamp(u.x,-70,70),surZ(-46),false);return}
-      const g=G[(i+(st.yuk|0))%G.length],icim=surS(u.cz)>5;
+      const g=G.length?G[(i+(st.yuk|0))%G.length]:{x:u.cx},icim=surS(u.cz)>5;
       if(!icim&&u.order&&u.order.type==='move'&&surS(u.order.z)>10)return;
       if(!icim){orderMove(u,g.x,surZ(24),yon,0,true);u.forced=false;return}
       const[e,d]=ic.length?near(u,ic):[null,1e9];if(e&&d<(M.say>1?14:40)){if(u.target!==e)orderAttack(u,e)}else git(u,M.x+(i%3-1)*6,M.z,true)});
