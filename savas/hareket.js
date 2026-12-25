@@ -21,7 +21,7 @@ const HAVUZ=[
  {ad:'ferahla',kim:'piyade okcu bey',ag:1.6,sure:[2.2,3.4],glsl:`q3.y+=yn*.10*k;q2.w+=.05*k*abs(sin(u*6.283));kb.z-=yn*.16*sin(u*12.57)*k;kb.x+=.12*cos(u*12.57)*k;`},
  {ad:'yayabak',kim:'okcu',ag:1.8,sure:[2.4,3.4],glsl:`q2.xyz=mix(q2.xyz,vec3(-.10,.02,.72),k);q0.xyz=mix(q0.xyz,vec3(.30,-.10+.12*sin(u*14.),.58),k);kb.y+=.2*k;kb.z+=.14*k;`},
  {ad:'sadak',kim:'okcu',ag:1.4,sure:[1.8,2.6],glsl:`q0.xyz=mix(q0.xyz,vec3(-.10,.42+.06*sin(u*20.),-.26),k);q0.w-=.14*k;kb.x-=.45*k;kb.y+=.1*k;`},
- {ad:'sahlan',kim:'atli atbey',ag:1.2,sure:[2.3,3],kos:k=>k.bk!==1&&k.bk!==2,glsl:`q3.z=max(q3.z,.92*smoothstep(.02,.27,u)*(1.-smoothstep(.62,.9,u))*hg);q1.w+=.30*k;kb.y-=.1*k;hBs+=.10*sin(u*22.)*k;`},
+ {ad:'sahlan',kim:'atli atbey',ag:2.4,sure:[2.3,3],kos:k=>k.bk!==1&&k.bk!==2,glsl:`q3.z=max(q3.z,.92*smoothstep(.02,.27,u)*(1.-smoothstep(.62,.9,u))*hg);q1.w+=.30*k;kb.y-=.1*k;hBs+=.10*sin(u*22.)*k;`},
  {ad:'eselen',kim:'atli atbey',ag:1.8,sure:[2,3],kos:k=>k.bk!==1,glsl:`hEs=k;hBa+=.38*k;kb.y+=.18*k;`},
  {ad:'bassalla',kim:'atli atbey',ag:1.8,sure:[1.3,2],glsl:`hBs+=.34*sin(u*31.)*k;hBa-=.12*k;`},
  {ad:'otla',kim:'atli',ag:1.3,sure:[3.5,5],glsl:`hBa+=(1.25+.07*sin(u*28.))*k;q1.w+=.07*k;`},
