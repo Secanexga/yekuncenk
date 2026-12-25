@@ -103,10 +103,10 @@ function addUnit(team,sp,x,z,files){const side=S.spec.sides[team],D=sp.lord?{fac
   const k={...b};if(big&&!so){Object.assign(k,{sx:2.1,sz:3.5,rad:1,reach:2.3})}if(huge){k.sx=2.2;k.sz=2.6;k.rad=.95;k.reach=2.5}k.walk*=.5+.5*q;k.run*=q;
   if(sp.lord&&!big&&side.faction!=='ejder'){k.run*=.72}
   const lv=sp.lord?1+.05*((side.lord.level||1)-1):1,A=D.atk/100*ps*(1+.08*st)*(M.atk||1)*(sp.atk||1)*lv*BAL[side.faction]*PACE,H=D.dur/100*ps*(1+.06*st)*(M.hp||1)*BAL[side.faction];
-  const u={id:S.units.length,rid:sp.id,origin:team,gun:null,lure:null,feint:null,spent:false,chase:null,counter:null,bow:false,ranged:false,arc:0,wx:.01,wz:.01,swap:null,fear:null,panic:0,pressure:.01,back:-1.5,pauseT:-1.5,shockT:-99.5,wait:null,ping:null,team,fac:side.faction,uid:sp.lord?side.faction+'_lider':sp.unit,type:cls,name:D.name,nick:sp.name||null,stars:st,k,big,solo:so,huge,fly:!!BIG[sp.lord?side.faction+'_lider':sp.unit],air:0,pair:0,A,Dm:b.def/H,x,z,yaw,files:files||k.files,men:[],alive:n,n0:n,morale:1,run:false,order:null,vel:0,eng:0,flank:0,loss:0,rout:false,gone:false,rallied:0,ammo:18,target:null,forced:false,dirty:0,shotT:0,cohesion:0,kills:0,leech:0,breathT:-99,b:{atk:1,def:1,spd:1,arrow:1,tgt:0,leech:1},range:RANGE*(D.mnz||100)/100,huc:(D.huc||100)/100+1e-9,oka:100/(D.zrh||100)+1e-9,moral:((D.mor||100)-100)*.005+1e-9,cx:x+.001,cz:z+.001,pcx:x+.001,pcz:z+.001,siren:-1.5,basinc:-1.5,su:0,ty:.01,egim:.01,dty:.01,rg0:0,ust:0,gem:null,mrd:0,kur:.01,kulT:-1.5,canT:.01,crumble:0,siper:null,yer:null,gun_:false,yol:null,dive:null,lkF:null,aim:null,routT:-1.5,hold:false,vis:1.01,lo:null,kk:{walk:.1,run:.1}};
+  const u={id:S.units.length,rid:sp.id,origin:team,gun:null,lure:null,feint:null,spent:false,chase:null,counter:null,bow:false,ranged:false,arc:0,wx:.01,wz:.01,swap:null,fear:null,panic:0,pressure:.01,back:-1.5,pauseT:-1.5,shockT:-99.5,wait:null,ping:null,team,fac:side.faction,uid:sp.lord?side.faction+'_lider':sp.unit,type:cls,name:D.name,nick:sp.name||null,stars:st,k,big,solo:so,huge,fly:!!BIG[sp.lord?side.faction+'_lider':sp.unit],air:0,pair:0,A,Dm:b.def/H,x,z,yaw,files:files||k.files,men:[],alive:n,n0:n,morale:1,run:false,order:null,vel:0,eng:0,flank:0,loss:0,rout:false,gone:false,rallied:0,ammo:18,target:null,forced:false,dirty:0,shotT:0,cohesion:0,kills:0,leech:0,breathT:-99,b:{atk:1,def:1,spd:1,arrow:1,tgt:0,leech:1},range:RANGE*(D.mnz||100)/100,huc:(D.huc||100)/100+1e-9,oka:100/(D.zrh||100)+1e-9,moral:((D.mor||100)-100)*.005+1e-9,cx:x+.001,cz:z+.001,pcx:x+.001,pcz:z+.001,siren:-1.5,basinc:-1.5,su:0,ty:.01,egim:.01,dty:.01,rg0:0,ust:0,gem:null,fa:.001,mrd:0,kur:.01,kulT:-1.5,canT:.01,crumble:0,siper:null,yer:null,gun_:false,yol:null,dive:null,lkF:null,aim:null,routT:-1.5,hold:false,vis:1.01,lo:null,kk:{walk:.1,run:.1}};
   u.hp0=cls==='canavar'?100*H:sp.lord?80*lv*(M.hp||1)*(M.lordHp||1):.5;S.units.push(u);if(sp.lord){S.lords[team]=u;u.lord=true}
   for(let i=0;i<n;i++){const[a,b_]=slotPos(u,i),mid=u.files>>1;
-    const m={u,slot:i,x:a+rr(-.15,.15),z:b_+rr(-.15,.15),vx:0,vz:0,yaw,sp:0,phase:rr(0,6.28),seed:rnd(),jx:rr(-.16,.16),jz:rr(-.16,.16),dead:0,action:0,act:0,cd:rr(0,1.2),flag:!so&&!big&&n>20&&i===mid,alive:true,gone:false,hp:u.hp0,tg:null,px:.1,pz:.1,pyaw:.1,pph:.1,pact:.1,pdead:.1,flanked:.1,err:.1,swing:0,stun:.1,riseT:0,tir:.1,bin:0,binT:.1,bx:.1,tk:0,td:1,mer:null,risen:0,sw:.1,rise:.1,hit:false};m.tir=m.pdead=m.flanked=m.err=m.stun=m.sw=m.rise=0;
+    const m={u,slot:i,x:a+rr(-.15,.15),z:b_+rr(-.15,.15),vx:0,vz:0,yaw,sp:0,phase:rr(0,6.28),seed:rnd(),jx:rr(-.16,.16),jz:rr(-.16,.16),dead:0,action:0,act:0,cd:rr(0,1.2),flag:!so&&!big&&n>20&&i===mid,alive:true,gone:false,hp:u.hp0,tg:null,px:.1,pz:.1,pyaw:.1,pph:.1,pact:.1,pdead:.1,flanked:.1,err:.1,swing:0,stun:.1,riseT:0,fa:.1,fh:.1,fp:.1,fr:.1,tir:.1,bin:0,binT:.1,bx:.1,tk:0,td:1,mer:null,risen:0,sw:.1,rise:.1,hit:false};m.fa=m.fh=m.fp=m.fr=m.tir=m.pdead=m.flanked=m.err=m.stun=m.sw=m.rise=0;
     if(sp.lord&&sp.hp!=null)m.hp*=clamp(sp.hp,.1,1);
     m.px=m.x;m.pz=m.z;m.pyaw=m.yaw;m.pph=m.phase;m.pact=0;u.men.push(m);S.men.push(m)}
   return u}
@@ -1238,6 +1238,13 @@ function gunMesh(high){
   o.tri([-.63,2.7,-1],[-.63,2.08,-1],[-.66,2.35,-2.23],b,M.flag);
   o.tri([-.63,2.7,-1],[-.66,2.35,-2.23],[-.63,2.08,-1],b,M.flag);
   return o.v}
+// Uçanların yüksekliği (FLY cinsinden): herkes kendi katında ağır ağır süzülür, kalkış ve iniş alaya yayılır. Yalnız görüntü, kurallara karışmaz
+let ucT=0;
+function ucus(m,u,dt){const s=m.seed,s2=(s*7.31+.13)%1,say=u.solo?0:(m.slot/Math.max(1,u.n0)*.6+s*.4)*.42,a=u.solo?(u.dive?u.fa:u.fa*u.fa*(3-2*u.fa)):sst(say,say+.58,u.fa),t=time,k=u.solo?.45:1;
+  const w1=.5+.3*s2,w2=1.1+.5*s,p1=s*31,p2=s2*47,h=1+(u.solo?0:(s2-.5)*.38)+k*(.12*Math.sin(t*w1+p1)+.05*Math.sin(t*w2+p2)),vh=k*(.12*w1*Math.cos(t*w1+p1)+.05*w2*Math.cos(t*w2+p2))*a,y=a*h;
+  // tırmanırken burun kalkar, inerken eğilir, dönerken yana yatar; hepsi yumuşatılır
+  const da=m.fa==null||dt<=0?0:clamp((a-m.fa)/dt,-2,2);m.fa=a;const pt=clamp((da*.55+vh)*FLY/Math.max(5,m.sp+3),-.5,.5)*Math.min(1,a*4),rl=clamp(wrap(m.yaw-m.pyaw)/DT*.32,-.5,.5)*Math.min(1,a*2)+k*.05*Math.sin(t*w1*.8+p2)*a,q=1-Math.exp(-3*dt);
+  m.fp+=(pt-m.fp)*q;m.fr+=(rl-m.fr)*q;return y}
 // Boyalı masaüstü figürleri: her parça ayrı ve net boyanır. FIG[ad](f,q): q ayrıntı 0-2.
 // Renk: ekranda görünecek hâl (#rrggbb) ya da '@0..3' (hizbin rengi, ikinci, koyu, süs), '@1*.8' ile koyulaştırılır.
 const FIG={},FIGR={},MT={kumas:30,metal:31,ten:32,deri:33,kemik:34,isik:35,altin:36,ahsap:37,post:38,zirh:39,levha:40,yuzS:41,yuzD:42,yuzK:43,yuzT:44,yuzG:45,at:46,yele:47,goz:48,yuzN:49,pul:50,sargi:51,tas:52};
@@ -3352,14 +3359,14 @@ void main(){p=aP;n=aN;int b=int(aB.x+.5),m=int(aB.y+.5);
  if(b==25){rx(.97,-.14,((mo?1.2:.1)+am*.35+.08*sin(uT*1.9+sd*40.))*aW.y);p.x+=(sin(uT*1.7+sd*50.-aW.y*2.)*.1+sin(ph)*am*.12)*aW.y*aW.y;}
  if(b==28){float q=aW.y;p.x+=sin(uT*2.+ph*.5+sd*50.-q*4.)*(.05+.16*min(am*1.6,1.))*q;}
  if(up)rx(.95,0.,lean+br);
- if(up&&mo&&arch&&ac==2){float a=iC.x*smoothstep(0.,.45,abs(act)),c=cos(a),s=sin(a);p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s);n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s);}
+ if(up&&mo&&arch&&ac==2){float a=(iC.x>5.?0.:iC.x)*smoothstep(0.,.45,abs(act)),c=cos(a),s=sin(a);p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s);n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s);}
  if(mer)p.x+=sin(uT*2.+ph*.5+sd*50.)*.05*min(am*1.6,1.);
  if(!mo&&!mer)p.y+=abs(sin(ph))*am*.09;
  if(mo){p*=uWg.z;p+=vec3(0.,uSt.xy);rx(uB1.x,0.,-cos(ph)*am*.09);p.y+=sin(ph+.8)*am*.13;}
  }
  float hgt=(mo||bst)?1.5:1.25,ly=p.y*(bst?.55:1.);
  if(iC.z>0.){float e=iC.z*iC.z;if(mo||bst){float a=1.45*e*(sd>.5?1.:-1.);rz(0.,0.,a);p.y+=.35*e*(bst?1.6:1.);}else{rx(0.,0.,(sd>.4?-1.5:1.5)*e);p.y+=.16*e;}}
- p*=uSt.z*(mo||bst?1.:.95+sd*.1);
+ p*=uSt.z*(mo||bst?1.:.95+sd*.1);if(iC.x>5.){float q=iC.x-10.,rl=floor(q)/1000.*1.4-.7,pt=fract(q)*1.4-.7,y0=1.3*uSt.z;mat2 A=mat2(cos(pt),sin(pt),-sin(pt),cos(pt)),B=mat2(cos(rl),-sin(rl),sin(rl),cos(rl));p.y-=y0;p.zy=A*p.zy;n.zy=A*n.zy;p.xy=B*p.xy;n.xy=B*n.xy;p.y+=y0;}
  float c=cos(iA.w),s=sin(iA.w);p.xz=vec2(p.x*c+p.z*s,-p.x*s+p.z*c);n.xz=vec2(n.x*c+n.z*s,-n.x*s+n.z*c);
  if(uSh>.5){float h=max(p.y,0.)+air*${7.5.toFixed(1)};p.xz-=L.xz/L.y*h*.75;p.y=.05-air*${7.5.toFixed(1)};}
  p+=iA.xyz;
@@ -3372,7 +3379,7 @@ void main(){p=aP;n=aN;int b=int(aB.x+.5),m=int(aB.y+.5);
  float di=length(iA.xyz-uEye);{float g=dot(k,vec3(.3,.55,.15));k=mix(vec3(g)*vec3(1.05,1.,.93),k,mix(1.,solo?.92:.68,uSm))*mix(1.,solo?.95:.8,uSm);}
  if(!solo&&m<5)k=mix(k,SF*.95,((m==1?.22:0.)+(dr?.3+.2*aC.w:mix(.6,.38,uSm)))*smoothstep(18.,75.,di));
  k*=(.8+.34*fract(sd*13.))*(1.+mix(1.5,.18,uSm)*smoothstep(22.,75.,di));if(iC.z>0.)k*=mix(1.,.45,min(iC.z,1.));
- if(uK==9){if(m==8)k=vec3(iB.x,iB.w,iC.x);else if(m==10)k=vec3(.61,.37,.13);else if(m==4)k=vec3(.11,.09,.075);else if(m==1)k=vec3(.34,.32,.29);else if(m==14){float n=hs(floor(vec2((aP.x+aP.z)*1.1+iA.x,aP.y*1.7)));k=vec3(.37,.31,.235)*(.68+.55*n);}}
+ if(uK==9){if(m==8)k=vec3(iB.x,iB.w,(iC.x>5.?0.:iC.x));else if(m==10)k=vec3(.61,.37,.13);else if(m==4)k=vec3(.11,.09,.075);else if(m==1)k=vec3(.34,.32,.29);else if(m==14){float n=hs(floor(vec2((aP.x+aP.z)*1.1+iA.x,aP.y*1.7)));k=vec3(.37,.31,.235)*(.68+.55*n);}}
  vC=k;vN=n;vW=p;vA=vec2(mix(.3,1.,smoothstep(.1,hgt,ly)),float(m));gl_Position=hide?vec4(2,2,2,1):uVP*vec4(p,1);}`;
 //@men
 const pMen=prog(MEN_V,FRAG_LIT);
@@ -3473,7 +3480,7 @@ void main(){int b=int(aB.x+.5),m=int(aB.y+.5);vec3 p=aP,n=${hull?'aO':'aN'};floa
   vec3 T1=ATB(T0),K=ik(T1,F,length(K0-T0),length(F0-K0),vec3(sg*.12,0.,g1.w)),XX=vec3(1.,0.,0.);
   if(j==0){mat3 R=seg(K-T1,XX)*transpose(seg(K0-T0,XX));p=T1+R*(p-T0);n=R*n;}else if(j==1){mat3 R=seg(F-K,XX)*transpose(seg(F0-K0,XX));p=K+R*(p-K0);n=R*n;}else{mat3 R=ry(yb*.5)*rx(hp);p=F+R*(p-F0);n=R*n;}}
  float ly=p.y;if(e>0.&&tip!=2){float g=e*e,sg=sd>.5?1.:-1.;mat3 R=rz(sg*1.4*g);p=R*p;n=R*n;p.y+=.32*g;}
- p*=S;mat3 Y=ry(iA.w);p=Y*p;n=Y*n;if(uSh>.5){float H=iC.w*7.5,h=max(p.y,0.)+H;p.xz-=L.xz/L.y*h*.75;p.y=.05-H;}p+=iA.xyz;
+ p*=S;if(iC.x>5.){float q=iC.x-10.,rl=floor(q)/1000.*1.4-.7,pt=fract(q)*1.4-.7,y0=1.3*uSt.z;mat2 A=mat2(cos(pt),sin(pt),-sin(pt),cos(pt)),B=mat2(cos(rl),-sin(rl),sin(rl),cos(rl));p.y-=y0;p.zy=A*p.zy;n.zy=A*n.zy;p.xy=B*p.xy;n.xy=B*n.xy;p.y+=y0;} mat3 Y=ry(iA.w);p=Y*p;n=Y*n;if(uSh>.5){float H=iC.w*7.5,h=max(p.y,0.)+H;p.xz-=L.xz/L.y*h*.75;p.y=.05-H;}p+=iA.xyz;
  ${hull?'float dw=(uVP*vec4(p,1)).w;p+=normalize(n)*min(uPx*dw*1.0,.03);':''}
  int tc=int(aC.w+.5)-11;vec3 c=tc<0?aC.rgb:uCo[min(tc,3)]*aC.rgb;c*=mix(.92,1.08,s1);if(e>0.)c*=mix(1.,.5,min(e,1.));vM=aP;vK=aX.x*mix(.5,1.,smoothstep(-.05,.5,ly));
  vC=c;vN=n;vW=p;vA=vec2(max(0.,1.-ly*1.6),float(m));gl_Position=uVP*vec4(p,1);}`;
@@ -3506,7 +3513,7 @@ ${FIG_BAS}vec3 SAC(float a){return a<.24?vec3(.018,.013,.012):a<.46?vec3(.045,.0
   if(u<a1){i0=1;i1=k;s=u/a1;s=s*s*(3.-2.*s);}else if(u<a2){i0=k;i1=k+1;s=(u-a1)/(a2-a1);s*=s;}else if(u<a3){i0=k+1;i1=k+2;s=(u-a2)/(a3-a2);s=1.-(1.-s)*(1.-s);}else{i0=k+2;i1=1;s=clamp((u-a3)/(a4-a3),0.,1.);s=s*s*(3.-2.*s);}
   q0=mix(q0,mix(PZ(i0,0),PZ(i1,0),s),A);q1=mix(q1,mix(PZ(i0,1),PZ(i1,1),s),A);q2=mix(q2,mix(PZ(i0,2),PZ(i1,2),s),A);q3=mix(q3,mix(PZ(i0,3),PZ(i1,3),s),A);
   if(u>a2)tik=.16*sin((u-a2)*26.)*exp(-(u-a2)*9.)*A;ew=smoothstep(.05,a1,u)*(1.-smoothstep(a3,a4,u))*A;E=mix(E,normalize(PZ(k+2,1).xyz-PZ(k,1).xyz+vec3(0.,-.15,.05)),ew);}
-${at?' if(ac==2&&!flg)q0.w+=clamp(iC.x,-2.6,2.6)*smoothstep(0.,.45,abs(iB.w));':''}
+${at?' if(ac==2&&!flg)q0.w+=clamp((iC.x>5.?0.:iC.x),-2.6,2.6)*smoothstep(0.,.45,abs(iB.w));':''}
  if(flg){q0=vec4(-.12,-.42,.55,0.);q1=vec4(.0,1.,.06,.04+.1*A);q2.xyz=mix(vec3(.1,-.85,.3),q2.xyz,.3);q3=vec4(0.);E=vec3(0,0,1);}
 ${at?` if(yay>.5&&ac!=2){q0=vec4(.3,-.55,.62,-.05);q1=vec4(0.,1.,.2,.05);q2.xyz=vec3(.25,-.62,.5);}`:''}
  // kişisel duruş farkı
@@ -3831,10 +3838,12 @@ let ESKI=false;function drawScene(al,time,decals){const asc=G.skin==='ascii',sm=
       if(!LKI.has(key)){LKI.set(key,LK.length);LK.push({...LK[u[field]],team:u.team,b:[0,1,2,3,4,5].map(()=>({a:new Float32Array(256*12),n:0}))})}
       u[field]=LKI.get(key)}}
   for(const k of LK)for(const b of k.b)b.n=0;const m0=C.m,kn=[Math.hypot(1,1/C.tan[0]),Math.hypot(1,1/C.tan[1])],lod=G.hafif?.6:1;
-  for(const m of S.men){if(m.gone)continue;const u=m.u,x=m.px+(m.x-m.px)*al,z=m.pz+(m.z-m.pz)*al,air=u.pair+(u.air-u.pair)*al,y=(m.bin?DENIZ_Y+.12+Math.sin(time*1.5)*.1:height(x,z))+(m.tir>0?tirY(m)*(1-m.dead):0)+air*FLY+(air>.05?Math.sin(time*2+m.seed*40)*.35*Math.min(1,air):0),R=3*u.vis;
+  const ucD=Math.min(.1,Math.max(0,time-ucT));ucT=time;for(const u of S.units)if(u.fly){const air=u.pair+(u.air-u.pair)*al;u.fa=u.solo&&u.dive?air:u.fa+(air-u.fa)*(1-Math.exp(-ucD*(air<u.fa?6:3)))}
+  for(const m of S.men){if(m.gone)continue;const u=m.u,x=m.px+(m.x-m.px)*al,z=m.pz+(m.z-m.pz)*al,_=0;let y=(m.bin?DENIZ_Y+.12+Math.sin(time*1.5)*.1:height(x,z))+(m.tir>0?tirY(m)*(1-m.dead):0);const R=3*u.vis;let hv=0,eg=0;
+    if(u.fly){if(m.dead){const d=(m.pdead||0)+(m.dead-(m.pdead||0))*al;hv=m.fh*(1-Math.min(1,d*d));y+=hv*FLY}else if(u.fa>.004){m.fh=hv=ucus(m,u,ucD);y+=hv*FLY;eg=1}else m.fh=0}
     const w=m0[3]*x+m0[7]*y+m0[11]*z+m0[15];if(w<-R)continue;{const X=m0[0]*x+m0[4]*y+m0[8]*z+m0[12],Y=m0[1]*x+m0[5]*y+m0[9]*z+m0[13];if(w+X<-R*kn[0]||w-X<-R*kn[0]||w+Y<-R*1.4*kn[1]||w-Y<-R*1.4*kn[1])continue}
     const ws=w/(u.solo?u.vis*2:Math.sqrt(u.vis)),b=LK[m.flag&&u.lkF!=null?u.lkF:u.lk].b[kad(ws*(m.dead>.9?2.2:1)/lod)];let a=b.a,n=b.n;if(n+12>a.length){a=new Float32Array(a.length*2);a.set(b.a);b.a=a}
-    a[n]=x;a[n+1]=y;a[n+2]=z;a[n+3]=m.pyaw+wrap(m.yaw-m.pyaw)*al;a[n+4]=m.pph+(m.phase-m.pph)*al;a[n+5]=m.sp;if(u.gun&&!m.dead&&!u.rout&&m.sp<.3&&u.gun.reload>0&&m.action!==1&&m.seed<.55){a[n+6]=1;a[n+7]=Math.min(1,u.gun.reload*1.2)}else{a[n+6]=m.action;a[n+7]=m.pact+(m.act-m.pact)*al}a[n+8]=u.ranged&&u.aim?wrap(Math.atan2(u.aim.cx-x,u.aim.cz-z)-m.yaw):0;a[n+9]=m.seed;a[n+10]=m.dead?(m.pdead||0)+(m.dead-(m.pdead||0))*al:m.rise>0?m.rise:0;a[n+11]=air;b.n=n+12}
+    a[n]=x;a[n+1]=y;a[n+2]=z;a[n+3]=m.pyaw+wrap(m.yaw-m.pyaw)*al;a[n+4]=m.pph+(m.phase-m.pph)*al;a[n+5]=m.sp;if(u.gun&&!m.dead&&!u.rout&&m.sp<.3&&u.gun.reload>0&&m.action!==1&&m.seed<.55){a[n+6]=1;a[n+7]=Math.min(1,u.gun.reload*1.2)}else{a[n+6]=m.action;a[n+7]=m.pact+(m.act-m.pact)*al}a[n+8]=eg?10+Math.floor((clamp(m.fr,-.6,.6)+.7)/1.4*1000)+(clamp(m.fp,-.6,.6)+.7)/1.4*.999:u.ranged&&u.aim?wrap(Math.atan2(u.aim.cx-x,u.aim.cz-z)-m.yaw):0;a[n+9]=m.seed;a[n+10]=m.dead?(m.pdead||0)+(m.dead-(m.pdead||0))*al:m.rise>0?m.rise:0;a[n+11]=hv;b.n=n+12}
   for(const p of S.toplar)if(p.placed){
     const x=p.px+(p.x-p.px)*al,z=p.pz+(p.z-p.pz)*al;
     parcaKoy(guns.get(p.u.gun.high),x,height(x,z),z,p.pyaw+wrap(p.yaw-p.pyaw)*al,COLS[p.u.team])}
@@ -4076,14 +4085,14 @@ void main(){p=aP;n=aN;int b=int(aB.x+.5),m=int(aB.y+.5);
  if(b==25){rx(.97,-.14,((mo?1.2:.1)+am*.35+.08*sin(uT*1.9+sd*40.))*aW.y);p.x+=(sin(uT*1.7+sd*50.-aW.y*2.)*.1+sin(ph)*am*.12)*aW.y*aW.y;}
  if(b==28){float q=aW.y;p.x+=sin(uT*2.+ph*.5+sd*50.-q*4.)*(.05+.16*min(am*1.6,1.))*q;}
  if(up)rx(.95,0.,lean+br);
- if(up&&mo&&arch&&ac==2){float a=iC.x*smoothstep(0.,.45,abs(act)),c=cos(a),s=sin(a);p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s);n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s);}
+ if(up&&mo&&arch&&ac==2){float a=(iC.x>5.?0.:iC.x)*smoothstep(0.,.45,abs(act)),c=cos(a),s=sin(a);p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s);n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s);}
  if(mer)p.x+=sin(uT*2.+ph*.5+sd*50.)*.05*min(am*1.6,1.);
  if(!mo&&!mer)p.y+=abs(sin(ph))*am*.09;
  if(mo){p*=uWg.z;p+=vec3(0.,uSt.xy);rx(uB1.x,0.,-cos(ph)*am*.09);p.y+=sin(ph+.8)*am*.13;}
  }
  float hgt=(mo||bst)?1.5:1.25,ly=p.y*(bst?.55:1.);
  if(iC.z>0.){float e=iC.z*iC.z;if(mo||bst){float a=1.45*e*(sd>.5?1.:-1.);rz(0.,0.,a);p.y+=.35*e*(bst?1.6:1.);}else{rx(0.,0.,(sd>.4?-1.5:1.5)*e);p.y+=.16*e;}}
- p*=uSt.z*(mo||bst?1.:.95+sd*.1);
+ p*=uSt.z*(mo||bst?1.:.95+sd*.1);if(iC.x>5.){float q=iC.x-10.,rl=floor(q)/1000.*1.4-.7,pt=fract(q)*1.4-.7,y0=1.3*uSt.z;mat2 A=mat2(cos(pt),sin(pt),-sin(pt),cos(pt)),B=mat2(cos(rl),-sin(rl),sin(rl),cos(rl));p.y-=y0;p.zy=A*p.zy;n.zy=A*n.zy;p.xy=B*p.xy;n.xy=B*n.xy;p.y+=y0;}
  float c=cos(iA.w),s=sin(iA.w);p.xz=vec2(p.x*c+p.z*s,-p.x*s+p.z*c);n.xz=vec2(n.x*c+n.z*s,-n.x*s+n.z*c);
  if(uSh>.5){float h=max(p.y,0.)+air*${7.5.toFixed(1)};p.xz-=L.xz/L.y*h*.75;p.y=.05-air*${7.5.toFixed(1)};}
  p+=iA.xyz;
@@ -4096,7 +4105,7 @@ void main(){p=aP;n=aN;int b=int(aB.x+.5),m=int(aB.y+.5);
  float di=length(iA.xyz-uEye);{float g=dot(k,vec3(.3,.55,.15));k=mix(vec3(g)*vec3(1.05,1.,.93),k,mix(1.,solo?.92:.68,uSm))*mix(1.,solo?.95:.8,uSm);}
  if(!solo&&m<5)k=mix(k,SF*.95,((m==1?.22:0.)+(dr?.3+.2*aC.w:mix(.6,.38,uSm)))*smoothstep(18.,75.,di));
  k*=(.8+.34*fract(sd*13.))*(1.+mix(1.5,.18,uSm)*smoothstep(22.,75.,di));if(iC.z>0.)k*=mix(1.,.45,min(iC.z,1.));
- if(uK==9){if(m==8)k=vec3(iB.x,iB.w,iC.x);else if(m==10)k=vec3(.61,.37,.13);else if(m==4)k=vec3(.11,.09,.075);else if(m==1)k=vec3(.34,.32,.29);else if(m==14){float n=hs(floor(vec2((aP.x+aP.z)*1.1+iA.x,aP.y*1.7)));k=vec3(.37,.31,.235)*(.68+.55*n);}}
+ if(uK==9){if(m==8)k=vec3(iB.x,iB.w,(iC.x>5.?0.:iC.x));else if(m==10)k=vec3(.61,.37,.13);else if(m==4)k=vec3(.11,.09,.075);else if(m==1)k=vec3(.34,.32,.29);else if(m==14){float n=hs(floor(vec2((aP.x+aP.z)*1.1+iA.x,aP.y*1.7)));k=vec3(.37,.31,.235)*(.68+.55*n);}}
  vC=k;vN=n;vW=p;vA=vec2(mix(.3,1.,smoothstep(.1,hgt,ly)),float(m));gl_Position=hide?vec4(2,2,2,1):uVP*vec4(p,1);}`;
 // Atlı parçaları: AT_G at gövdesi ve binicinin kalçası, AT_Y yay kiriş ok dizgin, AT_B at ve binici bacakları
 const AT_G=`
@@ -4195,7 +4204,7 @@ void main(){int b=int(aB.x+.5),m=int(aB.y+.5);vec3 p=aP,n=${hull?'aO':'aN'};floa
   vec3 T1=ATB(T0),K=ik(T1,F,length(K0-T0),length(F0-K0),vec3(sg*.12,0.,g1.w)),XX=vec3(1.,0.,0.);
   if(j==0){mat3 R=seg(K-T1,XX)*transpose(seg(K0-T0,XX));p=T1+R*(p-T0);n=R*n;}else if(j==1){mat3 R=seg(F-K,XX)*transpose(seg(F0-K0,XX));p=K+R*(p-K0);n=R*n;}else{mat3 R=ry(yb*.5)*rx(hp);p=F+R*(p-F0);n=R*n;}}
  float ly=p.y;if(e>0.&&tip!=2){float g=e*e,sg=sd>.5?1.:-1.;mat3 R=rz(sg*1.4*g);p=R*p;n=R*n;p.y+=.32*g;}
- p*=S;mat3 Y=ry(iA.w);p=Y*p;n=Y*n;if(uSh>.5){float H=iC.w*7.5,h=max(p.y,0.)+H;p.xz-=L.xz/L.y*h*.75;p.y=.05-H;}p+=iA.xyz;
+ p*=S;if(iC.x>5.){float q=iC.x-10.,rl=floor(q)/1000.*1.4-.7,pt=fract(q)*1.4-.7,y0=1.3*uSt.z;mat2 A=mat2(cos(pt),sin(pt),-sin(pt),cos(pt)),B=mat2(cos(rl),-sin(rl),sin(rl),cos(rl));p.y-=y0;p.zy=A*p.zy;n.zy=A*n.zy;p.xy=B*p.xy;n.xy=B*n.xy;p.y+=y0;} mat3 Y=ry(iA.w);p=Y*p;n=Y*n;if(uSh>.5){float H=iC.w*7.5,h=max(p.y,0.)+H;p.xz-=L.xz/L.y*h*.75;p.y=.05-H;}p+=iA.xyz;
  ${hull?'float dw=(uVP*vec4(p,1)).w;p+=normalize(n)*min(uPx*dw*1.0,.03);':''}
  int tc=int(aC.w+.5)-11;vec3 c=tc<0?aC.rgb:uCo[min(tc,3)]*aC.rgb;c*=mix(.92,1.08,s1);if(e>0.)c*=mix(1.,.5,min(e,1.));vM=aP;vK=aX.x*mix(.5,1.,smoothstep(-.05,.5,ly));
  vC=c;vN=n;vW=p;vA=vec2(max(0.,1.-ly*1.6),float(m));gl_Position=uVP*vec4(p,1);}`;
@@ -4228,7 +4237,7 @@ ${FIG_BAS}vec3 SAC(float a){return a<.24?vec3(.018,.013,.012):a<.46?vec3(.045,.0
   if(u<a1){i0=1;i1=k;s=u/a1;s=s*s*(3.-2.*s);}else if(u<a2){i0=k;i1=k+1;s=(u-a1)/(a2-a1);s*=s;}else if(u<a3){i0=k+1;i1=k+2;s=(u-a2)/(a3-a2);s=1.-(1.-s)*(1.-s);}else{i0=k+2;i1=1;s=clamp((u-a3)/(a4-a3),0.,1.);s=s*s*(3.-2.*s);}
   q0=mix(q0,mix(PZ(i0,0),PZ(i1,0),s),A);q1=mix(q1,mix(PZ(i0,1),PZ(i1,1),s),A);q2=mix(q2,mix(PZ(i0,2),PZ(i1,2),s),A);q3=mix(q3,mix(PZ(i0,3),PZ(i1,3),s),A);
   if(u>a2)tik=.16*sin((u-a2)*26.)*exp(-(u-a2)*9.)*A;ew=smoothstep(.05,a1,u)*(1.-smoothstep(a3,a4,u))*A;E=mix(E,normalize(PZ(k+2,1).xyz-PZ(k,1).xyz+vec3(0.,-.15,.05)),ew);}
-${at?' if(ac==2&&!flg)q0.w+=clamp(iC.x,-2.6,2.6)*smoothstep(0.,.45,abs(iB.w));':''}
+${at?' if(ac==2&&!flg)q0.w+=clamp((iC.x>5.?0.:iC.x),-2.6,2.6)*smoothstep(0.,.45,abs(iB.w));':''}
  if(flg){q0=vec4(-.12,-.42,.55,0.);q1=vec4(.0,1.,.06,.04+.1*A);q2.xyz=mix(vec3(.1,-.85,.3),q2.xyz,.3);q3=vec4(0.);E=vec3(0,0,1);}
 ${at?` if(yay>.5&&ac!=2){q0=vec4(.3,-.55,.62,-.05);q1=vec4(0.,1.,.2,.05);q2.xyz=vec3(.25,-.62,.5);}`:''}
  // kişisel duruş farkı
@@ -5895,15 +5904,10 @@ return{gl,cv,W,H:H_,draw(uid){const F=LEG.factions[LEG.units[uid]?LEG.units[uid]
   else{const s=k.s*(k.w===7?1.25:1);fr=k.fig?{x:0,y:s*(k.ga===3?1.12:1.3),w:s*(k.ga===3?.8:.68)}:{x:0,y:s*(k.mer?1.12:1.2),w:s*.78}}
   shot(k,cls,co,fr);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H_);gl.disable(gl.DEPTH_TEST);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(pK.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,R1.t);gl.uniform1i(pK.u.uC,0);gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLES,0,3);
   const L0=k.lod[0];gl.deleteVertexArray(L0.v);if(L0.b)for(const q of L0.b)gl.deleteBuffer(q);return F},kill(){try{gl.getExtension('WEBGL_lose_context')?.loseContext()}catch{}cv.width=cv.height=1}}}
-// Arka plan: alacalı gün batımı, hizbin rengiyle boyanmış
-const mixc=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),rgb=(c,a=1)=>`rgba(${c.map(v=>v|0).join()},${a})`,hx=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
-function back(x,w,h,col,seed){let s=seed;const rn=()=>(s=(s*16807)%2147483647)/2147483647,c=hx(col),g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,rgb(mixc([92,72,84],c,.42)));g.addColorStop(.45,rgb(mixc([214,150,98],c,.3)));g.addColorStop(.68,rgb(mixc([246,204,136],c,.16)));g.addColorStop(.7,rgb(mixc([150,110,62],c,.2)));g.addColorStop(1,rgb(mixc([52,36,26],c,.2)));x.fillStyle=g;x.fillRect(0,0,w,h);
- for(let i=0;i<46;i++){const y=rn()*h*.66,q=rn();x.fillStyle=rgb(mixc(q<.5?[255,214,150]:[110,80,90],c,.3),.05+rn()*.09);x.beginPath();x.ellipse(rn()*w,y,w*(.12+rn()*.3),h*(.008+rn()*.03),(rn()-.5)*.3,0,7);x.fill()}
- for(const[y,a,k]of[[.6,.35,.10],[.66,.6,.06]]){x.fillStyle=rgb(mixc([96,74,84],c,.25),a);x.beginPath();x.moveTo(0,h*.72);for(let i=0;i<=9;i++)x.lineTo(i/9*w,h*(y-rn()*k));x.lineTo(w,h*.72);x.fill()}
- for(let i=0;i<60;i++){const y=h*(.72+rn()*.28);x.fillStyle=rgb(rn()<.5?[214,166,92]:[60,40,26],.07+rn()*.1);x.beginPath();x.ellipse(rn()*w,y,w*(.05+rn()*.16),h*.006*(1+rn()*2),(rn()-.5)*.3,0,7);x.fill()}
- const v=x.createRadialGradient(w*.5,h*.45,w*.2,w*.5,h*.5,h*.75);v.addColorStop(0,'rgba(255,220,160,.22)');v.addColorStop(.5,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(12,8,14,.55)');x.fillStyle=v;x.fillRect(0,0,w,h)}
-return(uid,size=144)=>{const w=Math.max(24,Math.min(360,Math.round(size))),key=uid+w;if(cache[key])return cache[key];try{clearTimeout(tm);if(!X)X=open();const F=X.draw(uid),h=Math.round(w*4/3),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingQuality='high';let sd=7;for(const q of uid)sd=(sd*31+q.charCodeAt(0))%99991;
-  const b=document.createElement('canvas');b.width=X.W;b.height=X.H;back(b.getContext('2d'),X.W,X.H,F.color,sd+1);const bx=b.getContext('2d');bx.save();bx.globalAlpha=.55;bx.filter='blur(9px) brightness(0)';bx.drawImage(X.cv,8,8);bx.restore();bx.drawImage(X.cv,0,0);x.drawImage(b,0,0,w,h);
+// Arka plan: hizip başına tek düz renk (Fatih, 25 Aralık). Figürün renklerinden uzak, koyu ya da açık seçildi
+const ZEMIN={vampir:'#8d8794',iskelet:'#7795a0',ejder:'#c9b98f',deniz:'#d9b99b',pegasus:'#c7a869',yigit:'#b9c0b0',dev:'#d3d6bd',bogaz:'#8fb0a6',derin:'#c98f62',mahzen:'#93503f',sis:'#c9a07a',harami:'#a9a089'};
+return(uid,size=144)=>{const w=Math.max(24,Math.min(360,Math.round(size))),key=uid+w;if(cache[key])return cache[key];try{clearTimeout(tm);if(!X)X=open();const F=X.draw(uid),h=Math.round(w*4/3),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingQuality='high';
+  const b=document.createElement('canvas');b.width=X.W;b.height=X.H;const bx=b.getContext('2d');bx.fillStyle=ZEMIN[F.id]||F.color;bx.fillRect(0,0,X.W,X.H);bx.drawImage(X.cv,0,0);x.drawImage(b,0,0,w,h);
   tm=setTimeout(()=>{if(X){X.kill();X=null}},2500);return cache[key]=c.toDataURL('image/jpeg',.88)}catch(e){console.error(e);return''}}})();
 
 // player 1 ise taraflar çevrilir; içeride oyuncu hep 0. taraftır
