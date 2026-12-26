@@ -2176,7 +2176,7 @@ function kangalAg(l){const a=kangalGovde(l),o={v:[],i:[]};figPart(o,'kangal',l,f
 // ---- TRIPO GÖVDELERİ: Fatih'in çizimlerinden üretilen canavarlar. Ağ, ağırlık ve doku hazır gelir (window.TRI, hizip dosyalarıyla iner); inmezse eski figür çizilir
 // Kanat dinlenme duruşunda saklanır; pay (aW.y) kanatta 2 + zincir yeri: 0 pazı, 1 ön kol, 2-4 parmaklar ya da el telekleri. Boyun ve kuyrukta bükülme payı
 const TRIV=typeof window!=='undefined'&&window.TRI||{};
-for(const k in TRIV){const D=TRIV[k];const KL={zmeyT:2.64,kumbetT:3.65,grifonT:2.42,ankaT:3.2}[k];if(KL&&D.olc.kn)D.olc.kn[3]=KL;if(k==='kumbetT'&&D.olc.kn)D.olc.kn[7]=1;CAN[k]=D.olc;FIGR[k]={...FIGR.zmey,can:D.olc,resim:()=>{if(!D.img){D.img=new Image();const q=D.ag[0].doku;D.img.src=q instanceof Blob?URL.createObjectURL(q):'data:image/jpeg;base64,'+q}return D.img},hazir:l=>triAg(D.ag[l],k==='kumbetT'?ISIK:null)};FIG[k]=()=>{}}
+for(const k in TRIV){const D=TRIV[k];const KL={zmeyT:3.4,kumbetT:3.77,grifonT:2.38,ankaT:3.14}[k];if(KL&&D.olc.kn)D.olc.kn[3]=KL;if(k==='kumbetT'&&D.olc.kn)D.olc.kn[7]=1;CAN[k]=D.olc;FIGR[k]={...FIGR.zmey,can:D.olc,resim:()=>{if(!D.img){D.img=new Image();const q=D.ag[0].doku;D.img.src=q instanceof Blob?URL.createObjectURL(q):'data:image/jpeg;base64,'+q}return D.img},hazir:l=>triAg(D.ag[l],k==='kumbetT'?ISIK:null)};FIG[k]=()=>{}}
 // Kümbetli Ejder'in yeşil alevleri: yer, boy, kemik (42 baş, 45 çene, 40 gövde); boy ve sallanma gölgelendiricide
 const ISIK=[[.15,2.27,1.31,.30,42],[-.15,2.27,1.31,.30,42],[0,2.07,1.38,.34,42],[.05,2.05,1.55,.26,42],[-.05,2.06,1.25,.28,42],...[0,1,2,3,4,5,6,7].map(i=>[Math.sin(i*.7854)*.335,1.56,.13+Math.cos(i*.7854)*.335,.42,40]),[0,2.40,.15,.30,40],[.16,2.27,1.33,.30,42,1],[-.16,2.27,1.33,.30,42,1],[0,2.07,1.42,.40,42,1],[0,1.66,.13,1.55,40,1]];
 function triAg(D,IS){const A=YENI_SAYI,P=A(D.p,Int16Array),N=A(D.nr,Int8Array),b=A(D.b,Uint8Array),w=A(D.w,Uint8Array),k=A(D.k,Uint8Array),ao=A(D.ao,Uint8Array),uv=D.uv&&A(D.uv,Uint16Array),C=D.c&&A(D.c,Uint8Array),n=D.n,ek=IS?IS.length*4:0,f=new Float32Array((n+ek)*19),q=v=>-Math.log(1-Math.min(.985,Math.pow(v/255,1.25)))/2.5;
@@ -3986,7 +3986,7 @@ void kemik0(int b,out vec3 p,out vec3 n){int m=int(aB.y+.5);p=aP;n=${hull?'aO':'
  else if(b==44&&aW.y>1.5){float sg=aP.x<0.?-1.:1.,t=aW.y-2.,vu=kn.x;vec3 q=vec3(abs(aP.x),aP.yz),m0=vec3(n.x*sg,n.yz);
   float ak=max(max(kO,.9*cKan),max(.5*wu,.28*hi)*(1.-dd));ak+=(.025*sin(uT*.9+sd*20.)+.03+.05*gal*ge*sin(ph))*(1.-ak)*(1.-dd);
   float ka=.5-.5*cos(vu),a2=ak*(1.-kO*(.20*kG*(.5+.5*cos(vu-.35))+.16*kn.w)),a3=ak*(1.-kO*(.26*kG*(.5+.5*cos(vu-.8))+.30*kn.w));
-  float yl=t<2.?0.:t<3.?mix(0.,uRg[13].w,t-2.):t<4.?mix(uRg[13].w,uRg[14].w,t-3.):0.;if(t>3.)yl=mix(uRg[14].w,uRg[15].w,t-3.);
+  float yl=t<2.?uRg[13].w*clamp(t-1.,0.,1.):t<3.?mix(uRg[13].w,uRg[14].w,t-2.):mix(uRg[14].w,uRg[15].w,min(t-3.,1.));
   vec3 O=uRg[10].xyz,D=uRg[11].xyz,B=uRg[12].xyz,A1=uRg[13].xyz*ak,A2=uRg[14].xyz*a2,A3=uRg[15].xyz*a3,X=uRg[16].xyz*yl*ak;
   float fl=(1.-hv)*(.2*wu-.15*hi+cKan*.28*sin(hu*30.))-.12*dd,fk=0.;
   vec3 D1=O+dv(A1,D-O),B1=D1+dv(A2,B-D),pA=O+dv(A1,q-O),nA=dv(A1,m0),pF=D1+dv(A2,q-D),nF=dv(A2,m0),pH=B1+rz(fk)*dv(A3,dv(X,q-B)),nH=rz(fk)*dv(A3,dv(X,m0));
@@ -5383,7 +5383,7 @@ void kemik0(int b,out vec3 p,out vec3 n){int m=int(aB.y+.5);p=aP;n=${hull?'aO':'
  else if(b==44&&aW.y>1.5){float sg=aP.x<0.?-1.:1.,t=aW.y-2.,vu=kn.x;vec3 q=vec3(abs(aP.x),aP.yz),m0=vec3(n.x*sg,n.yz);
   float ak=max(max(kO,.9*cKan),max(.5*wu,.28*hi)*(1.-dd));ak+=(.025*sin(uT*.9+sd*20.)+.03+.05*gal*ge*sin(ph))*(1.-ak)*(1.-dd);
   float ka=.5-.5*cos(vu),a2=ak*(1.-kO*(.20*kG*(.5+.5*cos(vu-.35))+.16*kn.w)),a3=ak*(1.-kO*(.26*kG*(.5+.5*cos(vu-.8))+.30*kn.w));
-  float yl=t<2.?0.:t<3.?mix(0.,uRg[13].w,t-2.):t<4.?mix(uRg[13].w,uRg[14].w,t-3.):0.;if(t>3.)yl=mix(uRg[14].w,uRg[15].w,t-3.);
+  float yl=t<2.?uRg[13].w*clamp(t-1.,0.,1.):t<3.?mix(uRg[13].w,uRg[14].w,t-2.):mix(uRg[14].w,uRg[15].w,min(t-3.,1.));
   vec3 O=uRg[10].xyz,D=uRg[11].xyz,B=uRg[12].xyz,A1=uRg[13].xyz*ak,A2=uRg[14].xyz*a2,A3=uRg[15].xyz*a3,X=uRg[16].xyz*yl*ak;
   float fl=(1.-hv)*(.2*wu-.15*hi+cKan*.28*sin(hu*30.))-.12*dd,fk=0.;
   vec3 D1=O+dv(A1,D-O),B1=D1+dv(A2,B-D),pA=O+dv(A1,q-O),nA=dv(A1,m0),pF=D1+dv(A2,q-D),nF=dv(A2,m0),pH=B1+rz(fk)*dv(A3,dv(X,q-B)),nH=rz(fk)*dv(A3,dv(X,m0));
@@ -6407,7 +6407,7 @@ function kangalAg(l){const a=kangalGovde(l),o={v:[],i:[]};figPart(o,'kangal',l,f
 // ---- TRIPO GÖVDELERİ: Fatih'in çizimlerinden üretilen canavarlar. Ağ, ağırlık ve doku hazır gelir (window.TRI, hizip dosyalarıyla iner); inmezse eski figür çizilir
 // Kanat dinlenme duruşunda saklanır; pay (aW.y) kanatta 2 + zincir yeri: 0 pazı, 1 ön kol, 2-4 parmaklar ya da el telekleri. Boyun ve kuyrukta bükülme payı
 const TRIV=typeof window!=='undefined'&&window.TRI||{};
-for(const k in TRIV){const D=TRIV[k];const KL={zmeyT:2.64,kumbetT:3.65,grifonT:2.42,ankaT:3.2}[k];if(KL&&D.olc.kn)D.olc.kn[3]=KL;if(k==='kumbetT'&&D.olc.kn)D.olc.kn[7]=1;CAN[k]=D.olc;FIGR[k]={...FIGR.zmey,can:D.olc,resim:()=>{if(!D.img){D.img=new Image();const q=D.ag[0].doku;D.img.src=q instanceof Blob?URL.createObjectURL(q):'data:image/jpeg;base64,'+q}return D.img},hazir:l=>triAg(D.ag[l],k==='kumbetT'?ISIK:null)};FIG[k]=()=>{}}
+for(const k in TRIV){const D=TRIV[k];const KL={zmeyT:3.4,kumbetT:3.77,grifonT:2.38,ankaT:3.14}[k];if(KL&&D.olc.kn)D.olc.kn[3]=KL;if(k==='kumbetT'&&D.olc.kn)D.olc.kn[7]=1;CAN[k]=D.olc;FIGR[k]={...FIGR.zmey,can:D.olc,resim:()=>{if(!D.img){D.img=new Image();const q=D.ag[0].doku;D.img.src=q instanceof Blob?URL.createObjectURL(q):'data:image/jpeg;base64,'+q}return D.img},hazir:l=>triAg(D.ag[l],k==='kumbetT'?ISIK:null)};FIG[k]=()=>{}}
 // Kümbetli Ejder'in yeşil alevleri: yer, boy, kemik (42 baş, 45 çene, 40 gövde); boy ve sallanma gölgelendiricide
 const ISIK=[[.15,2.27,1.31,.30,42],[-.15,2.27,1.31,.30,42],[0,2.07,1.38,.34,42],[.05,2.05,1.55,.26,42],[-.05,2.06,1.25,.28,42],...[0,1,2,3,4,5,6,7].map(i=>[Math.sin(i*.7854)*.335,1.56,.13+Math.cos(i*.7854)*.335,.42,40]),[0,2.40,.15,.30,40],[.16,2.27,1.33,.30,42,1],[-.16,2.27,1.33,.30,42,1],[0,2.07,1.42,.40,42,1],[0,1.66,.13,1.55,40,1]];
 function triAg(D,IS){const A=YENI_SAYI,P=A(D.p,Int16Array),N=A(D.nr,Int8Array),b=A(D.b,Uint8Array),w=A(D.w,Uint8Array),k=A(D.k,Uint8Array),ao=A(D.ao,Uint8Array),uv=D.uv&&A(D.uv,Uint16Array),C=D.c&&A(D.c,Uint8Array),n=D.n,ek=IS?IS.length*4:0,f=new Float32Array((n+ek)*19),q=v=>-Math.log(1-Math.min(.985,Math.pow(v/255,1.25)))/2.5;
