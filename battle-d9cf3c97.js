@@ -3696,7 +3696,7 @@ void main(){p=aP;n=aN;int b=int(aB.x+.5),m=int(aB.y+.5);
  float di=length(iA.xyz-uEye);{float g=dot(k,vec3(.3,.55,.15));k=mix(vec3(g)*vec3(1.05,1.,.93),k,(solo?.92:.68))*(solo?.95:.8);}
  if(!solo&&m<5)k=mix(k,SF*.95,((m==1?.22:0.)+(dr?.3+.2*aC.w:.38))*smoothstep(18.,75.,di));
  k*=(.8+.34*fract(sd*13.))*(1.+.18*smoothstep(22.,75.,di));if(iC.z>0.)k*=mix(1.,.45,min(iC.z,1.));
- if(uK==9){if(m==8)k=vec3(iB.x,iB.w,(iC.x>5.?0.:iC.x));else if(m==10)k=vec3(.61,.37,.13);else if(m==4)k=vec3(.11,.09,.075);else if(m==1)k=vec3(.34,.32,.29);else if(m==14){float n=hs(floor(vec2((aP.x+aP.z)*1.1+iA.x,aP.y*1.7)));k=vec3(.37,.31,.235)*(.68+.55*n);}}
+ if(uK==9){if(m==8)k=vec3(iB.x,iB.w,(iC.x>5.?0.:iC.x));else if(m==10)k=vec3(.61,.37,.13);else if(m==4)k=vec3(.11,.09,.075);else if(m==1)k=vec3(.34,.32,.29);else if(m==14){float n=hs(floor(vec2((aP.x+aP.z)*1.1+iA.x,aP.y*1.7)));k=vec3(.325,.305,.265)*(.68+.55*n);}}
  vC=k;vN=n;vW=p;vA=vec2(mix(.3,1.,smoothstep(.1,hgt,ly)),float(m));gl_Position=hide?vec4(2,2,2,1):uVP*vec4(p,1);}`;
 //@men
 const pMen=prog(MEN_V,FRAG_LIT);
@@ -4176,12 +4176,12 @@ const LK=[],LKI=new Map();for(const u of S.units)for(const fl of[0,1]){if(fl&&!u
 const inv=(h,k=1)=>[1,3,5].map(i=>{const t=Math.min(.985,Math.pow(parseInt(h.substr(i,2),16)/255,1.25));return-Math.log(1-t)/2.5*k});
 // g: zemin koyu, açık, ot ucu, toprak | sis, güneş yönünde sis | ışık, gölge ışığı | ağaç | gök tepe, orta | bulut ışık, gölge | dağ ışık, gölge | kar 0-1, dağ boyu, yıldız, bulut
 const PAINT={
- cayir:{g:['#746845','#ba9859','#ccab67','#986e43'],fog:'#d1b38a',fogS:'#f0d39b',li:[1.62,1.2,.78],am:[.36,.32,.38],tr:'#565628',top:'#888b98',mid:'#dcb78a',cl:'#efc99b',cs:'#957c7d',mt:['#c9886b','#6f5668'],p:[.85,1,0,1]},
- orman:{g:['#5f693a','#919451','#baa25c','#746844'],fog:'#c7b58c',fogS:'#eed49b',li:[1.5,1.22,.8],am:[.34,.35,.36],tr:'#3f5426',top:'#7f8b94',mid:'#d6b789',cl:'#efd1a0',cs:'#968782',mt:['#9a8a66','#565c60'],p:[.4,.75,0,.9]},
- dag:{g:['#7a6850','#a89166','#a89762','#84705c'],fog:'#c8b29d',fogS:'#efd1a2',li:[1.5,1.2,.92],am:[.36,.35,.44],tr:'#46502e',top:'#7b8699',mid:'#d5b395',cl:'#f1cda5',cs:'#928288',mt:['#b88768','#5c5270'],p:[1.25,1.5,0,1]},
- col:{g:['#b17e47','#dab370','#c9a665','#be8854'],fog:'#dabb8d',fogS:'#f4daa2',li:[1.62,1.26,.8],am:[.4,.34,.34],tr:'#6e6e34',top:'#8b909b',mid:'#e0bb89',cl:'#f3d3a3',cs:'#a68d84',mt:['#cc9c61','#8a6258'],p:[0,.7,0,.45]},
- kar:{g:['#a8a4b4','#e2d8d8','#b8a684','#94867e'],fog:'#c9b6b3',fogS:'#f6d6b0',li:[1.35,1.14,.96],am:[.42,.44,.56],tr:'#4e5e58',top:'#757f98',mid:'#d6b0a3',cl:'#f6cdad',cs:'#928798',mt:['#c8a8a0','#6c6888'],p:[2.6,1.2,0,1]},
- kiyi:{g:['#9e7547','#cdac6f','#b9a362','#b19665'],fog:'#d2b793',fogS:'#f3d5a0',li:[1.6,1.22,.82],am:[.36,.35,.42],tr:'#56622e',top:'#7f8c9d',mid:'#dcb78a',cl:'#f2ce9f',cs:'#9a8587',mt:['#c68a72','#6c5c74'],p:[.6,.55,0,1]},
+ cayir:{g:['#5f5d36','#a3935a','#b3a061','#6b4a33'],fog:'#afbabf',fogS:'#ead9b8',li:[1.58,1.4,1.14],am:[.32,.36,.47],tr:'#4a5a30',top:'#46749f',mid:'#a6c0cc',cl:'#efe3cf',cs:'#7f879f',mt:['#a48d80','#525c76'],p:[.85,1,0,1]},
+ orman:{g:['#475a34','#76874a','#97994f','#6d5641'],fog:'#a5b4b3',fogS:'#e4d8b4',li:[1.5,1.38,1.12],am:[.31,.37,.45],tr:'#36502c',top:'#4b769a',mid:'#a2bcc6',cl:'#ece2cd',cs:'#7c8799',mt:['#7f8b72','#465860'],p:[.4,.75,0,.9]},
+ dag:{g:['#5f5a45','#8c8560','#8f8c5a','#7a6550'],fog:'#aab7c2',fogS:'#e6dac2',li:[1.5,1.38,1.2],am:[.33,.38,.5],tr:'#3e4f30',top:'#4f7296',mid:'#aebfcb',cl:'#ece3d6',cs:'#7a849f',mt:['#99918c','#4c5670'],p:[1.25,1.5,0,1]},
+ col:{g:['#a0703f','#d3b27a','#bfa468','#9c7652'],fog:'#c6c4b8',fogS:'#f0dfb8',li:[1.6,1.4,1.1],am:[.34,.36,.44],tr:'#5c6636',top:'#5b87a8',mid:'#c0ccca',cl:'#f1e6d0',cs:'#929bab',mt:['#b98f66','#6d5f6c'],p:[0,.7,0,.45]},
+ kar:{g:['#9aa3b8','#e4e6e8','#a89c80','#6f6058'],fog:'#b4bfcd',fogS:'#efdfcb',li:[1.38,1.26,1.12],am:[.38,.44,.6],tr:'#3f5650',top:'#52709a',mid:'#b0bfd0',cl:'#efe4da',cs:'#7b87a4',mt:['#a9a6ac','#586484'],p:[2.6,1.2,0,1]},
+ kiyi:{g:['#7e6440','#bfa671','#a39c5c','#8a6c4a'],fog:'#adbfc6',fogS:'#ecdcba',li:[1.56,1.4,1.14],am:[.32,.37,.48],tr:'#48602f',top:'#4a7ea2',mid:'#b0c8ce',cl:'#f0e5d2',cs:'#7f8ea4',mt:['#a68f84','#54647e'],p:[.6,.55,0,1]},
  gece:{g:['#2c3a3e','#4c5c5c','#5a7064','#3c4244'],fog:'#3c4866',fogS:'#7484ac',li:[.6,.7,1.0],am:[.2,.23,.36],tr:'#2a3c38',top:'#0e1630',mid:'#324064',cl:'#7886a8',cs:'#1e2844',mt:['#5a6a8c','#1e2640'],p:[1,1,1,.7]}};
 const PT=PAINT[S.spec.scene]||PAINT.cayir,GK=PT.li.map((v,i)=>v*.55+PT.am[i]+.03),alb=h=>inv(h).map((v,i)=>v/GK[i]);
 const SCU=new Float32Array([...PT.g.slice(0,3).map(alb),inv(PT.fog),inv(PT.fogS),PT.li,PT.am,alb(PT.tr)].flat()),DUST=inv(PT.fogS).map((v,i)=>v*.62+inv(PT.fog)[i]*.5);
@@ -4738,7 +4738,7 @@ void main(){p=aP;n=aN;int b=int(aB.x+.5),m=int(aB.y+.5);
  float di=length(iA.xyz-uEye);{float g=dot(k,vec3(.3,.55,.15));k=mix(vec3(g)*vec3(1.05,1.,.93),k,(solo?.92:.68))*(solo?.95:.8);}
  if(!solo&&m<5)k=mix(k,SF*.95,((m==1?.22:0.)+(dr?.3+.2*aC.w:.38))*smoothstep(18.,75.,di));
  k*=(.8+.34*fract(sd*13.))*(1.+.18*smoothstep(22.,75.,di));if(iC.z>0.)k*=mix(1.,.45,min(iC.z,1.));
- if(uK==9){if(m==8)k=vec3(iB.x,iB.w,(iC.x>5.?0.:iC.x));else if(m==10)k=vec3(.61,.37,.13);else if(m==4)k=vec3(.11,.09,.075);else if(m==1)k=vec3(.34,.32,.29);else if(m==14){float n=hs(floor(vec2((aP.x+aP.z)*1.1+iA.x,aP.y*1.7)));k=vec3(.37,.31,.235)*(.68+.55*n);}}
+ if(uK==9){if(m==8)k=vec3(iB.x,iB.w,(iC.x>5.?0.:iC.x));else if(m==10)k=vec3(.61,.37,.13);else if(m==4)k=vec3(.11,.09,.075);else if(m==1)k=vec3(.34,.32,.29);else if(m==14){float n=hs(floor(vec2((aP.x+aP.z)*1.1+iA.x,aP.y*1.7)));k=vec3(.325,.305,.265)*(.68+.55*n);}}
  vC=k;vN=n;vW=p;vA=vec2(mix(.3,1.,smoothstep(.1,hgt,ly)),float(m));gl_Position=hide?vec4(2,2,2,1):uVP*vec4(p,1);}`;
 // Atlı parçaları: AT_G at gövdesi ve binicinin kalçası, AT_Y yay kiriş ok dizgin, AT_B at ve binici bacakları
 const AT_G=`
