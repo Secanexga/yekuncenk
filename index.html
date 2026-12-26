@@ -775,7 +775,7 @@ birlik:{
  bogaz_canavar:[A_('Av Havlaması','Çevresindeki düşman ürker, ayağı dolaşır ve kaçamaz',40,'V')],
  iskelet_canavar:[A_('Mezar Soluğu','Öne üflediği ayaz düşmanı vurur, yakındaki ölüleri kaldırır',45,'V')],
  mahzen_canavar:[A_('Kümbet Tozu','Öne üflediği toz düşmanı uzun süre ağırlaştırır',45,'V')],
- ejder_canavar:[A_('Üç Ağızdan Ateş','Önüne üç sıra alev döker, yer bir süre yanar',45,'V'),P_('Uçar','Hatların üstünden geçer, engele takılmaz')],
+ ejder_canavar:[A_('Kızıl ve Mavi Alev','İki baş yan yana üfler: kızıl alev yeri yakar, gri başın mavi alevi daha derin yakar ve ağırlaştırır',45,'V'),P_('Uçar','Hatların üstünden geçer, engele takılmaz')],
  deniz_canavar:[A_('Kıskaç','Kollarıyla çevresindekileri tutar ve ezer',45,'V')],
  derin_canavar:[A_('Dip Akıntısı','Geniş bir alandaki düşmanı kendine çeker ve yavaşlatır',45,'V')],
  pegasus_canavar:[A_('Pike','Yükselip uzaktaki bir alayın ortasına iner, önce okçuyu seçer',50,'V'),P_('Uçar','Hatların üstünden geçer, engele takılmaz')],
@@ -788,11 +788,125 @@ soy:{
  dev:id=>/_(kilic|mizrak|seckin)$/.test(id)?[P_('İri Yarı','Hücumla geri itilmez, koşarken çarptığını savurur')]:[]},
 hizip:{
  iskelet:[P_('Yorulmaz Kemik','Yarı hızla yorulur')]}};
-// Bir birliğin ya da beyin ('<hizip>_lider') bütün yetenekleri, kaynağıyla (kay: bey, birlik, sinif, hizip)
-function yetenekler(id){const[f,...q]=id.split('_'),c=q.join('_'),F=factions[f];if(!F)return[];const L=c==='lider',al=(v,kay)=>((typeof v==='function'?v(id):v)||[]).map(y=>({...y,kay}));
- return[...(L&&F.lord?F.lord.powers.map((p,i)=>({tur:'aktif',ad:p.name,tr:p.tr,cd:p.cd,tus:'TYUI'[i],kay:'bey'})):[]),...al(YET.birlik[id],'birlik'),...al(YET.sinif[c],'sinif'),
+// Kendine özgü yetenekler (savaş tanımında huy:1). Kuralın sayıları burada, core.js yalnız uygular; ansiklopedi olcu(y) ile okunur hâlini alır.
+// Pasif et satırı: k koşulu (hep durur ilk dovus bosta saglam azaldi kusatik eslikli orman yuksek su beyli) + atk def spd arrow tgt; vur/okVur hedefe göre çarpan;
+// cevre çevredekine etki; okEt ve carp değdiği düşmana etki; doldur diken yor savr tek sayılar; dirilt, candan özel. def ve arrow alınan hasardır, küçülmesi iyidir.
+const H_=(ad,tr,...et)=>({tur:'pasif',ad,tr,et}),V_=(ad,tr,cd,r,...et)=>({tur:'aktif',ad,tr,cd,tus:'V',r,et});
+const E_=(kim,sn,mods,o)=>({k:'etki',kim,sn,mods,...o});
+const HUY={
+ vampir_kilic:[H_('Gölge Adımı','Boştayken çabuk yürür, arkadan vurunca daha derin keser',{k:'bosta',spd:1.08},{vur:{arka:1.15}})],
+ vampir_mizrak:[H_('Kazık Korkusu','İlk temasta karşısındaki alayın cesareti kırılır',{carp:{moral:.08}})],
+ vampir_okcu:[H_('Zayıfı Seç','Morali sarsılmış alaya attığı ok daha çok can alır',{okVur:{sarsik:1.25}})],
+ vampir_suvari:[H_('Ölüm Çarpışı','İlk temasta hem sert vurur hem ürkütür',{k:'ilk',atk:1.15},{carp:{moral:.06}})],
+ vampir_seckin:[H_('Kan Kokusu','Morali sarsılmış düşmana daha vahşi saldırır',{vur:{sarsik:1.2}}),V_('Dolunay Öfkesi','Hızlanır ve çok sert vurur, ama korunmayı unutur',55,30,E_('kendi',10,{spd:1.35,atk:1.25,def:1.2}))],
+ vampir_canavar:[H_('Kapı Bekçisi','Dibindeki düşman ondan kolay uzaklaşamaz',{cevre:'dusman',r:16,spd:.9})],
+ vampir_lider:[H_('Gecenin Efendisi','Yakınındaki vampirler verdikleri hasarla daha çok adam diriltir',{cevre:'dost',r:32,leech:1.35})],
+ bogaz_kilic:[H_('Divan Düzeni','Safları doluyken daha az kayıp verir',{k:'saglam',def:.92})],
+ bogaz_mizrak:[H_('Boy Kalkanı','Yerinde dururken oklar kalkanda kalır',{k:'durur',arrow:.75})],
+ bogaz_okcu:[H_('Talimli Eller','Yayını herkesten çabuk doldurur',{doldur:1.12})],
+ bogaz_suvari:[H_('Ağır Kaftan','Çarpışmanın ilk anında az kayıp verir',{k:'ilk',def:.84})],
+ bogaz_seckin:[H_('Son Hat','Yarısı düşünce daha sert vurur ve yerinden oynamaz',{k:'azaldi',atk:1.18,tgt:.15}),V_('Teber Çemberi','Dört yanını teberle süpürür, savurur ve açılan boşlukta korunur',50,10,{k:'vur',r:9,p:.13,kn:8},E_('kendi',6,{def:.85},{vis:'quake',r:9}))],
+ bogaz_canavar:[H_('İz Sürücü','Kaçana ve okçuya karşı amansızdır',{vur:{kacan:1.3,okcu:1.25}})],
+ bogaz_lider:[H_('Salon Zarafeti','Yakınındaki dostlar düzenini zor bozar, az kayıp verir',{cevre:'dost',r:33,def:.96,tgt:.06})],
+ iskelet_kilic:[H_('Ölü Kalabalığı','Yanında başka bir kılıçlı alay varken daha sert vurur',{k:'eslikli',atk:1.1})],
+ iskelet_mizrak:[H_('Sessiz Saf','Yerinde dururken az kayıp verir',{k:'durur',def:.9})],
+ iskelet_okcu:[H_('Kemik Uçlar','Oku değen alay bir süre ağır yürür',{okEt:{spd:.82,sn:4}})],
+ iskelet_suvari:[H_('Soluksuz','Neredeyse hiç yorulmaz, boştayken çabuk yer değiştirir',{yor:.4},{k:'bosta',spd:1.05})],
+ iskelet_seckin:[H_('Lanetli Sargı','Onlara vuran yakın dövüşçü aldığı lanetle yaralanır',{diken:.12}),V_('Firavun Laneti','Çevresindeki düşman zayıf vurur ve ürker',55,20,E_('dusman',10,{atk:.8,tgt:-.15},{r:20,vis:'frost'}))],
+ iskelet_canavar:[H_('Ölüm Soğuğu','Yakınındaki düşman üşür: vuruşu ve morali zayıflar',{cevre:'dusman',r:18,atk:.95,tgt:-.06})],
+ iskelet_lider:[H_('İğnedeki Can','Savaşta bir kez, ölümün eşiğinden canının bir bölümüyle döner',{candan:.3,esik:.2})],
+ mahzen_kilic:[H_('Çini Zırh','Çini levhalar okun bir bölümünü sektirir',{k:'hep',arrow:.86})],
+ mahzen_mizrak:[H_('Kök Salmış','Yerinde dururken az kayıp verir, darbeyle zor savrulur',{k:'durur',def:.88},{savr:.5})],
+ mahzen_okcu:[H_('Taş Delen','Ağır zırhlıya attığı ok daha çok can alır',{okVur:{agir:1.2}})],
+ mahzen_suvari:[H_('Taş Göğüs','Çarpışmanın ilk anında çok az kayıp verir',{k:'ilk',def:.8})],
+ mahzen_seckin:[H_('Yaşayan Duvar','Birden çok alay sarınca daha da sertleşir',{k:'kusatik',def:.86}),V_('Kapak Kapandı','Gövdesindeki kapıları kapatır: neredeyse yıkılmaz ama ağırlaşır',60,12,E_('kendi',10,{def:.55,arrow:.4,spd:.5,atk:.8}))],
+ mahzen_canavar:[H_('Taşınan Mezar','Kümbetinin gölgesindeki dostlar az kayıp verir',{cevre:'dost',r:20,def:.94})],
+ mahzen_lider:[H_('Hanedan Ana','Aralıklarla yakınındaki alaylardan düşenleri kaldırır',{dirilt:2,her:18,r:34})],
+ ejder_kilic:[H_('Kızgın Pul','Pullara vuran yakın dövüşçü yanar',{diken:.15})],
+ ejder_mizrak:[H_('Ağır Kargı','Canavara ve iri askere daha derin saplar',{vur:{iri:1.16}})],
+ ejder_okcu:[H_('Yanan Ok','Oku değen alayın morali bir süre düşer',{okEt:{tgt:-.07,sn:5}})],
+ ejder_suvari:[H_('Sürü Avı','Yandan ve arkadan saldırınca parçalar',{vur:{arka:1.22,yan:1.22}})],
+ ejder_seckin:[H_('Kabuk Kıran','Ağır zırhlıya daha sert vurur',{vur:{agir:1.17}}),V_('Kor Balyoz','Balyozlar birlikte iner: öndekileri yakar ve savurur',45,8,{k:'vur',r:8,p:.2,kn:10,ileri:8},E_('dusman',3,{tgt:-.1},{r:8,ileri:8,dps:.03,vis:'fire'}))],
+ ejder_canavar:[H_('Her Yana Bir Baş','Etrafı sarılınca daha sert vurur',{k:'kusatik',atk:1.2})],
+ ejder_lider:[H_('Hazine Gururu','Canı yüksekken daha sert vurur, yakınındakileri de azdırır',{k:'saglam',atk:1.12},{cevre:'dost',r:28,atk:1.04})],
+ deniz_kilic:[H_('Akıntı Adımı','Boştayken çabuk yürür, suda daha sert vurur',{k:'bosta',spd:1.1},{k:'su',atk:1.2})],
+ deniz_mizrak:[H_('Üç Diş','Süvariye karşı daha da ölümcüldür',{vur:{suvari:1.12}})],
+ deniz_okcu:[H_('Uyutan Nağme','Oku değen alay bir süre zayıf vurur',{okEt:{atk:.9,sn:4}})],
+ deniz_suvari:[H_('Köpük Dalgası','Çarptığı alay bir süre ağır yürür',{carp:{spd:.7,sn:5}})],
+ deniz_seckin:[H_('Kenetli Kabuk','Yerinde dururken az kayıp verir',{k:'durur',def:.87}),V_('Kabuk Kalesi','Kabuklar birleşir: ok işlemez, kılıç zor geçer, yürüyüş ağırlaşır',55,14,E_('kendi',9,{def:.62,arrow:.2,spd:.4}))],
+ deniz_canavar:[H_('Sekiz Kol','Etrafı sarılınca kolları onu korur',{k:'kusatik',def:.83})],
+ deniz_lider:[H_('Deniz Çağrısı','Yakınındaki dostlar çabuk yürür ve cesur olur',{cevre:'dost',r:32,spd:1.06,tgt:.05})],
+ derin_kilic:[H_('Tunç Disiplin','Yarısı düşünce safı sıklaştırır, az kayıp verir',{k:'azaldi',def:.86})],
+ derin_mizrak:[H_('Kalkan Çatısı','Yerinde dururken okların çoğunu kalkan tutar',{k:'durur',arrow:.6})],
+ derin_okcu:[H_('Kör Eden Fener','İri hedefe attığı ok daha çok can alır',{okVur:{iri:1.22}})],
+ derin_suvari:[H_('Dip Ağırlığı','İlk temasta sert vurur ve az kayıp verir',{k:'ilk',atk:1.1,def:.92})],
+ derin_seckin:[H_('Basınca Alışık','Yarı hızla yorulur, sarılınca paniğe kapılmaz',{yor:.5},{k:'kusatik',tgt:.1}),V_('Çapa Savurma','Çapalar öndeki safı dağıtır ve yere bağlar',50,8,{k:'vur',r:8,p:.17,kn:5,ileri:7},E_('dusman',5,{spd:.35},{r:8,ileri:7,vis:'quake'}))],
+ derin_canavar:[H_('Batık Gövde','Sırtındaki gemi okları tutar',{k:'hep',arrow:.7})],
+ derin_lider:[H_('Biçim Değiştiren','Canı yarıya inince derisi sertleşir',{k:'azaldi',def:.72})],
+ pegasus_kilic:[H_('Omuz Omuza','Yanında başka bir hoplit alayı varken az kayıp verir',{k:'eslikli',def:.91})],
+ pegasus_mizrak:[H_('Kirpi','Mızrak ormanına giren yakın dövüşçü yaralanır',{diken:.18})],
+ pegasus_okcu:[H_('At Avcısı','Süvariye attığı ok daha çok can alır',{okVur:{suvari:1.24}})],
+ pegasus_suvari:[H_('Gökten İniş','İndiği alayın cesareti kırılır, ilk vuruşları serttir',{k:'ilk',atk:1.12},{carp:{moral:.05}})],
+ pegasus_seckin:[H_('Rüzgârla Yarış','Boştayken herkesten çabuk koşar',{k:'bosta',spd:1.12}),V_('Dört Nala Hücum','Kısa süre rüzgâr gibi koşar ve daha sert çarpar',45,42,E_('kendi',8,{spd:1.45,atk:1.18}))],
+ pegasus_canavar:[H_('Kartal Göz','Okçuyu görünce acımaz',{vur:{okcu:1.35}})],
+ pegasus_lider:[H_('Kahramanın İzinde','Yakınındaki dostlar daha sert vurur ve cesur olur',{cevre:'dost',r:30,atk:1.05,tgt:.04})],
+ yigit_kilic:[H_('Gözü Pek','Birden çok düşman sarınca daha sert vurur',{k:'kusatik',atk:1.13})],
+ yigit_mizrak:[H_('Yerini Bırakmaz','Yerinde dururken cesareti artar, az kayıp verir',{k:'durur',def:.95,tgt:.12})],
+ yigit_okcu:[H_('Dağ Nişancısı','Yüksekten attığı ok daha çok can alır',{k:'yuksek',atk:1.2})],
+ yigit_suvari:[H_('Vur Kaç','Az yorulur, arkadan saldırınca daha derin keser',{yor:.65},{vur:{arka:1.16}})],
+ yigit_seckin:[H_('Korku Bilmez','Cesareti hep yüksektir, azaldıkça daha sert vurur',{k:'hep',tgt:.08},{k:'azaldi',atk:1.15}),V_('Naralı Hücum','Nara atıp koşar: kendisi coşar, yakındaki düşman irkilir',50,34,{k:'urkut',r:18,m:.09},E_('kendi',9,{atk:1.2,spd:1.25},{vis:'roar',r:18}))],
+ yigit_canavar:[H_('Şifalı Kanat','Aralıklarla yakınındaki alaylardan düşenleri kaldırır',{dirilt:1,her:12,r:22})],
+ yigit_lider:[H_('Çamlıbel Sözü','Yakınındaki dostların morali kolay kırılmaz',{cevre:'dost',r:36,tgt:.09})],
+ dev_kilic:[H_('Sopanın Ağırlığı','Ağır zırh sopaya dayanmaz',{vur:{agir:1.14}})],
+ dev_mizrak:[H_('Kütük Duvarı','Yerinde dururken az kayıp verir',{k:'durur',def:.89})],
+ dev_okcu:[H_('Taş Yağmuru','Taşı değen alay kısa süre ağır yürür, kendisi boştayken çabuk kaçar',{okEt:{spd:.76,sn:3}},{k:'bosta',spd:1.14})],
+ dev_suvari:[H_('Azgın Domuz','Yarısı düşünce büsbütün azar',{k:'azaldi',atk:1.26})],
+ dev_seckin:[H_('Kaya Beden','Birden çok düşman sarınca bile az kayıp verir',{k:'kusatik',def:.9}),V_('Yer Yumruğu','Yere birlikte vururlar: çevredeki düşman savrulur ve yavaşlar',50,11,{k:'vur',r:11,p:.13,kn:12},E_('dusman',4,{spd:.5},{r:11,vis:'quake'}))],
+ dev_canavar:[H_('Labirent Öfkesi','Canı yarıya inince çılgına döner',{k:'azaldi',atk:1.3})],
+ dev_lider:[H_('Yüzüğün Büyüsü','Peri yüzüğü okların çoğunu ondan uzak tutar',{k:'hep',arrow:.4})],
+ sis_kilic:[H_('Çan Sesi','Bakır çanlar yakındaki düşmanın sinirini bozar',{cevre:'dusman',r:15,tgt:-.05})],
+ sis_mizrak:[H_('Yaba Kilidi','Yabasını atın önüne sokar: süvariye daha ölümcüldür',{vur:{suvari:1.18}})],
+ sis_okcu:[H_('Keçe Kepenek','Kalın keçe okun bir bölümünü tutar',{k:'hep',arrow:.78})],
+ sis_suvari:[H_('Toslama','İlk temasta en sert vuran biniciler, düşmanı da ürkütür',{k:'ilk',atk:1.2},{carp:{moral:.04}})],
+ sis_seckin:[H_('Orman Adamı','Ağaçların arasında daha sert vurur',{k:'orman',atk:1.25}),V_('Nacak Fırtınası','Kısa süre durmadan savururlar, kendilerini de sakınmazlar',50,12,E_('kendi',8,{atk:1.38,def:1.15}))],
+ sis_canavar:[H_('Kar Kılı','Kalın kılı darbeyi yumuşatır, az yorulur',{k:'hep',def:.94},{yor:.45})],
+ sis_lider:[H_('Dağın Yaşlısı','Yakınındaki dostlara ok zor değer, yüksekte kendisi daha sert vurur',{cevre:'dost',r:30,arrow:.87},{k:'yuksek',atk:1.22})]};
+for(const id in HUY)(YET.birlik[id]=YET.birlik[id]||[]).push(...HUY[id]);
+// Beylerin güçleri veriyle: t nereye (point yer, unit alay, self kendi çevresi, army bütün ordu), yz bilgisayar ne zaman kullanır. et yoksa eski güç core.js POW'da
+const G_=(name,tr,cd,ic,t,yz,...et)=>({name,tr,cd,ic,t,yz,et});
+const GUC={
+bogaz:[G_('İpek Perdesi','12 sn yakındaki dostlara oklar az değer, yürüyüşleri hafifler',40,'mist','self','okalti',E_('dost',12,{arrow:.3,def:.93,spd:1.1},{r:30,vis:'fog'})),
+ G_('Tatlı Fısıltı','Seçilen düşman alayı 9 sn büyülenir: ağır yürür, isteksiz vurur',45,'heart','unit','dusman',E_('hedef',9,{spd:.4,atk:.68,tgt:-.16},{vis:'bats'})),
+ G_('Gece Daveti','Alandaki düşenleri geri çağırır, kalanlara cesaret verir',55,'drop','point','dost',{k:'kaldir',n:12,r:18},E_('dost',8,{tgt:.14,atk:1.1},{r:18,vis:'heal'}))],
+derin:[G_('Gelgit','Alandaki düşmanı ortaya çeker, sıkıştırır ve yavaşlatır',35,'wave','point','dusman',{k:'cek',r:15,g:11},{k:'vur',r:9,p:.13},E_('dusman',5,{spd:.45},{r:14,vis:'wave'})),
+ G_('Bin Biçim','Biçim değiştirir: canının dörtte biri döner, 12 sn sert vurur ve zor yaralanır',55,'claw','self','yara',{k:'can',q:.25},E_('kendi',12,{atk:1.4,def:.68},{vis:'ring',r:6})),
+ G_('Dip Karanlığı','Alandaki düşman 10 sn göz gözü görmez: zayıf vurur ve ürker',50,'mist','point','dusman',E_('dusman',10,{atk:.76,tgt:-.12},{r:17,vis:'fog'}))],
+mahzen:[G_('Taş Mühür','Alandaki düşman yere mühürlenir: 8 sn neredeyse yürüyemez',45,'quake','point','dusman',E_('dusman',8,{spd:.22,atk:.92},{r:13,vis:'quake'})),
+ G_('Kümbet Kapısı','Çevredeki kümbetler açılır, düşenlerin bir bölümü saflara döner',55,'skull','self','kavga',{k:'kaldir',n:26,r:46},E_('dost',1.6,{},{r:20,vis:'ring'})),
+ G_('Dokuz Taht','14 sn bütün ordu az kayıp verir ve yavaş dağılır',60,'crown','army','kavga',E_('ordu',14,{def:.8,tgt:.12},{vis:'aura'}))],
+sis:[G_('Sis Çöküşü','12 sn alandaki dostlara sis iner: ok zor değer, az kayıp verirler',45,'mist','point','dost',E_('dost',12,{arrow:.25,def:.86,tgt:.06},{r:21,vis:'fog'})),
+ G_('Çığ','Alana yamaçtan kar iner: hasar verir, savurur ve yavaşlatır',42,'snow','point','dusman',{k:'vur',r:12,p:.24,kn:13},E_('dusman',5,{spd:.6},{r:12,vis:'frost'})),
+ G_('Bakır Çan','12 sn bütün ordu hızlanır ve sertleşir, yakındaki düşman irkilir',60,'horn','army','kavga',{k:'urkut',r:34,m:.07},E_('ordu',12,{spd:1.14,atk:1.1},{vis:'aura'}))]};
+for(const f in GUC)factions[f].lord.powers=GUC[f];
+// Köroğlu'nun sözü Fafnir'inkinden ayrılır: daha az sertlik, çok cesaret
+factions.yigit.lord.powers[2]=G_('Koçaklama','15 sn bütün ordu cesaretlenir, hızlanır ve daha sert vurur',60,'swords','army','kavga',E_('ordu',15,{atk:1.13,tgt:.2,spd:1.07},{vis:'aura'}));
+// Sayıların okunur hâli: ['ilk temasta: saldırı +%15', ...]
+const olcu=(()=>{const K1={hep:'',durur:'dururken',ilk:'ilk temasta (8 sn)',dovus:'dövüşürken',bosta:'boştayken',saglam:'mevcudu %75 üstündeyken',azaldi:'yarısı kalınca',kusatik:'birden çok düşman yakındayken',eslikli:'aynı sınıftan alay yanındayken',orman:'ormanda',yuksek:'düşmandan yüksekteyken',su:'suda',beyli:'beyi yakınken',yalniz:'yanında dost alay yokken'},
+ H1={arka:'arkadan',yan:'yandan',okcu:'okçuya',suvari:'süvariye',iri:'canavara ve iriye',kacan:'kaçana',sarsik:'morali sarsılmışa',agir:'ağır zırhlıya',piyade:'piyadeye'},N1={atk:'saldırı',spd:'hız',leech:'can emme'},yz=v=>(v>=0?'+%':'-%')+Math.round(Math.abs(v)*100);
+ const md=o=>Object.keys(o).map(k=>N1[k]?N1[k]+' '+yz(o[k]-1):k==='def'?'alınan hasar '+yz(o[k]-1):k==='arrow'?'ok hasarı '+yz(o[k]-1):k==='tgt'?'moral '+yz(o[k]):k==='moral'?'moral '+yz(-o[k]):'').filter(Boolean).join(', ');
+ const KM={dost:'yakındaki dost',dusman:'etkilenen düşman',ordu:'bütün ordu',hedef:'hedef alay',kendi:'kendisi'};
+ const bir=e=>{const{k,cevre,r,vur,okVur,okEt,carp,her,sinif,...o}=e;
+  if(o.dirilt)return`${her} sn'de bir, ${r} m içinde ${o.dirilt} asker kalkar`;if(cevre)return`${r>200?'':r+' m içindeki '}${sinif?{okcu:'okçu ',suvari:'süvari '}[sinif]||'':''}${cevre==='dost'?'dostlar':'düşmanlar'}${k&&k!=='hep'?' ('+K1[k]+')':''}: ${md(o)}`;if(vur)return Object.keys(vur).map(h=>`${H1[h]} saldırı ${yz(vur[h]-1)}`).join(', ');if(okVur)return Object.keys(okVur).map(h=>`${H1[h]} ok hasarı ${yz(okVur[h]-1)}`).join(', ');
+  if(okEt)return`oku değen: ${md(okEt)} (${okEt.sn} sn)`;if(carp)return`çarptığı: ${md(carp)}${carp.sn?` (${carp.sn} sn)`:''}`;if(o.doldur)return'atış hızı '+yz(o.doldur-1);if(o.diken)return`ona vuran, vuruşunun %${Math.round(o.diken*100)} kadarını geri alır`;if(o.yor)return'yorulma '+yz(o.yor-1);if(o.savr)return'savrulma '+yz(o.savr-1);
+  if(o.candan)return`bir kez, can %${Math.round(o.esik*100)} altına inince +%${Math.round(o.candan*100)} can`;
+  if(k==='vur')return`${r} m alanda vuruş${e.kn?', savurma':''}`;if(k==='etki'){const m=[md(e.mods),e.dps?'sürekli hasar':'',e.heal?'düşenler geri kalkar':''].filter(Boolean).join(', ');return m?`${KM[e.kim]}: ${m} (${e.sn} sn)`:''}if(k==='kaldir')return`${r} m içinde ${e.n} askere kadar kalkar`;if(k==='urkut')return`${r} m içindeki düşman: moral ${yz(-e.m)}`;if(k==='toparla')return`${r} m içindeki dost: moral ${yz(e.m)}, kaçan döner`;if(k==='cek')return`${r} m içindekini çeker`;if(k==='can')return`can ${yz(e.q)}`;if(k==='dalis')return'seçilen yere atılır';if(k==='yagmur')return`${r} m alana ${e.sn} sn boyunca ${e.adet} atış iner`;
+  return(K1[k]?K1[k]+' ':'')+md(o)};
+ return y=>(y&&y.et||[]).map(bir).filter(Boolean)})();
+// Bir birliğin ya da beyin ('<hizip>_lider', ikinci bey '<hizip>_lider2') bütün yetenekleri, kaynağıyla (kay: bey, birlik, sinif, hizip)
+function yetenekler(id){const[f,...q]=id.split('_'),c=q.join('_'),F=factions[f];if(!F)return[];const L=c==='lider',B=L?F.lord:c==='lider2'?F.lord2:null,al=(v,kay)=>((typeof v==='function'?v(id):v)||[]).map(y=>({...y,kay}));
+ return[...(B?B.powers.map((p,i)=>({tur:'aktif',ad:p.name,tr:p.tr,cd:p.cd,tus:'TYUI'[i],et:p.et,kay:'bey'})):[]),...(c==='lider2'&&B&&B.huy?[{tur:'pasif',ad:B.huy.name,tr:B.huy.tr,et:B.huy.et,kay:'birlik'}]:[]),...al(YET.birlik[id],'birlik'),...al(YET.sinif[B?'lider':c],'sinif'),
   ...(F.passive?[{...P_(F.passive.name,F.passive.tr),kay:'hizip'}]:[]),...al(YET.soy[soy(f)],'hizip'),...al(YET.hizip[f],'hizip')]}
-return{factions,units,yetenekler,YET,power,oto,CLS,order:list.map(f=>f.id),playable:list.filter(f=>f.playable).map(f=>f.id)}})();
+return{factions,units,yetenekler,YET,olcu,power,oto,CLS,order:list.map(f=>f.id),playable:list.filter(f=>f.playable).map(f=>f.id)}})();
 if(typeof module!=='undefined'){module.exports=LEG;Object.assign(globalThis,{clans,soy})}
 
 window.KARTRES={'bogaz_canavar': 'kart-bogaz-canavar-fefafb63.webp', 'bogaz_kilic': 'kart-bogaz-kilic-80170ebd.webp', 'bogaz_mizrak': 'kart-bogaz-mizrak-f6e24c5d.webp', 'bogaz_okcu': 'kart-bogaz-okcu-bcaf2734.webp', 'bogaz_seckin': 'kart-bogaz-seckin-21361b0b.webp', 'bogaz_suvari': 'kart-bogaz-suvari-a3d46969.webp', 'deniz_canavar': 'kart-deniz-canavar-29bbb216.webp', 'deniz_kilic': 'kart-deniz-kilic-7ae59f5c.webp', 'deniz_mizrak': 'kart-deniz-mizrak-0ddb222f.webp', 'deniz_okcu': 'kart-deniz-okcu-7893320e.webp', 'deniz_seckin': 'kart-deniz-seckin-db6e1467.webp', 'deniz_suvari': 'kart-deniz-suvari-af8ec168.webp', 'derin_canavar': 'kart-derin-canavar-03b269c3.webp', 'derin_kilic': 'kart-derin-kilic-53498b0a.webp', 'derin_mizrak': 'kart-derin-mizrak-3628d843.webp', 'derin_okcu': 'kart-derin-okcu-d1cd2a33.webp', 'derin_seckin': 'kart-derin-seckin-24c46750.webp', 'derin_suvari': 'kart-derin-suvari-9485eeba.webp', 'dev_canavar': 'kart-dev-canavar-6449711c.webp', 'dev_kilic': 'kart-dev-kilic-dae61584.webp', 'dev_mizrak': 'kart-dev-mizrak-24e6c426.webp', 'dev_okcu': 'kart-dev-okcu-daf34c75.webp', 'dev_seckin': 'kart-dev-seckin-3b7ff224.webp', 'dev_suvari': 'kart-dev-suvari-77e457b1.webp', 'ejder_canavar': 'kart-ejder-canavar-0e56f01a.webp', 'ejder_kilic': 'kart-ejder-kilic-f231d3a2.webp', 'ejder_mizrak': 'kart-ejder-mizrak-d2437395.webp', 'ejder_okcu': 'kart-ejder-okcu-14ded027.webp', 'ejder_seckin': 'kart-ejder-seckin-b9adaeac.webp', 'ejder_suvari': 'kart-ejder-suvari-833e89aa.webp', 'iskelet_canavar': 'kart-iskelet-canavar-20746064.webp', 'iskelet_kilic': 'kart-iskelet-kilic-9211ad9a.webp', 'iskelet_mizrak': 'kart-iskelet-mizrak-709d7288.webp', 'iskelet_okcu': 'kart-iskelet-okcu-2f7fcf67.webp', 'iskelet_seckin': 'kart-iskelet-seckin-8967c7a4.webp', 'iskelet_suvari': 'kart-iskelet-suvari-cb736089.webp', 'mahzen_canavar': 'kart-mahzen-canavar-0d3870dc.webp', 'mahzen_kilic': 'kart-mahzen-kilic-a2e1b3d9.webp', 'mahzen_mizrak': 'kart-mahzen-mizrak-f1dc7594.webp', 'mahzen_okcu': 'kart-mahzen-okcu-9b457f37.webp', 'mahzen_seckin': 'kart-mahzen-seckin-c51191a4.webp', 'mahzen_suvari': 'kart-mahzen-suvari-0e1b83fa.webp', 'pegasus_canavar': 'kart-pegasus-canavar-580eac2b.webp', 'pegasus_kilic': 'kart-pegasus-kilic-145d2f12.webp', 'pegasus_mizrak': 'kart-pegasus-mizrak-aebfbca7.webp', 'pegasus_okcu': 'kart-pegasus-okcu-bf173d47.webp', 'pegasus_seckin': 'kart-pegasus-seckin-1c19d9b4.webp', 'pegasus_suvari': 'kart-pegasus-suvari-3eedcfca.webp', 'sis_canavar': 'kart-sis-canavar-6abf760d.webp', 'sis_kilic': 'kart-sis-kilic-1b75a535.webp', 'sis_mizrak': 'kart-sis-mizrak-e3418c84.webp', 'sis_okcu': 'kart-sis-okcu-b4662c47.webp', 'sis_seckin': 'kart-sis-seckin-c69c72a6.webp', 'sis_suvari': 'kart-sis-suvari-de805cf7.webp', 'vampir_canavar': 'kart-vampir-canavar-b3768ab3.webp', 'vampir_kilic': 'kart-vampir-kilic-d70c4fa9.webp', 'vampir_mizrak': 'kart-vampir-mizrak-48b50650.webp', 'vampir_okcu': 'kart-vampir-okcu-5c1aed29.webp', 'vampir_seckin': 'kart-vampir-seckin-9b2ab4b9.webp', 'vampir_suvari': 'kart-vampir-suvari-0fd35913.webp', 'yigit_canavar': 'kart-yigit-canavar-a12c0aee.webp', 'yigit_kilic': 'kart-yigit-kilic-14125edd.webp', 'yigit_mizrak': 'kart-yigit-mizrak-258cbdf0.webp', 'yigit_okcu': 'kart-yigit-okcu-980342b2.webp', 'yigit_seckin': 'kart-yigit-seckin-16ba1692.webp', 'yigit_suvari': 'kart-yigit-suvari-744be8cb.webp'};window.SANCAKRES={'bogaz': 'sancak-bogaz-0eb367d3.webp', 'deniz': 'sancak-deniz-75700535.webp', 'derin': 'sancak-derin-6445c466.webp', 'dev': 'sancak-dev-53393c56.webp', 'ejder': 'sancak-ejder-ea54029e.webp', 'iskelet': 'sancak-iskelet-34bc9fe1.webp', 'mahzen': 'sancak-mahzen-f944db2a.webp', 'pegasus': 'sancak-pegasus-beb6ba09.webp', 'sis': 'sancak-sis-a1e941d1.webp', 'vampir': 'sancak-vampir-2cfcbdd6.webp', 'yigit': 'sancak-yigit-98d82e38.webp'};window.ARMARES='arma-e31c1db2.webp';
@@ -800,7 +914,7 @@ window.KARTRES={'bogaz_canavar': 'kart-bogaz-canavar-fefafb63.webp', 'bogaz_kili
 <script>
 window.YENI={'bey_bogaz': 'yeni-bey_bogaz-a77e5780.js', 'bey_deniz': 'yeni-bey_deniz-5b1fdbe0.js', 'bey_derin': 'yeni-bey_derin-58c79d02.js', 'bey_dev': 'yeni-bey_dev-9ab575a2.js', 'bey_ejder': 'yeni-bey_ejder-8cc68511.js', 'bey_iskelet': 'yeni-bey_iskelet-9bf63e4f.js', 'bey_mahzen': 'yeni-bey_mahzen-da40fc32.js', 'bey_pegasus': 'yeni-bey_pegasus-e7b12b05.js', 'bey_sis': 'yeni-bey_sis-df0aa2d5.js', 'bey_vampir': 'yeni-bey_vampir-1ca02622.js', 'bey_yigit': 'yeni-bey_yigit-d1a8313c.js', 'bogaz': 'yeni-bogaz-6f9e3460.js', 'bogazt': 'yeni-bogazt-c4987535.js', 'can_bogaz': 'yeni-can_bogaz-f3bca634.js', 'can_deniz': 'yeni-can_deniz-a746bbf5.js', 'can_derin': 'yeni-can_derin-e6117315.js', 'can_dev': 'yeni-can_dev-0f9f78ec.js', 'can_ejder': 'yeni-can_ejder-50a033bf.js', 'can_mahzen': 'yeni-can_mahzen-09da6258.js', 'can_pegasus': 'yeni-can_pegasus-b15c403b.js', 'can_sis': 'yeni-can_sis-1c55e06f.js', 'can_yigit': 'yeni-can_yigit-10be648f.js', 'deniz': 'yeni-deniz-e457e658.js', 'denizt': 'yeni-denizt-b729d42b.js', 'derin': 'yeni-derin-77a91a49.js', 'derint': 'yeni-derint-ceac961b.js', 'dev': 'yeni-dev-fe71eb4a.js', 'devt': 'yeni-devt-f28f1247.js', 'ejder': 'yeni-ejder-f49d0fd0.js', 'ejdert': 'yeni-ejdert-e38d3960.js', 'esya': 'yeni-esya-2d76eb94.js', 'iskelet': 'yeni-iskelet-0ae96aae.js', 'iskelett': 'yeni-iskelett-0e196d80.js', 'mahzen': 'yeni-mahzen-16c85802.js', 'mahzent': 'yeni-mahzent-4c5d2dd1.js', 'pegasus': 'yeni-pegasus-858f587d.js', 'pegasust': 'yeni-pegasust-5b32e5c3.js', 'sis': 'yeni-sis-ec90cb8b.js', 'sist': 'yeni-sist-c3711941.js', 'vampir': 'yeni-vampir-2de87df3.js', 'vampirt': 'yeni-vampirt-ace72393.js', 'yigit': 'yeni-yigit-966fc18c.js', 'yigitt': 'yeni-yigitt-a0f94db2.js'}
 </script>
-<script src="battle-0861a4a8.js" onerror="EKSIK=1"></script>
+<script src="battle-9914e402.js" onerror="EKSIK=1"></script>
 <script src="ses-26f98e82.js" onerror="EKSIK=1"></script>
 <script>
 const ONDEN=['portre-1-1069c796.webp', 'portre-2-2b86878a.webp', 'simge-4796fc22.webp', 'a-malazgirt-859e7fb8.webp', 'amblem-eb79227e.webp', 'u-kubbe-bc2ae0f9.webp', 'u-pusula-9dec7ec6.webp', 'u-kemer-60fed9a9.webp', 'cadir-b6a465f3.webp', 'sahne-ejder-355ac194.webp', 'sahne-vampir-712dcf0f.webp', 'sahne-bogaz-db0ae219.webp', 'sahne-deniz-09088845.webp', 'sahne-derin-6fdaaa9a.webp', 'sahne-iskelet-da9299c9.webp', 'sahne-mahzen-c58ce417.webp', 'sahne-dev-61dfb0c9.webp', 'sahne-sis-664935fe.webp', 'sahne-pegasus-92edc724.webp', 'kapak-1-23f9aa04.webp', 'kapak-2-04410c31.webp', 'kapak-3-f16877ea.webp', 'kapak-4-1d27a09d.webp', 'kapak-10-e3094b83.webp', 'kapak-5-68058d88.webp', 'kapak-6-92230651.webp', 'kapak-11-f4923bff.webp', 'kapak-9-de12fd01.webp'],MUZIK={'acilis': ['muzik-acilis-699ce4ab.mp3'], 'harita': ['muzik-harita-1-e66cdf20.mp3', 'muzik-harita-2-af6258cf.mp3', 'muzik-harita-3-a7cb343a.mp3', 'muzik-harita-4-bd633542.mp3', 'muzik-harita-5-5b443daa.mp3', 'muzik-harita-6-cb29499a.mp3'], 'savas': ['muzik-savas-1-f8398cfe.mp3', 'muzik-savas-2-323f19e7.mp3', 'muzik-savas-3-51239986.mp3', 'muzik-savas-4-8d51aa1a.mp3', 'muzik-savas-5-75670631.mp3']},ORTAM={'col': 'ortam-col-56e55e2e.mp3', 'dag': 'ortam-dag-a869094a.mp3', 'deniz': 'ortam-deniz-d8cf182d.mp3', 'firtina': 'ortam-firtina-59d95752.mp3', 'gok1': 'ortam-gok1-593efeed.mp3', 'gok2': 'ortam-gok2-c0b0cb41.mp3', 'kar': 'ortam-kar-51567db0.mp3', 'nehir': 'ortam-nehir-382fbf92.mp3', 'orman': 'ortam-orman-e3e97947.mp3', 'ova': 'ortam-ova-5e2ac6c2.mp3', 'yagmur': 'ortam-yagmur-64d97ebf.mp3'};
@@ -3466,7 +3580,7 @@ const onden=sides=>LegBattle.hazirla?.([...new Set(sides.flatMap(s=>[s.faction,.
 async function preBattle(b,cancel){const zm=savasZemini(...savasYeri(b)),p=odds(b.spec),me=b.you===1?1-p:p,_=typeof LegBattle!=='undefined'&&onden(b.spec.sides),w=me>.85?'Ezici üstünlük':me>.62?'Üstünsün':me>.4?'Denk':me>.18?'Zor savaş':'Umutsuz görünüyor',can=typeof LegBattle!=='undefined',where=b.huruc!=null?W.city[b.huruc].name+' önünde huruç':b.tomb?'Ata mezarı':b.mey!=null&&b.city==null?W.mey[b.mey].ad+' Meydanı':b.city!=null?W.city[b.city].name:{cayir:'Açık ova',orman:'Orman',dag:'Dağ geçidi',col:'Çöl',kar:'Karlı yayla',kiyi:'Kıyı'}[b.spec.scene];
   const r=await modal(`<h1>${b.you===1?'Saldırı altındasın':'Savaş'}: ${esc(where)}</h1>${b.mey!=null?`${b.city!=null?`<p>Savaş <b>${esc(W.mey[b.mey].ad)}</b> meydanında geçecek.</p>`:''}<p class="ev mv"><b>${esc(W.mey[b.mey].tarih)}.</b> ${esc(W.mey[b.mey].not)}</p>`:''}<div class="vs">${sideHtml(b.spec.sides[0],0)}${sideHtml(b.spec.sides[1],b.spec.walls)}</div><div class="odd"><b style="width:${p*100}%;--c:${col(b.spec.sides[0].faction)}"></b><i style="--c:${b.tomb?'#6b6f7a':col(b.spec.sides[1].faction)}"></i></div><p class="ctr"><b>${w}</b>, otomatik savaşta kazanma ihtimalin %${Math.round(me*100)}</p>${[...(b.yer||[]),zeminSozu(zm,b.spec.scene)].filter(Boolean).map(y=>`<p class="ctr yer">◆ ${esc(y)}</p>`).join('')}<div class="btns">${can?'<button class="pri" data-r="oyna">Savaşı yönet</button>':''}<button class="${can?'':'pri'}" data-r="oto">Otomatik sonuçlandır</button>${cancel?'<button data-r="yok">Vazgeç</button>':b.you===1&&b.city==null?'<button data-r="kac">Geri çekil</button>':''}</div>`,{cls:'big',x:0});
   if(r==='yok')return null;if(r==='kac')return{winner:1-b.you,time:0,retreated:true,sides:b.spec.sides.map((s,i)=>({lord:s.lord?{hp:s.lord.hp,kills:0,fell:false}:null,regiments:s.regiments.map(q=>({id:q.id,n:i===b.you?Math.ceil(q.n*.92):q.n,kills:0,routed:false}))}))};
-  if(r==='oyna'){save();playing=true;try{const o=await savasAc({mey:b.mey,city:b.huruc??b.city,c:(S.army.find(a=>a.id===(b.d??b.a))||{}).c},{altyazi:!!pref.alty,...b.spec,zemin:zm,alan:1,cikis:busy?'Savaş yarım kalır. Sefer, turu bitirmeden önceki hâline döner.':'Savaş yarım kalır. Sefer, savaştan önceki hâliyle kayıtlı.'});if(!o.quit)return o;
+  if(r==='oyna'){save();playing=true;try{const o=await savasAc({mey:b.mey,city:b.huruc??b.city,c:(S.army.find(a=>a.id===(b.d??b.a))||{}).c},{altyazi:!!pref.alty,...b.spec,zemin:zm,alan:1,huy:1,cikis:busy?'Savaş yarım kalır. Sefer, turu bitirmeden önceki hâline döner.':'Savaş yarım kalır. Sefer, savaştan önceki hâliyle kayıtlı.'});if(!o.quit)return o;
     if(busy&&turSave)try{memSave=turSave;localStorage.setItem('yekun11-save',turSave)}catch(e){}busy=false;menu();return new Promise(()=>{})}catch(e){console.error(e);toast('Savaş ekranı açılamadı, otomatik sonuçlandırıldı','kotu')}finally{playing=false;last=0;try{LegSes.scene(orVar?null:'harita')}catch(e){}}}
   return autoResolve(b.spec)}
 async function winReport(rep){const me=rep.you,won=rep.win===me;snd('lord',S.you,won?'zafer':'yenilgi');const it=rep.item&&KAF.ITEMS[rep.item];await modal(`<h1>${won?'Zafer':'Yenilgi'}</h1><div class="vs">${rep.sides.map(s=>`<div class="sd" style="--c:${col(s.f)}"><h2>${flag(s.f)}${esc(FN(s.f))}</h2>${line('Kesin kayıp',`${num(s.lost)} / ${num(s.tot)}`)}${s.best&&s.best.kills?line('En iyi alay',`${esc(LEG.units[s.best.unit].name)}, ${num(s.best.kills)}`):''}${s.lord?line('Lider',s.lord.fell?'Yaralandı':'Ayakta'):''}</div>`).join('')}</div>${rep.kaldi?`<p class="ev">${won?'Düşman kampına çekildi, kuşatma sürüyor.':'Hücum kırıldı ama kampın yerinde, kuşatma sürüyor.'}</p>`:''}${rep.mey!=null?`<p class="ev mv">${(m=>`${esc(m.ad)}, ${esc(m.tarih)}. O gün ${/^(Kimse|Berabere|Sonuçsuz)/.test(m.kazanan)?'kazanan çıkmamıştı':'kazanan: '+esc(m.kazanan)}. Bugün kazanan: ${esc(FN(rep.sides[rep.win].f))}.`)(W.mey[rep.mey])}</p>`:''}${won&&rep.loot?line('Ganimet',sg(rep.loot)+' altın'):''}${rep.xp&&won?line('Lider deneyimi',sg(rep.xp)):''}${rep.bon!=null&&won?line(ODUL[rep.bon].ad,ODUL[rep.bon].not):''}<div class="btns"><button class="pri" data-r="1">Devam</button></div>`)}
@@ -3588,7 +3702,7 @@ async function quick(){const r=await modal(quickHtml(),{cls:'big',click(e,el){co
   return tekSavas({scene:QK.sc,walls:0})}
 async function tekSavas(yer){
   const side=f=>({faction:f,lord:{level:5,hp:1},mods:{atk:1,hp:1,speed:1,morale:1,lordHp:1,cooldown:1},regiments:['kilic','kilic','mizrak','okcu','okcu','suvari','seckin','canavar'].map((k,i)=>({id:f+i,unit:f+'_'+k,n:LEG.units[f+'_'+k].n,stars:0,name:LEG.units[f+'_'+k].name}))});
-  playing=true;let o=null;try{const sides=yer.sides||[side(QK.a),side(QK.b)];const yad=yer.yer?.ad;o=await savasAc({mey:yad?W.mey.find(m=>m.ad.replace(/ \d+$/,'')===yad&&m.ad===(yer.place?.name||m.ad))?.i:null},{altyazi:!!pref.alty,zemin:yer.arazi?tarihZemini(yer):hizliZemin(yer.scene),alan:1,seed:Math.random()*1e9|0,level:QK.lv,player:0,attacker:0,cikis:'Savaş yarım kalır.',...yer,sides})}catch(e){console.error(e);toast('Savaş açılamadı','kotu')}playing=false;last=0;try{LegSes.scene(orVar?null:'harita')}catch(e){}return o}
+  playing=true;let o=null;try{const sides=yer.sides||[side(QK.a),side(QK.b)];const yad=yer.yer?.ad;o=await savasAc({mey:yad?W.mey.find(m=>m.ad.replace(/ \d+$/,'')===yad&&m.ad===(yer.place?.name||m.ad))?.i:null},{altyazi:!!pref.alty,zemin:yer.arazi?tarihZemini(yer):hizliZemin(yer.scene),alan:1,huy:1,seed:Math.random()*1e9|0,level:QK.lv,player:0,attacker:0,cikis:'Savaş yarım kalır.',...yer,sides})}catch(e){console.error(e);toast('Savaş açılamadı','kotu')}playing=false;last=0;try{LegSes.scene(orVar?null:'harita')}catch(e){}return o}
 // Altyazı: kapalı başlar, Ayarlar'dan açılır. Haritada soldaki liderin üstünden çıkan balondur; başka bir sancak konuşuyorsa yüzü de görünür
 let sayT=0;function say(r){const el=$('#say');if(!pref.alty||!r||!r.text||playing)return;const l=$('#lord'),bal=!inMenu&&!$('#hud').hidden&&l.offsetWidth>0;el.innerHTML=(r.faction&&LEG.factions[r.faction]&&!(bal&&r.faction===S?.you)?face(r.faction):'')+`<span>${esc(r.text)}</span>`;el.className=bal?'balon':'';el.hidden=true;void el.offsetWidth;el.hidden=false;clearTimeout(sayT);sayT=setTimeout(()=>el.hidden=true,4200)}
 try{if(typeof LegSes!=='undefined')LegSes.onsay=say}catch(e){}
