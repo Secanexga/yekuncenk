@@ -34,22 +34,28 @@ const fxLast={},GAP={kilic:.05,kalkan:.06,ok:.05,okisabet:.06,olum:.12,carpma:.2
 function fx(name,o){o=o||{};const l=fxN[name];if(!l||!live())return false;const t=now();if(t-(fxLast[name]||0)<(GAP[name]==null?.15:GAP[name])||fxLive>=18)return false;fxLast[name]=t;
  const k=rnd(l);fxLive++;buf(k).then(b=>{if(!b||!live()){fxLive--;return}const r=/boru|seviye|esya|davul|tur|buyu/.test(name)?1:.93+Math.random()*.14,p=play(b,busF,o,r*(o.rate||1));p.s.onended=()=>fxLive--});return true}
 // --- konuşma
+// BEKLE: aynı birlik ya da bey aynı olayda en az bu kadar saniye sonra yeniden konuşur (Fatih, 26 Aralık 2026). Seçilme süresi yalnız buradan değişir.
+const BEKLE={sec:10},sonSoz={};
 const AUTO={hucum:4,kac:5,toparlan:5,olum:9},lastLine={},lastEv={},lastAuto=[0,0];let talk=[];
 const FALL={canavar:{olum:'kac',toparlan:'yuru',yenilgi:'kac'}};
 
 function choose(f,cls,ev,lord){
  const all=SAY[f];if(!all)return null;let l;
  if(lord)l=all.filter(x=>x[0]==='L'&&x[1]===ev);
- else if(cls==='canavar'){l=all.filter(x=>x[0]==='C'&&x[1]===ev);if(!l.length)l=all.filter(x=>x[0]==='C'&&x[1]===FALL.canavar[ev])}
- else{const own=all.filter(x=>x[2]===cls&&x[0]!=='C'&&x[1]===ev),gen=all.filter(x=>!x[2]&&x[0]!=='L'&&x[1]===ev);l=own.length&&(Math.random()<.55||!gen.length)?own:gen}
- if(!l.length)return null;const id=f+(lord?'L':cls==='canavar'?'C':'')+ev;if(l.length>1)l=l.filter(x=>x[4]!==lastLine[id]);const x=rnd(l);lastLine[id]=x[4];return x}
+ else if(cls==='canavar'){const c=x=>x[0]==='C'||x[0]==='B';l=all.filter(x=>c(x)&&x[1]===ev);if(!l.length)l=all.filter(x=>c(x)&&x[1]===FALL.canavar[ev])} // B: canavarın bakıcısı
+ else{const own=all.filter(x=>x[2]===cls&&x[0]!=='C'&&x[0]!=='B'&&x[1]===ev),gen=all.filter(x=>!x[2]&&x[0]!=='L'&&x[1]===ev);l=own.length&&(Math.random()<.55||!gen.length)?own:gen}
+ if(!l.length)return null;const id=f+(lord?'L':cls)+ev;
+ // tek sözlü havuz, ortak havuzla birleşir; bir önceki söz seçilmez
+ if(!lord&&cls!=='canavar'&&l.length<2)l=all.filter(x=>(x[2]===cls||!x[2])&&!/[LCB]/.test(x[0])&&x[1]===ev);
+ if(l.length>1)l=l.filter(x=>x[4]!==lastLine[id]);const x=rnd(l);lastLine[id]=x[4];return x}
 function speak(f,cls,ev,o,lord){if(clans[f]&&!(lord&&SAY[f])){if(lord)return null;f=soy(f)}
  o=o||{};if(!live())return null;const side=o.side?1:0,t=now(),auto=AUTO[ev];talk=talk.filter(x=>x.end>ac.currentTime);
+ const bk=side+f+(lord?'L':cls)+ev;if(BEKLE[ev]&&t-(sonSoz[bk]??-99)<BEKLE[ev])return null; // az önce konuştu: sessiz kalır, süren sözü de kesmez
  if(auto&&!lord){const k=side+ev;if(t-(lastEv[k]||-99)<auto||t-lastAuto[side]<1.6)return null;if(talk.length>=3)return null;lastEv[k]=t;lastAuto[side]=t}
  else{ // oyuncunun emri: önceki cevabı keser, yeni ses beklemez
   for(const x of talk)if(x.side===side&&!x.auto&&!(x.lord&&!lord&&x.big)){x.g.gain.setTargetAtTime(0,ac.currentTime,.03);x.s.stop(ac.currentTime+.15);x.end=0}
   if(!lord&&talk.some(x=>x.side===side&&x.big&&x.end>ac.currentTime))return null}
- const x=choose(f,cls,ev,lord);if(!x)return null;const tok=speak.n=(speak.n||0)+1;if(!auto||lord)speak.cur=speak.cur||{},speak.cur[side]=tok;
+ const x=choose(f,cls,ev,lord);if(!x)return null;sonSoz[bk]=t;const tok=speak.n=(speak.n||0)+1;if(!auto||lord)speak.cur=speak.cur||{},speak.cur[side]=tok;
  buf(x[4]).then(b=>{if(!b||!live())return;if((!auto||lord)&&speak.cur[side]!==tok)return;
   const r=1;
   const p=play(b,busV,{pan:o.pan,vol:(o.vol==null?1:o.vol)*(side?.6:1)*(lord?1.1:1)},r);p.side=side;p.auto=!!auto&&!lord;p.lord=lord;p.big=lord&&!/^(sec|yuru)$/.test(ev);talk.push(p);
