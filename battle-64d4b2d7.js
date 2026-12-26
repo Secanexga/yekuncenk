@@ -725,7 +725,7 @@ const BEC={
  mahzen:{tur:'soluk',ad:'Kümbet Tozu',tr:'Öne üflediği toz düşmanı uzun süre ağırlaştırır',cd:45,ileri:12,r:12,p:.1,spd:.4,atk:.85,sn:10},
  ejder:{tur:'alev',ad:'Kızıl ve Mavi Alev',tr:'İki baş yan yana üfler',cd:45,adet:4,ara:8,yan:3.6,r:4.6,p:.115,dps:.035,sn:4,mavi:{p:1.25,spd:.75}},
  deniz:{tur:'kol',ad:'Kıskaç',tr:'Kollarıyla çevresindekileri tutar ve ezer',cd:45,r:13,spd:.15,dps:.05,sn:6},
- derin:{tur:'kol',ad:'Dip Akıntısı',tr:'Geniş bir alandaki düşmanı kendine çeker ve yavaşlatır',cd:45,r:19,spd:.35,dps:.02,sn:8,cek:9},
+ derin:{tur:'kol',ad:'Derin Akıntı',tr:'Geniş bir alandaki düşmanı kendine çeker ve yavaşlatır',cd:45,r:19,spd:.35,dps:.02,sn:8,cek:9},
  pegasus:{tur:'pike',ad:'Pike',tr:'Yükselip uzaktaki bir alayın ortasına iner, önce okçuyu seçer',cd:50,menzil:62,p:.22},
  yigit:{tur:'kul',ad:'Küllerinden Doğuş',tr:'Savaşta bir kez, düşünce küle döner ve alevler içinde yeniden doğar',bekle:9,can:.45,r:9,p:.18},
  dev:{tur:'hucum',ad:'Boynuz Hücumu',tr:'Düz koşar, yolundakileri savurur ve sonunda sertçe çarpar',cd:45,menzil:32,yol:.1,p:.2},
