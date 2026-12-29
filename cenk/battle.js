@@ -8055,7 +8055,7 @@ function asaAg(){const G=silahAg(),h=n=>{const v=Math.sin(n*127.1+31.7)*43758.54
   G.boru(Y,r,(j,i)=>{const b=bud.some(q=>Math.abs(q-j)<1.2);return kar(kar(AC,PA,.55*h(i*7+(j>>2))),KO,b?.55:.42*h(i*3+j*5))},34,12,[1,0,0]);
   const mer=z=>{const[x,y]=eg(z);return[x,y,z]},bant=(z0,z1,R,c,m,n=18)=>G.boru([z0,z0+.004,...ari(z0+.008,z1-.008,3,z=>z),z1-.004,z1].map(mer),j=>{const q=[.0165,R-.001,R,R,R,R,R-.001,.0165][j];return[q,q]},c,m,n);
   // deri sargı: tutulan iki yerde sarmal
-  for(const[z0,z1]of[[-.13,.33],[.50,.74]]){const T=Math.round((z1-z0)/.026),S=T*10;G.boru(Array.from({length:S+1},(_,i)=>{const a=i/10*6.28319,z=z0+(z1-z0)*i/S,[x,y]=eg(z);return[x+Math.cos(a)*.0188,y+Math.sin(a)*.0188,z]}),j=>[.0062,.0036],(j,i)=>kar(DR,DK,.25+.6*h(j*3+i)*(i&1?1:.4)),40,6,[0,0,1]);bant(z0-.012,z0+.008,.0245,(j,i)=>kar(BK,BA,h(i+j)),26);bant(z1-.008,z1+.012,.0245,(j,i)=>kar(BK,BA,h(i+j*2)),26)}
+  for(const[z0,z1]of[[-.13,.33],[.61,.87]]){const T=Math.round((z1-z0)/.026),S=T*10;G.boru(Array.from({length:S+1},(_,i)=>{const a=i/10*6.28319,z=z0+(z1-z0)*i/S,[x,y]=eg(z);return[x+Math.cos(a)*.0188,y+Math.sin(a)*.0188,z]}),j=>[.0062,.0036],(j,i)=>kar(DR,DK,.25+.6*h(j*3+i)*(i&1?1:.4)),40,6,[0,0,1]);bant(z0-.012,z0+.008,.0245,(j,i)=>kar(BK,BA,h(i+j)),26);bant(z1-.008,z1+.012,.0245,(j,i)=>kar(BK,BA,h(i+j*2)),26)}
   bant(-.452,-.392,.0205,(j,i)=>kar([.085,.088,.095],[.16,.165,.175],h(i*3+j)),28);bant(top-.045,top-.015,.0285,(j,i)=>kar(BK,BA,h(i*5+j)),26);
   return G}
 function kutukAg(){const G=silahAg(),h=n=>{const v=Math.sin(n*127.1+31.7)*43758.5453;return v-Math.floor(v)},RT=[[-.475,.034],[-.468,.044],[-.44,.046],[-.40,.041],[-.12,.039],[.10,.042],[.16,.047],[.30,.054],[.36,.060],[.44,.060],[.60,.068],[.74,.082],[.88,.104],[.98,.126],[1.08,.140],[1.20,.142],[1.28,.130],[1.325,.112],[1.35,.092]],
@@ -8102,16 +8102,22 @@ const mqt=(M,j)=>{const a=M[j],b=M[j+4],c=M[j+8],t=a+b+c;let q;if(t>0)q=[M[j+7]-
   qkr=(a,b,w)=>{let d=0;for(let i=0;i<4;i++)d+=a[i]*b[i];const s=d<0?-1:1;d=Math.min(1,Math.abs(d));let x=1-w,y=w;if(d<.9995){const t=Math.acos(d),n=Math.sin(t);x=Math.sin((1-w)*t)/n;y=Math.sin(w*t)/n}const q=a.map((v,i)=>v*x+b[i]*s*y),l=Math.hypot(...q);return q.map(v=>v/l)},
   tasKare=(k,f,b)=>{const[o,n]=TASV[k],i=Math.floor(f*n)%n,j=(i+1)%n,q=f*n-Math.floor(f*n),A=o+(i*4+b)*4,D=o+(j*4+b)*4;return qkr([0,1,2,3].map(e=>TASQ[A+e]/32767),[0,1,2,3].map(e=>TASQ[D+e]/32767),q)};
 // Asa: yürürken sağ elde değnek. Ucu yere basar, gövde geçerken yerinde kalır, sonra kalkıp öne gider; sol ayakla birlikte öne çıkar
-const ASK=.60,ASU={x:-.40,on:.40,geri:-.20,bas:.56,kal:.10,elX:-.345,elZ:.20,boy:.985,dirsek:[-.65,-.55,-.55]};
-function asaYer(f,bos){const A=ASU,q=f-Math.floor(f);let z,y=0;if(q<A.bas)z=A.on+(A.geri-A.on)*q/A.bas;else{const t=(q-A.bas)/(1-A.bas),e=t*t*(3-2*t);z=A.geri+(A.on-A.geri)*e;y=A.kal*Math.sin(Math.PI*t)}const w=1-bos;z=.24+(z-.24)*w;y*=w;const hz=A.elZ+.13*Math.cos((q-.04)*6.2832)*w,dx=A.elX-A.x,dz=hz-z,hy=Math.sqrt(Math.max(.2,A.boy*A.boy-dx*dx-dz*dz));return{el:[A.elX,y+hy,hz],yon:[dx/A.boy,hy/A.boy,dz/A.boy]}}
+// El göğsün önünde ve biraz dışta, ön kol öne uzanır; değnek paltodan ve omuz kürkünden açık durur (dur: dururken ucun yeri, sal: yürürken elin salınımı)
+let TPS_ASK=.74;/* elin asadaki yeri; Au'nun sırtında ele yakın dip kalsın diye kayar */const ASK=.74,ASU={x:-.47,on:.68,geri:.10,dur:.50,bas:.56,kal:.10,elX:-.42,elZ:.45,sal:.09,boy:1.125,dirsek:[-.40,-1,-.40]};
+function asaYer(f,bos){const A=ASU,q=f-Math.floor(f);let z,y=0;if(q<A.bas)z=A.on+(A.geri-A.on)*q/A.bas;else{const t=(q-A.bas)/(1-A.bas),e=t*t*(3-2*t);z=A.geri+(A.on-A.geri)*e;y=A.kal*Math.sin(Math.PI*t)}const w=1-bos;z=A.dur+(z-A.dur)*w;y*=w;const hz=A.elZ+A.sal*Math.cos((q-.04)*6.2832)*w,dx=A.elX-A.x,dz=hz-z,hy=Math.sqrt(Math.max(.2,A.boy*A.boy-dx*dx-dz*dz));return{el:[A.elX,y+hy,hz],yon:[dx/A.boy,hy/A.boy,dz/A.boy]}}
 function tpsTasi(e){const T=TPS.T,I=TPS.I,P=TPS.P,ar=['RightArm','RightForeArm','RightHand'],bl=[...TASK,...ar].map(a=>I[a]),onc=bl.map(b=>mqt(TPE,b*9)),fo=TPS.pk.map(p=>mqt(TPE,p[1]*9)),gs=I.Spine2*9,F=TPE.slice(gs,gs+9),
     kur=b=>{const p=T.ebe[b],J=T.J[b],q=T.J[p],v=mv(TPE,p*9,J[0]-q[0],J[1]-q[1],J[2]-q[2]);for(let i=0;i<3;i++)P[b*3+i]=P[p*3+i]+v[i]};
   // sol kol: klibin kolu, göğse göre
   const y=TPS.yr,f=y.f-Math.floor(y.f);TASK.forEach((a,i)=>{let q=qkr(tasKare('yuru',f,i),tasKare('kos',f,i),y.kos);q=qkr(q,tasKare('bos',0,i),y.bos);if(KRT.nid>0){const N=TPS.K.nida,n=clamp(Math.round(KRT.nf),0,N.n-1),a_=new Float32Array(9),b_=new Float32Array(9),R=j=>[0,1,2,3].map(e=>N.r[(n*TPS.nb+j)*4+e]/32767);qmat(R(I.Spine2),0,a_,0);qmat(R(I[a]),0,b_,0);q=qkr(q,mqt(mm(tpT(a_),b_),0),KRT.nid)}const M=new Float32Array(9);qmat(q,0,M,0);TPE.set(mm(F,M),I[a]*9);kur(I[a])});kur(I.LeftFing);
   // sağ kol: el omzun önünde, kütük omzun üstünden arkaya
-  const s=I.RightArm*3,asa=T.tk==='asa'?asaYer(y.f,y.bos):null,nk=v=>{const l=Math.hypot(...v);return v.map(q=>q/l)},Z=asa?asa.yon:nk(mv(F,0,...TAO.gog).map((v,i)=>v*.25+TAO.yon[i]*.75)),sr=mv(F,0,...TAO.sirt),k=sr[0]*Z[0]+sr[1]*Z[1]+sr[2]*Z[2],Y=nk(sr.map((q,i)=>q-Z[i]*k)),X=[Y[1]*Z[2]-Y[2]*Z[1],Y[2]*Z[0]-Y[0]*Z[2],Y[0]*Z[1]-Y[1]*Z[0]],
+  const d_=mv(F,0,...(T.tk==='asa'?ASU:TAO).dirsek);
+  const sagKol=sirt=>{const s=I.RightArm*3,asa=T.tk==='asa'?asaYer(y.f,y.bos):null,nk=v=>{const l=Math.hypot(...v);return v.map(q=>q/l)},Z=asa?asa.yon:nk(mv(F,0,...TAO.gog).map((v,i)=>v*.25+TAO.yon[i]*.75)),sr=sirt,k=sr[0]*Z[0]+sr[1]*Z[1]+sr[2]*Z[2],Y=nk(sr.map((q,i)=>q-Z[i]*k)),X=[Y[1]*Z[2]-Y[2]*Z[1],Y[2]*Z[0]-Y[0]*Z[2],Y[0]*Z[1]-Y[1]*Z[0]],
     Q=Float32Array.of(X[0],Y[0],Z[0],X[1],Y[1],Z[1],X[2],Y[2],Z[2]),G=TPS.eg?mm(Q,tpT(TPS.eg)):Q,av=mv(G,0,...(TPS.av||[KZ.x,KZ.y,KZ.z])),h=asa?asa.el.map((v,i)=>v+(i===1?0:P[i]*.6)-av[i]):mv(F,0,...TAO.om).map((v,i)=>P[s+i]+v-Z[i]*TAO.el-av[i]);
-  tpsKol('Right',h,mv(F,0,...(asa?ASU:TAO).dirsek));TPE.set(mm(G,tpT(TPS.elt)),I.RightHand*9);
+    tpsKol('Right',h,d_);return{G,Z,asa}};
+  let{G,Z,asa}=sagKol(mv(F,0,...TAO.sirt));
+  // asada bilek ön kolun doğrultusunda durur: elin önü, ön kolun değneğe dik bileşenine döner
+  if(asa)for(let k=0;k<2;k++){const a=I.RightForeArm*3,b=I.RightHand*3,f=[0,1,2].map(i=>P[b+i]-P[a+i]);({G}=sagKol([f[1]*Z[2]-f[2]*Z[1],f[2]*Z[0]-f[0]*Z[2],f[0]*Z[1]-f[1]*Z[0]]))}
+  TPE.set(mm(G,tpT(TPS.elt)),I.RightHand*9);
   bl.forEach((b,i)=>{qmat(qkr(onc[i],mqt(TPE,b*9),e),0,TPE,b*9);kur(b)});
   TPS.pk.forEach(([el,fi,M],i)=>{TPE.set(mm(TPE.subarray(el*9,el*9+9),M),fi*9);if(!i&&e>0){const a=mqt(TPE,fi*9),b=mqt(TPE,el*9);qmat(qkr(a,b,.45*e),0,TPE,fi*9)}kur(fi)});
   const rh=I.RightHand,g=mm(TPE.subarray(rh*9,rh*9+9),TPS.elt);TPE.set(TPS.eg?mm(g,TPS.eg):g,34*9);const v=mv(g,0,...(TPS.av||[KZ.x,KZ.y,KZ.z]));TPS.kz=[P[rh*3]+v[0],P[rh*3+1]+v[1],P[rh*3+2]+v[2]]}
@@ -8219,7 +8225,7 @@ let tpsUst=o=>o;
 // Kurulan iskeletten çizim matrisleri; y yerin yüksekliği
 function tpsYaz(m,al,x,y,z,yw){const c=Math.cos(yw)*TPK,s=Math.sin(yw)*TPK;
   const P=TPS.P,T=TPS.T,N=TPS.nb,K=TPS.ke,D=(b,X,Y,Z)=>{const v=mv(TPE,b*9,X,Y,Z),a=P[b*3]+v[0],e=P[b*3+2]+v[2];return[x+a*c+e*s,(P[b*3+1]+v[1])*TPK,z+e*c-a*s]},yz=(i,M,j,J,px,py,pz)=>{for(let r=0;r<3;r++){const A=r===0?[c,0,s]:r===1?[0,TPK,0]:[-s,0,c];const q=[0,1,2].map(e=>A[0]*M[j+e]+A[1]*M[j+3+e]+A[2]*M[j+6+e]),o=i*12+r*4;K[o]=q[0];K[o+1]=q[1];K[o+2]=q[2];K[o+3]=A[0]*px+A[1]*py+A[2]*pz-q[0]*J[0]-q[1]*J[1]-q[2]*J[2]}};
-  for(let b=0;b<N;b++)yz(b,TPE,b*9,T.J[b],P[b*3],P[b*3+1],P[b*3+2]);yz(33,TPE,34*9,[0,0,T.tk==='asa'?ASK*TPG(TPS.tas||0):0],...TPS.kz);if(T.tk==='ikiz')yz(32,TPE,32*9,[0,0,0],...TPS.ks);if(TPS.kin2)for(const y_ in TPS.kin2){const j=TPS.kin2[y_];yz(y_==='R'?34:35,j.F,0,[0,0,0],...j.o0)}
+  for(let b=0;b<N;b++)yz(b,TPE,b*9,T.J[b],P[b*3],P[b*3+1],P[b*3+2]);yz(33,TPE,34*9,[0,0,T.tk==='asa'?TPS_ASK*TPG(TPS.tas||0):0],...TPS.kz);if(T.tk==='ikiz')yz(32,TPE,32*9,[0,0,0],...TPS.ks);if(TPS.kin2)for(const y_ in TPS.kin2){const j=TPS.kin2[y_];yz(y_==='R'?34:35,j.F,0,[0,0,0],...j.o0)}
   const t=S.t+(al-1)*DT,dt=clamp(t-TPZ,0,.1);TPZ=t;tpsPelerin(D,dt);const sp=T.bag,Y=Float32Array.of(c/TPK,0,s/TPK,0,1,0,-s/TPK,0,c/TPK),Rb=mm(Y,TPE.subarray(sp*9,sp*9+9));
   for(let a=0;a<T.zin.length;a++)for(let k=0;k<3;k++){const i=N+a*3+k,J=T.J[i],U=k<2?T.J[i+1]:T.pelUc[a],d0=mv(Rb,0,U[0]-J[0],U[1]-J[1],U[2]-J[2]),A=PL.q[a][k],B=PL.q[a][k+1],M=mm(tpDon(d0,[B[0]-A[0],B[1]-A[1],B[2]-A[2]]),Rb),o=i*12;for(let r=0;r<3;r++){const q=[0,1,2].map(e=>M[r*3+e]*TPK),p=[A[0]-x,A[1],A[2]-z][r];K[o+r*4]=q[0];K[o+r*4+1]=q[1];K[o+r*4+2]=q[2];K[o+r*4+3]=p-q[0]*J[0]-q[1]*J[1]-q[2]*J[2]}}
   TPS.ciz={x,y,z,...(TEST?{P:P.slice()}:{}),hx:PL.hip[0]-x,hz:PL.hip[2]-z,m}}
@@ -8686,7 +8692,7 @@ function auPoz(b,M,dal,hz){const o=TPS.D(),e=[M,dal,hz],h=auNokta(b,M,AU.otur),H
   kolYon(o,'Left',C,mvd(C,[.40,-.8,.45]),mvd(C,[-.1,-.45,.9]));kolYon(o,'Right',C,mvd(C,[-.50,-.80,.10]),mvd(C,[-.05,-.10,1]));elYon(o,'Left',C,mvd(C,[-.1,-.6,.8]));
   const y=vT(H,mvd(M,[.20,.03,.56])),nam=vN(vL([-.22,.62,-.76],[-.10,.10,1],dal));tpsIskelet(o);solEl(o,y,1,mvd(C,[.8,-.5,-.1]),mvd(M,[-.05,-.75,.65]));tpsIskelet(o);sagUc(o,C,vT(eklem('RightArm'),mvd(C,vL([-.20,-.34,.26],[-.10,-.16,.44],dal))),mvd(M,nam),mvd(C,[-.8,-.5,-.35]));return o}
 const auAl=()=>{const o=TPS.D();for(let b=0;b<TPS.nb;b++){const q=mqt(TPE,b*9);for(let i=0;i<4;i++)o.R[b*4+i]=q[i]}for(let i=0;i<3;i++)o.H[i]=TPS.P[i];return o};
-{const e=tpsHazir;tpsHazir=al=>{const u=TPS&&TPS.u,a=u&&u.au;KRT.ser=0;if(!a||!a.f||!auBey(u)||u.gone||!TPS.s||!tpsOn(u)){KRT.nid=0;return e(al)}const m=u.men[0],f=a.f;
+{const e=tpsHazir;tpsHazir=al=>{const u=TPS&&TPS.u,a=u&&u.au;KRT.ser=0;TPS_ASK+=((a&&auTasir(a.f)&&a.f!=='in'?.22:ASK)-TPS_ASK)*.12;if(!a||!a.f||!auBey(u)||u.gone||!TPS.s||!tpsOn(u)){KRT.nid=0;return e(al)}const m=u.men[0],f=a.f;
   {const T=S.t-a.nd+(al-1)*DT,c=(f==='cagir'||f==='gel')&&T<AU.nida+.4;KRT.nid=c?sst(0,.45,T)*(1-sst(AU.nida-.25,AU.nida+.35,T)):0;KRT.nf=T<.6?14+T/.6*30:44+(T-.6)*22}
   m.fh=u.air;if(!auTasir(f)||!u.alive){if(f==='gel'&&a.t>a.D-.2)KRT.k0=null;e(al);return}
   if(f==='bin'&&!KRT.k0){e(al);KRT.k0={o:auAl(),x:TPS.ciz.x,y:TPS.ciz.y,z:TPS.ciz.z,yaw:m.pyaw}}
