@@ -7954,7 +7954,7 @@ const elleT=u=>{u.elT=S.t};function oyKomutan(){const R=S.reds;for(const u of R)
 // Eller: kabza.js'in ördüğü el. Tutan ve boş hâli ağda birlikte durur, aO.y (1 tutan, 2 boş) hangisinin çizileceğini söyler; uKi.w: 1 sağ boş, 2 sol boş.
 const YEG=z=>.1131*Math.pow(clamp((z-.305)/.595,0,1),3.5)-.0166*Math.sin(Math.PI*clamp((z-.09)/.5707,0,1));
 const SEL={kay:.018,av:[-.0965,0,.0045],ten:{yigit_lider:[.31,.178,.112],vampir_lider:[.335,.345,.375]},bil:{yigit_lider:[-.010,-.002,.007],vampir_lider:[-.001,.002,.006]}};
-const{kilijAg,duzAg,elAg,elTak,elSok}=(()=>{function silahAg(){const Q=[],U=[],V3=(a,b,f)=>[f(a[0],b[0]),f(a[1],b[1]),f(a[2],b[2])],ck=(a,b)=>V3(a,b,(x,y)=>x-y),tp=(a,b)=>V3(a,b,(x,y)=>x+y),nk=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],kr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],br=a=>{const l=Math.hypot(...a);return l>1e-9?a.map(v=>v/l):[0,0,0]};
+const{kilijAg,duzAg,kutukAg,elAg,elTak,elSok}=(()=>{function silahAg(){const Q=[],U=[],V3=(a,b,f)=>[f(a[0],b[0]),f(a[1],b[1]),f(a[2],b[2])],ck=(a,b)=>V3(a,b,(x,y)=>x-y),tp=(a,b)=>V3(a,b,(x,y)=>x+y),nk=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],kr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],br=a=>{const l=Math.hypot(...a);return l>1e-9?a.map(v=>v/l):[0,0,0]};
   const ren=(c,j,i)=>typeof c==='function'?c(j,i):c;
   // kesit halkaları (her halka kapalı). keskin: yüzler ayrı, boyuna yumuşak
   const halka=(R,c,m,keskin)=>{const n=R[0].length,J=R.length,mr=R.map(r=>r.reduce((a,p)=>tp(a,p),[0,0,0]).map(v=>v/n)),b0=Q.length;const nor=(j,i,du)=>{const A=R[Math.max(0,j-1)][i],B=R[Math.min(J-1,j+1)][i];let k=kr(ck(B,A),du),d=ck(R[j][i],mr[j]);if(Math.hypot(...k)<1e-12)k=j?ck(R[J-1][i],mr[0]):ck(R[0][i],mr[J-1]);return[k,d]};
@@ -8006,6 +8006,32 @@ function duzAg(boy){const G=silahAg(),DM=[.034,.046,.053],DA=[.072,.096,.108],DE
   G.halka([[-.056,.0085,.0090],[-.0600,.0125,.0125],[-.0800,.0225,.0165],[-.0850,.0225,.0165],[-.1030,.0135,.0130],[-.1045,.0070,.0070],[-.1090,.0066,.0066],[-.1095,.0010,.0010]].map(([z,x,y])=>[[1,.0],[.5,.86],[-.5,.86],[-1,0],[-.5,-.86],[.5,-.86]].map(([p,q])=>[p*x,q*y,z])),(j,i)=>i%2?DA:DM,31,true);
   for(const s of[1,-1]){G.boru([[0,s*.0120,-.0825],[0,s*.0156,-.0825],[0,s*.0158,-.0825],[0,s*.0150,-.0825]],j=>{const r=[.0090,.0088,.0078,.0066][j];return[r,r]},DA,31,12,[1,0,0]);G.boru([[0,s*.0145,-.0825],[0,s*.0162,-.0825],[0,s*.0176,-.0825],[0,s*.0180,-.0825]],j=>{const r=[.0070,.0064,.0040,.0003][j];return[r,r]},(j,i)=>j>1&&i<4?[.85,.10,.13]:KI,31,12,[1,0,0])}
   return G}
+// Tepegöz'ün kütüğü: kabuklu, kırık dallı baş; iki demir bilezik arasında çapraz deri sargı. Eller z=0 ve z=-.19..-.345'te, orada yarıçap değişmez
+function kutukAg(){const G=silahAg(),h=n=>{const v=Math.sin(n*127.1+31.7)*43758.5453;return v-Math.floor(v)},RT=[[-.475,.034],[-.468,.044],[-.44,.046],[-.40,.041],[-.12,.039],[.10,.042],[.16,.047],[.30,.054],[.36,.060],[.44,.060],[.60,.068],[.74,.082],[.88,.104],[.98,.126],[1.08,.140],[1.20,.142],[1.28,.130],[1.325,.112],[1.35,.092]],
+  AK=[.235,.170,.108],AC=[.330,.245,.155],KO=[.090,.063,.042],KB=[[.150,.140,.092],[.185,.165,.108],[.125,.125,.088],[.200,.150,.092]],KR=[.42,.315,.195],kar=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+  const eg=z=>[.022*Math.sin(z*2.6)*sst(.1,.5,Math.abs(z)),.012*Math.sin(z*4.1+.6)*sst(.2,.6,z)],BUD=[[.33,1.9,.020],[.50,4.6,.022],[.42,.2,.010]];
+  // damar: boyuna oluklar; budak çevresinde kabarma
+  const oluk=(a,z)=>{const q=Math.sin(a*7+Math.sin(z*5)*1.3+Math.sin(z*17)*.35),r=Math.sin(a*13-Math.sin(z*7.3)*1.7+1);return .62*Math.pow(Math.abs(q),.55)*Math.sign(q)+.38*r},yc=(a,z)=>{const[r]=cizgi(RT,z),sap=1-sst(.10,.20,z)*1,bas=sst(-.41,-.45,z);let k=r*(1+(sap>.5&&bas<.5?.018:.055)*oluk(a,z)+.030*sst(.2,.7,z)*Math.sin(a*2+z*9));for(const[bz,ba,bh]of BUD){const da=Math.atan2(Math.sin(a-ba),Math.cos(a-ba))*r/.034,dz=(z-bz)/.045;k+=bh*Math.exp(-da*da-dz*dz)}return k},
+   yer=(a,z,u=0)=>{const r=yc(a,z)+u,[x,y]=eg(z);return[x+Math.cos(a)*r,y+Math.sin(a)*r,z]};
+  const zs=[...ari(-.475,-.40,6,z=>z),...ari(-.36,.10,10,z=>z),...ari(.13,.70,26,z=>z),...ari(.73,1.35,26,z=>z)],n=40;
+  G.halka(zs.map(z=>Array.from({length:n},(_,i)=>yer(i/n*6.28319,z))),(j,i)=>{const z=zs[j],o=oluk(i/n*6.28319,z),t=clamp(.5+o*.6+(h(j*41+i)-.5)*.35,0,1);return kar(KO,z<.7?kar(AK,AC,h(i*3)*.7):kar(AK,KB[i&3],.55),t)},46);
+  // iki uç: yıllık halkalar ve çatlaklar
+  for(const[z,s,rr]of[[1.35,1,.092],[-.475,-1,.034]]){const K=10,R=ari(0,1,K,t=>Array.from({length:n},(_,i)=>{const a=i/n*6.28319,p=yer(a,z),[x,y]=eg(z),q=1-t*.985,w=.016*(1-q*q)*(s>0?1:.4),cz=Math.pow(Math.abs(Math.sin(a*1.5+.6)),18)*.012*q*(s>0?1:.3);return[x+(p[0]-x)*q,y+(p[1]-y)*q,z+s*(w-cz)]}));G.halka(R,(j,i)=>{const a=i/n*6.28319,c=Math.pow(Math.abs(Math.sin(a*1.5+.6)),18)*(1-j/K);return kar(kar(j&1?KR:AK,AC,.35+h(i+j*50)*.3),KO,clamp(c*1.4,0,.92))},46)}
+  // kabuk pulları: üst üste binen, kenarı kırık levhalar; tutağa doğru seyrelir
+  let no=0;for(let k=0;k<13;k++){const z0=.60+k*.054,m=Math.round(5+k*.75);for(let i=0;i<m;i++){no++;if(h(no*3.3)>(k<4?.30+k*.16:.90))continue;const a0=(i+(k&1?.5:0)+(h(no)-.5)*.5)/m*6.28319,[r]=cizgi(RT,z0),L=.044+.026*h(no*7),W=(3.6/m)*(.80+.35*h(no*5)),N=11,uc=(q,u)=>{const kn=[],b=G.Q.length;for(let e=0;e<N;e++){const t=e/N*6.28319,c=Math.cos(t),y=Math.sin(t),j=.74+.42*h(no*17+e);kn.push([a0+Math.sign(y)*Math.pow(Math.abs(y),.7)*W*j*q,clamp(z0+Math.sign(c)*Math.pow(Math.abs(c),.7)*L*j*q,.56,1.335),u+(c<0?.0055:0)])}return kn.map(([a,z,u])=>yer(a,z,u))};
+    const c=KB[Math.floor(h(no*11)*4)],kc=c.map(v=>v*.55),e0=1.0;G.halka([uc(e0,-.008),uc(e0,.0060),uc(.90,.0110),uc(.60,.0135),uc(.30,.0155),uc(.02,.0160)],(j,i)=>j<2?kc:kar(c,j===2?KB[1]:AK,.18+.35*h(no*23+i+j)),46)}}
+  // kırık dallar: boğumdan çıkar, ucu kıymık kıymık
+  for(const[z,a,L,r]of[[1.24,.55,.085,.036],[1.27,2.25,.070,.030],[1.20,3.75,.085,.036],[1.16,5.25,.090,.038],[1.05,1.35,.085,.038],[1.02,3.05,.060,.026],[.98,4.45,.060,.028],[1.00,.0,.050,.022],[.37,1.9,.026,.021],[1.31,4.6,.045,.022]]){const p=yer(a,z,-.022),d=[Math.cos(a),Math.sin(a),.30*Math.sin(z*40)+.12],l=Math.hypot(...d),D=d.map(v=>v/l),X=[-Math.sin(a),Math.cos(a),0],Y=[D[1]*X[2]-D[2]*X[1],D[2]*X[0]-D[0]*X[2],D[0]*X[1]-D[1]*X[0]],M=14,sd=z*91+a;
+    const H=(u,q,kir)=>Array.from({length:M},(_,i)=>{const t=i/M*6.28319,k=r*q*(1+.10*Math.sin(t*5+sd)+.07*(h(i+sd)-.5)),v=u+kir*(h(i*3+sd)-.35),c=Math.cos(t)*k,s=Math.sin(t)*k;return[0,1,2].map(e=>p[e]+D[e]*v+X[e]*c+Y[e]*s)});
+    G.halka([H(0,2.1,0),H(.018,1.62,0),H(.034,1.16,0),H(.022+L*.55,.98,0),H(.022+L,.90,L*.30),H(.020+L*.93,.62,L*.20),H(.018+L*.80,.30,L*.12),H(.018+L*.78,.02,0)],(j,i)=>j<2?kar(KB[i&3],KO,.25):j<4?kar(AK,KO,h(i*7+sd)*.75):j===4?KR:kar(KR,AK,h(i+j*9+sd)*.8),46)}
+  // çapraz deri sargı: iki yöne dolanan şeritler, uçlarda düz iki tur
+  const ZA=-.392,ZB=.082,KD=[.205,.135,.075],KK=[.095,.058,.034],serit=(f,T,S,w,kal)=>{G.halka(ari(0,T,S,t=>{const[a,z,da,dz]=f(t),r=yc(a,z),l=Math.hypot(da*r,dz)||1,A=-dz/l/r,Z=da*r/l;return[[-1,.0],[-.92,kal],[0,kal*1.35],[.92,kal],[1,.0],[0,-.004]].map(([q,u])=>{const e=1+(Math.abs(q)>.5?.12*(h(Math.round(t*S)*3+q*7)-.5):0);return yer(a+A*q*w*e,z+Z*q*w*e,u+.0012)})}),(j,i)=>i===0||i===4||i===5?KK:kar(KD,AC,.45*h(j*5+i)),46)};
+  for(const[y,kay,u]of[[1,0,.0036],[-1,0,.0062],[1,Math.PI,.0036],[-1,Math.PI,.0062]])serit(t=>[kay+y*t*6.28319,ZA+(ZB-ZA)*t/2.5,y*6.28319,(ZB-ZA)/2.5],2.5,70,.0125,u);
+  for(const z of[ZA+.012,ZB-.010])serit(t=>[t*6.28319,z,6.28319,0],1,26,.0115,.0066);
+  // dövme demir bilezikler, perçinli
+  const DM=[.070,.074,.080],DA=[.120,.125,.133];for(const z of[-.423,.112]){const b=[[-.029,.001],[-.028,.0095],[-.022,.0125],[0,.0118],[.022,.0125],[.028,.0095],[.029,.001]];G.halka(b.map(([d,u],j)=>Array.from({length:32},(_,i)=>{const a=i/32*6.28319,[x,y]=eg(z),[r]=cizgi(RT,z),k=r*1.03+u+(j>1&&j<5?.0014*(h(i*7+j*3)-.5):0);return[x+Math.cos(a)*k,y+Math.sin(a)*k,z+d]})),(j,i)=>j===1||j===5?DA:kar(DM,DA,.7*h(i*3+j*11)),31);
+    for(let i=0;i<7;i++){const a=(i+.3)/7*6.28319,[x,y]=eg(z),[r]=cizgi(RT,z),P=u=>[x+Math.cos(a)*(r*1.03+u),y+Math.sin(a)*(r*1.03+u),z];G.boru([P(.010),P(.0145),P(.0175),P(.0185)],j=>{const q=.0078*[1.05,1,.65,.05][j];return[q,q]},DA,31,8,[0,0,1])}}
+  return G}
 // El: kabza.js uzayından kılıcın uzayına (x,y,z)->(-z,-x,y), oradan el kemiğinin dinlenme yerine
 const ELO={};function elAg(hal,ten){const E=ELO[hal]||(ELO[hal]=KBZ_.el(KBZ_[hal],.0040,0)),Q=[],U=[];E.P.forEach((p,i)=>{const n=E.N[i],ao=E.U[i][0],kz=E.K[i]===4?0:E.U[i][1],k=.42+.58*ao,c=E.K[i]===4?[ten[0]*1.18,ten[1]*1.12,ten[2]*1.1]:[ten[0]*(1+.05*kz),ten[1]*(1-.13*kz),ten[2]*(1-.13*kz)];Q.push([[-p[2],-p[0],p[1]+SEL.kay],[-n[2],-n[0],n[1]],0,[c.map(v=>Math.min(.98,v*k)),46]])});return{Q,U:E.I}}
 // B: iskelet takımı, ikiz: sol elde de kılıç var. Döner: eklenecek köşeler [yer, normal, renk no, kemik, renk+gereç, el hâli]
@@ -8013,7 +8039,7 @@ function elTak(B,uid){const T=B.T,Q=[],U=[],ten=SEL.ten[uid];for(const[s,E]of[['
       for(let i=0;i<G.U.length;i+=3)e>0?U.push(b+G.U[i],b+G.U[i+1],b+G.U[i+2]):U.push(b+G.U[i],b+G.U[i+2],b+G.U[i+1])}}return{Q,U}}
 // Modelin kendi eli ağdan çıkar (köşelerinin payı elde olan üçgenler)
 function elSok(B){const A=B.ag,I=B.I,S=new Set([I.LeftHand,I.LeftFing,I.RightHand,I.RightFing]),w=v=>{let t=0;for(let k=0;k<4;k++)if(S.has(A[v*24+16+k]))t+=A[v*24+20+k];return t/255},r=[];for(let t=0;t<B.uc.length;t+=3)if(!(w(B.uc[t])>.6&&w(B.uc[t+1])>.6&&w(B.uc[t+2])>.6))r.push(B.uc[t],B.uc[t+1],B.uc[t+2]);return r}
-return{kilijAg,duzAg,elAg,elTak,elSok}})();
+return{kilijAg,duzAg,kutukAg,elAg,elTak,elSok}})();
 // Omuz denemesi: yayan Dracula ve Köroğlu insan oranında, kemikli bir ağla ve hazır hareketlerle (Mixamo) çizilir. Vuruş kılıcın gerçek yolundan hesaplanır.
 // Kare: benzetim adımında klibin karesi ve bacak durumu yazılır, ekranda iki adım arasından okunur (60 Hz'de titremez). O tuşu eski çizime döner.
 // Bey başına bir kayıt (TPSH); TPS o an oynanan beyindir, tpsOn seçer.
@@ -8129,11 +8155,7 @@ const TPC={};function tpsKur(B){const T=B.T,TC=B.C,yig=B===TPSH.yigit_lider,uid=
   // kılıç: +z namlu, x ağızlar; her yüz kendi normaliyle
   const Q=[],U=[],F=(c,...v)=>{const a=v[0],b=v[1],d=v[2],n=[(b[1]-a[1])*(d[2]-a[2])-(b[2]-a[2])*(d[1]-a[1]),(b[2]-a[2])*(d[0]-a[0])-(b[0]-a[0])*(d[2]-a[2]),(b[0]-a[0])*(d[1]-a[1])-(b[1]-a[1])*(d[0]-a[0])],l=Math.hypot(...n)||1,i=Q.length;for(const p of v)Q.push([p,n.map(x=>x/l),c]);for(let k=2;k<v.length;k++)U.push(i,i+k-1,i+k)};
   const boru=(c,L)=>{for(let j=1;j<L.length;j++){const A=L[j-1],B=L[j],n=A.length;for(let i=0;i<n;i++)F(c,A[i],A[(i+1)%n],B[(i+1)%n],B[i])}},hk=(z,x,y,n=8)=>Array.from({length:n},(_,i)=>[Math.cos(i/n*6.2832)*x,Math.sin(i/n*6.2832)*y,z]);
-  if(T.tk==='kutuk'){const n=11,hz=[[-.44,.036],[-.36,.040],[-.12,.038],[.12,.041],[.36,.052],[.58,.066],[.78,.080],[.98,.094],[1.14,.104],[1.27,.103],[1.35,.090]],hl=hz.map(([z,r],j)=>Array.from({length:n},(_,i)=>{const a=i/n*6.2832+z*.5,q=r*(1+(z>.3?.13:.05)*Math.sin(i*2.7+j*1.9)+(z>.3?.07:.02)*Math.sin(i*5.1-j*2.3)),e=.022*Math.sin(z*2.6);return[Math.cos(a)*q+e,Math.sin(a)*q,z]}));
-    for(let j=1;j<hl.length;j++)for(let i=0;i<n;i++)F([1,4,8].includes(i)?6:5,hl[j-1][i],hl[j-1][(i+1)%n],hl[j][(i+1)%n],hl[j][i]);F(7,...hl[hl.length-1]);F(7,...[...hl[0]].reverse());
-    for(const[z,a,L,r]of[[.62,.6,.10,.026],[.86,2.9,.13,.030],[1.05,4.6,.11,.028],[1.18,1.5,.09,.030]]){const c=Math.cos(a),s=Math.sin(a),R0=.06,H=(k,w,ky)=>Array.from({length:6},(_,i)=>{const t=i/6*6.2832,p=Math.cos(t)*w,q=Math.sin(t)*w;return[c*k-s*p,s*k+c*p,z+q+ky]}),A=H(R0,r*1.25,0),B=H(R0+L*.6,r*.9,.02),D=H(R0+L,r*.6,.045);boru(5,[A,B,D]);F(7,...D)}
-    for(const z of[-.30,-.22,-.14,-.06,.02,.10])boru(2,[hk(z-.030,.041,.041,n),hk(z,.047,.047,n),hk(z+.030,.042,.042,n)].map(H=>H.map(p=>[p[0]+.022*Math.sin(z*2.6),p[1],p[2]])))
-  }else{const G=yig?kilijAg(boy):duzAg(boy);Q.push(...G.Q.map(([p,n,,rk])=>[p,n,0,33,rk]));U.push(...G.U)}
+  {const G=T.tk==='kutuk'?kutukAg():yig?kilijAg(boy):duzAg(boy);Q.push(...G.Q.map(([p,n,,rk])=>[p,n,0,33,rk]));U.push(...G.U)}
   if(T.tk==='ikiz'){const n=Q.length,m=U.length;for(let i=0;i<n;i++){const[p,q,c,,rk]=Q[i];Q.push([[-p[0],p[1],p[2]],[-q[0],q[1],q[2]],c,32,rk])}for(let i=0;i<m;i+=3)U.push(n+U[i],n+U[i+2],n+U[i+1])}
   if(KNA[uid]){const R=kinAg(uid,yig,boy),ek=(ay)=>{const n=Q.length;for(const[p,q,c,m,k]of R.Q){const g=k?ay?35:34:0;Q.push([ay?[-p[0],p[1],p[2]]:p,ay?[-q[0],q[1],q[2]]:q,0,g,[c,m]])}for(let i=0;i<R.U.length;i+=3)ay?U.push(n+R.U[i],n+R.U[i+2],n+R.U[i+1]):U.push(n+R.U[i],n+R.U[i+1],n+R.U[i+2])};ek(0);if(T.tk==='ikiz')ek(1)}
   const uc=SEL.ten[uid]?elSok(B):B.uc;if(SEL.ten[uid]){const R=elTak(B,uid),n=Q.length;Q.push(...R.Q);for(const i of R.U)U.push(n+i)}
