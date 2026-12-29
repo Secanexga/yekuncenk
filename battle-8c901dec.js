@@ -784,7 +784,8 @@ const YEN_SEC=(hull,at)=>{const G=ik=>`
   if(dd>0.)F=mix(F,vec3(sg*(uR1.y+.12*s2),0.02,sg*.12*(s1-.3)),dd);
 ${at?'':'  float tp_=0.;if(ucY>0.){vec4 a_=lf?uVs[5]:uVs[6],h_=lf?uVs[7]:uVs[8];float k_=vsA*(1.-.7*am);F=mix(F,vec3(sg*uR1.y*1.25,0.,0.)+a_.xyz,k_);F=mix(F,vec3(sg*uR1.y*1.05,0.,0.)+h_.xyz,hv);tp_=mix(a_.w*k_,h_.w,hv);}'}
   vec3 an=F+vec3(0.,uR3.x+(max(0.,-sin(f))*.05*am),0.);float toe=ry(0.)[0][0];vec3 kp=vec3(sg*(.18+gu*.22),0.,1.),kn=ik(h0,an,uR1.z,uR1.w,kp);
-  if(b==32){p=pv+Mp*(p-vec3(0.,hy,0.));n=Mp*n;tg=Mp*tg;}
+  ${at?'':`// Kybele'nin davul halkası (29): gövdeye bağlı değildir, sırtın arkasında yere dik süzülür, yavaş döner; gövde eğilince eğilmez
+  if(b==29){mat3 R=rz((mod(uT*-.22,6.28319)-3.14159)*(1.-dd)),Q=ry(pyaw*.35);p=Q*(R*(p-vec3(0.,1.66,0.)))+vec3(pv.x*.5,pv.y-hy+1.66+.024*sin(uT*1.25),pv.z*.6-.07*am-.22*A+.24*dd);n=Q*(R*n);tg=Q*(R*tg);}else `}if(b==32){p=pv+Mp*(p-vec3(0.,hy,0.));n=Mp*n;tg=Mp*tg;}
   else if(b==33){vec3 d=kn-h0;float a0=atan(d.z,-d.y),w=clamp(aW.y,0.,1.2)*smoothstep(.0,.12,abs(aP.x)+.03);float a=aP.z>0.?max(a0,-.05):min(a0,.12);float ax=atan(d.x*sg,-d.y);p-=vec3(0.,hy,0.);mat3 R=Mp*rx(-a*w*.92)*rz(sg*max(ax,0.)*w*.8);p=pv+R*p;n=R*n;tg=R*tg;p.z+=sin(uT*2.+aP.x*9.+ph)*.02*w*(.3+am);}
   else{vec3 X=normalize(cross(kn-h0,an-kn));if(dot(X,vec3(1,0,0))<0.)X=-X;
    if(b==2||b==3){mat3 R=seg(kn-h0,X);p=h0+R*(p-vec3(sg*uR1.y,hy,0.));n=R*n;tg=R*tg;}
@@ -4868,7 +4869,7 @@ function makeLook(uid,flag,only=3,bow=false,eski=false,top=false){if(BOYALI[uid]
   return{lod,hp,bp,w:flag?3:L.b?8:L.w,s:L.s||1,rs,seat,sz:L.mt&&L.mt.m==='raptor'?-.12:0,mo:!!L.mt,beast:!!L.b,biped:['raptor','wyvern','phoenix','minotaur','ogre'].includes(L.mt?L.mt.m:L.b)?1:0,mer:L.mer?1:0,big:L.b?(bp.H||2)*(L.s||1)/2:(L.s||1)*(L.mt?1.2:1)}}
 const EYE=[.08,3.98,.33];
 // İkinci beyler: görünüş kimliği uid+'2' (birimin uid'i değişmez). p duruş, s ölçek, bg iriliği; bn binek (BINEK_BN anahtarı)
-const BEY2={vampir:{p:'yigit',s:1.52,bg:1.55},iskelet:{p:'mizrakT',ga:1,s:1.62,bg:1.7},mahzen:{p:'atli',s:1.36,bg:1.62,at:1,bn:'esek'},ejder:{p:'mizrakT',s:1.75,bg:1.8},deniz:{p:'mizrakT',s:1.75,bg:1.75},dev:{p:'dev',ga:3,s:2.7,bg:2.6},sis:{p:'yigit',s:1.85,bg:1.85},
+const BEY2={vampir:{p:'yigit',s:1.52,bg:1.55},iskelet:{p:'mizrakT',ga:1,s:1.62,bg:1.7},mahzen:{p:'atli',s:1.36,bg:1.62,at:1,bn:'esek'},ejder:{p:'mizrakT',s:1.75,bg:1.8},deniz:{p:'mizrakT',s:1.75,bg:1.75},dev:{p:'dev',ga:3,s:2.7,bg:2.6},sis:{p:'mizrakT',s:1.85,bg:1.85},
  bogaz:{p:'atli',s:1.36,bg:1.62,at:1,bn:'vampir'},derin:{p:'atli',s:1.36,bg:1.62,at:1,bn:'sis'},pegasus:{p:'atli',s:1.36,bg:1.62,at:1,bn:'vampir'},yigit:{p:'atli',s:1.34,bg:1.6,at:1,bn:'yigit',yay:1}};
 BINEK_BN.esek=[1.1069,0.5454,1.4355,0.8681,1.0987,1.1371,1.2447,-0.0482,0.325,0.4982,0.1214,1.0,0.3599,-0.61,0.1611,0.1357,1.1069,-0.7054,0.62,0.0,0.6655,0.45,0.3816,0.45,0.1526,0.4182,0.145,0.0,0.6655,0.397,0.3816,0.3334,0.1611,0.3016,0.145,0.0,0.6376,-0.4192,0.3816,-0.6736,0.1357,-0.6736,0.145,0.0,0.6376,-0.3768,0.3731,-0.557,0.1272,-0.5464,0.145,0.0]; // Midas'ın iskelet eşeği
 for(const h in BEY2)if(YENI_VAR('bey2_'+h)){const L=h+'_lider',f='y2_'+h,e=BOYALI[L];LOOK[L+'2']=LOOK[L];BOYALI[L+'2']={eski:e.eski||e,ga:1,...BEY2[h],f,yeni:'bey2_'+h};FIGR[f]={...FIGR.yn_yigit_b,r:YENIV_()['bey2_'+h].r,hazir:(l,fl)=>yeniAg('bey2_'+h,'b',l,fl)};KDN[f]={k:1e-5}}
@@ -6162,7 +6163,8 @@ const YEN_SEC=(hull,at)=>{const G=ik=>`
   if(dd>0.)F=mix(F,vec3(sg*(uR1.y+.12*s2),0.02,sg*.12*(s1-.3)),dd);
 ${at?'':'  float tp_=0.;if(ucY>0.){vec4 a_=lf?uVs[5]:uVs[6],h_=lf?uVs[7]:uVs[8];float k_=vsA*(1.-.7*am);F=mix(F,vec3(sg*uR1.y*1.25,0.,0.)+a_.xyz,k_);F=mix(F,vec3(sg*uR1.y*1.05,0.,0.)+h_.xyz,hv);tp_=mix(a_.w*k_,h_.w,hv);}'}
   vec3 an=F+vec3(0.,uR3.x+(max(0.,-sin(f))*.05*am),0.);float toe=ry(0.)[0][0];vec3 kp=vec3(sg*(.18+gu*.22),0.,1.),kn=ik(h0,an,uR1.z,uR1.w,kp);
-  if(b==32){p=pv+Mp*(p-vec3(0.,hy,0.));n=Mp*n;tg=Mp*tg;}
+  ${at?'':`// Kybele'nin davul halkası (29): gövdeye bağlı değildir, sırtın arkasında yere dik süzülür, yavaş döner; gövde eğilince eğilmez
+  if(b==29){mat3 R=rz((mod(uT*-.22,6.28319)-3.14159)*(1.-dd)),Q=ry(pyaw*.35);p=Q*(R*(p-vec3(0.,1.66,0.)))+vec3(pv.x*.5,pv.y-hy+1.66+.024*sin(uT*1.25),pv.z*.6-.07*am-.22*A+.24*dd);n=Q*(R*n);tg=Q*(R*tg);}else `}if(b==32){p=pv+Mp*(p-vec3(0.,hy,0.));n=Mp*n;tg=Mp*tg;}
   else if(b==33){vec3 d=kn-h0;float a0=atan(d.z,-d.y),w=clamp(aW.y,0.,1.2)*smoothstep(.0,.12,abs(aP.x)+.03);float a=aP.z>0.?max(a0,-.05):min(a0,.12);float ax=atan(d.x*sg,-d.y);p-=vec3(0.,hy,0.);mat3 R=Mp*rx(-a*w*.92)*rz(sg*max(ax,0.)*w*.8);p=pv+R*p;n=R*n;tg=R*tg;p.z+=sin(uT*2.+aP.x*9.+ph)*.02*w*(.3+am);}
   else{vec3 X=normalize(cross(kn-h0,an-kn));if(dot(X,vec3(1,0,0))<0.)X=-X;
    if(b==2||b==3){mat3 R=seg(kn-h0,X);p=h0+R*(p-vec3(sg*uR1.y,hy,0.));n=R*n;tg=R*tg;}
@@ -8565,7 +8567,8 @@ const YEN_SEC=(hull,at)=>{const G=ik=>`
   if(dd>0.)F=mix(F,vec3(sg*(uR1.y+.12*s2),0.02,sg*.12*(s1-.3)),dd);
 ${at?'':'  float tp_=0.;if(ucY>0.){vec4 a_=lf?uVs[5]:uVs[6],h_=lf?uVs[7]:uVs[8];float k_=vsA*(1.-.7*am);F=mix(F,vec3(sg*uR1.y*1.25,0.,0.)+a_.xyz,k_);F=mix(F,vec3(sg*uR1.y*1.05,0.,0.)+h_.xyz,hv);tp_=mix(a_.w*k_,h_.w,hv);}'}
   vec3 an=F+vec3(0.,uR3.x+(max(0.,-sin(f))*.05*am),0.);float toe=ry(0.)[0][0];vec3 kp=vec3(sg*(.18+gu*.22),0.,1.),kn=ik(h0,an,uR1.z,uR1.w,kp);
-  if(b==32){p=pv+Mp*(p-vec3(0.,hy,0.));n=Mp*n;tg=Mp*tg;}
+  ${at?'':`// Kybele'nin davul halkası (29): gövdeye bağlı değildir, sırtın arkasında yere dik süzülür, yavaş döner; gövde eğilince eğilmez
+  if(b==29){mat3 R=rz((mod(uT*-.22,6.28319)-3.14159)*(1.-dd)),Q=ry(pyaw*.35);p=Q*(R*(p-vec3(0.,1.66,0.)))+vec3(pv.x*.5,pv.y-hy+1.66+.024*sin(uT*1.25),pv.z*.6-.07*am-.22*A+.24*dd);n=Q*(R*n);tg=Q*(R*tg);}else `}if(b==32){p=pv+Mp*(p-vec3(0.,hy,0.));n=Mp*n;tg=Mp*tg;}
   else if(b==33){vec3 d=kn-h0;float a0=atan(d.z,-d.y),w=clamp(aW.y,0.,1.2)*smoothstep(.0,.12,abs(aP.x)+.03);float a=aP.z>0.?max(a0,-.05):min(a0,.12);float ax=atan(d.x*sg,-d.y);p-=vec3(0.,hy,0.);mat3 R=Mp*rx(-a*w*.92)*rz(sg*max(ax,0.)*w*.8);p=pv+R*p;n=R*n;tg=R*tg;p.z+=sin(uT*2.+aP.x*9.+ph)*.02*w*(.3+am);}
   else{vec3 X=normalize(cross(kn-h0,an-kn));if(dot(X,vec3(1,0,0))<0.)X=-X;
    if(b==2||b==3){mat3 R=seg(kn-h0,X);p=h0+R*(p-vec3(sg*uR1.y,hy,0.));n=R*n;tg=R*tg;}
@@ -10615,7 +10618,7 @@ function makeLook(uid,flag,only=3,bow=false,eski=false,top=false){if(BOYALI[uid]
   return{lod,hp,bp,w:flag?3:L.b?8:L.w,s:L.s||1,rs,seat,sz:L.mt&&L.mt.m==='raptor'?-.12:0,mo:!!L.mt,beast:!!L.b,biped:['raptor','wyvern','phoenix','minotaur','ogre'].includes(L.mt?L.mt.m:L.b)?1:0,mer:L.mer?1:0,big:L.b?(bp.H||2)*(L.s||1)/2:(L.s||1)*(L.mt?1.2:1)}}
 const EYE=[.08,3.98,.33];
 // İkinci beyler: görünüş kimliği uid+'2' (birimin uid'i değişmez). p duruş, s ölçek, bg iriliği; bn binek (BINEK_BN anahtarı)
-const BEY2={vampir:{p:'yigit',s:1.52,bg:1.55},iskelet:{p:'mizrakT',ga:1,s:1.62,bg:1.7},mahzen:{p:'atli',s:1.36,bg:1.62,at:1,bn:'esek'},ejder:{p:'mizrakT',s:1.75,bg:1.8},deniz:{p:'mizrakT',s:1.75,bg:1.75},dev:{p:'dev',ga:3,s:2.7,bg:2.6},sis:{p:'yigit',s:1.85,bg:1.85},
+const BEY2={vampir:{p:'yigit',s:1.52,bg:1.55},iskelet:{p:'mizrakT',ga:1,s:1.62,bg:1.7},mahzen:{p:'atli',s:1.36,bg:1.62,at:1,bn:'esek'},ejder:{p:'mizrakT',s:1.75,bg:1.8},deniz:{p:'mizrakT',s:1.75,bg:1.75},dev:{p:'dev',ga:3,s:2.7,bg:2.6},sis:{p:'mizrakT',s:1.85,bg:1.85},
  bogaz:{p:'atli',s:1.36,bg:1.62,at:1,bn:'vampir'},derin:{p:'atli',s:1.36,bg:1.62,at:1,bn:'sis'},pegasus:{p:'atli',s:1.36,bg:1.62,at:1,bn:'vampir'},yigit:{p:'atli',s:1.34,bg:1.6,at:1,bn:'yigit',yay:1}};
 BINEK_BN.esek=[1.1069,0.5454,1.4355,0.8681,1.0987,1.1371,1.2447,-0.0482,0.325,0.4982,0.1214,1.0,0.3599,-0.61,0.1611,0.1357,1.1069,-0.7054,0.62,0.0,0.6655,0.45,0.3816,0.45,0.1526,0.4182,0.145,0.0,0.6655,0.397,0.3816,0.3334,0.1611,0.3016,0.145,0.0,0.6376,-0.4192,0.3816,-0.6736,0.1357,-0.6736,0.145,0.0,0.6376,-0.3768,0.3731,-0.557,0.1272,-0.5464,0.145,0.0]; // Midas'ın iskelet eşeği
 for(const h in BEY2)if(YENI_VAR('bey2_'+h)){const L=h+'_lider',f='y2_'+h,e=BOYALI[L];LOOK[L+'2']=LOOK[L];BOYALI[L+'2']={eski:e.eski||e,ga:1,...BEY2[h],f,yeni:'bey2_'+h};FIGR[f]={...FIGR.yn_yigit_b,r:YENIV_()['bey2_'+h].r,hazir:(l,fl)=>yeniAg('bey2_'+h,'b',l,fl)};KDN[f]={k:1e-5}}
