@@ -8341,12 +8341,14 @@ const yonKar=(R,a,b,w)=>mm(tpDon(a,vN(vL(vN(a),vN(b),w))),R);
 // Bileği W'ye götürür, eli H dönüşüne; w payıyla
 function kolGit(o,s,W,H,w,kutup,kw){const I=TPS.I,L=uzuv()[s],S=eklem(s+'Arm'),E0=eklem(s+'ForeArm'),W0=eklem(s+'Hand'),T=vL(W0,W,w),C=TPE.slice(I.Spine2*9,I.Spine2*9+9),p0=vN(vC(E0,vL(S,W0,.5))),k=vN(vL(p0,vN(mvd(C,kutup)),kw)),[a,b]=ikiKemik(S,T,L.lU,L.lF,k),A=kM(o,I[s+'Arm']),F=kM(o,I[s+'ForeArm']),h=kM(o,I[s+'Hand']);
   kY(o,I[s+'Arm'],mm(tpDon(vC(E0,S),a),A));kY(o,I[s+'ForeArm'],mm(tpDon(vC(W0,E0),b),F));const R=w>.999?H:donKar(h,H,w);kY(o,I[s+'Hand'],R);kY(o,I[s+'Fing'],R)}
+const eksenDon=([u,v,w],a)=>{const C=Math.cos(a),s=Math.sin(a),t=1-C;return Float32Array.of(t*u*u+C,t*u*v-s*w,t*u*w+s*v,t*u*v+s*w,t*v*v+C,t*v*w-s*u,t*u*w-s*v,t*v*w+s*u,t*w*w+C)};
 // Boş el: kol yanda, yürürken karşı bacakla sallanır
 function kolBos(o,y,w,at){if(w<.002)return;const s=y==='R'?'Right':'Left',e=y==='R'?-1:1,I=TPS.I,q=TPS.s,v=q&&!at?Math.hypot(q.x,q.z):0,ge=sst(.15,1.2,v),ko=sst(2.2,4.2,v);tpsIskelet(o);const C=kM(o,I.Spine2),S=eklem(s+'Arm'),E=eklem(s+'ForeArm'),W=eklem(s+'Hand'),G=eklem(s+'Fing');
   let d1=[e*.27,-.955,-.02-.06*ko],d2=[e*.06-e*.20*ko,-.90+.86*ko,.40+.50*ko],d3=[e*.02,-.97,.24];if(at){d1=[e*.26,-.93,.22];d2=[e*.10,-.44,.88];d3=[e*.02,-.62,.75]}else if(ge>0){const f=(KNH.f||0)*6.2832,p=-e*(.26+.26*ko)*ge*Math.cos(f+.25),X=(a,k)=>[a[0],a[1]*Math.cos(k)+a[2]*Math.sin(k),a[2]*Math.cos(k)-a[1]*Math.sin(k)];d1=X(d1,p);d2=X(d2,p*1.2);d3=X(vL(d3,[-e*.1,-.1,1],ko),p*1.2)}
   const D=(a,b)=>vN(vC(b,a)),t=d=>vN(mvd(C,d)),sw=[[I[s+'Arm'],D(S,E),t(d1)],[I[s+'ForeArm'],D(E,W),t(d2)],[I[s+'Hand'],D(W,G),t(d3)]];for(const[b,a,c]of sw)kY(o,b,yonKar(kM(o,b),a,c,w));
-  // avuç bedene bakar
-  const h=I[s+'Hand'],R=kM(o,h),dn=t(d3),pal=y==='R'?sut(mm(R,TPS.elt),1):sut(mm(R,TPS.els),1);if(!pal.some(v=>!isFinite(v))){const T=mvd(C,[-e,0,-.1]),a=vN(vC(pal,vK(dn,vI(pal,dn)))),b=vN(vC(T,vK(dn,vI(T,dn))));if(vI(a,b)>-.98)kY(o,h,yonKar(R,a,b,w*.6))}kY(o,I[s+'Fing'],kM(o,h))}
+  // avuç bedene, başparmak öne bakar (kabza çatısında el sırtı +y yönüdür); dönüşün bir payı ön koldan gelir
+  const h=I[s+'Hand'],R=kM(o,h),dn=vN(mvd(R,vN(vC(TPS.T.J[I[s+'Fing']],TPS.T.J[h])))),pal=vK(sut(mm(R,y==='R'?TPS.elt:TPS.els),1),-1),T=mvd(C,[-e,0,-.1]),a=vN(vC(pal,vK(dn,vI(pal,dn)))),b=vN(vC(T,vK(dn,vI(T,dn)))),ac=Math.atan2(vI(vX(a,b),dn),vI(a,b))*w;
+  if(isFinite(ac)){if(TEST)window.AVUC=[...(window.AVUC||[]).slice(-9),y+ac.toFixed(2)];const f=I[s+'ForeArm'];kY(o,f,mm(eksenDon(t(d2),ac*.35),kM(o,f)));kY(o,h,mm(eksenDon(dn,ac),R))}kY(o,I[s+'Fing'],kM(o,h))}
 // Kılıçlar kındayken dimdik, rahat duruş
 function dikDur(){const o=TPS.D(),I=TPS.I,B=euM(.10,0,.012*Math.sin(S.t*.7)),n=.012*Math.sin(S.t*1.5),C=govdeYaz(o,[0,1.03,0],B,[-.06,.02+n,-.01],[-.04,.02-n]);for(const[s,e,z]of[['Left',1,.10],['Right',-1,-.06]]){const k=kM(o,I.Spine2);kolYon(o,s,C,mvd(k,[e*.25,-.96,0]),mvd(k,[e*.05,-.92,.38]));elYon(o,s,C,mvd(k,[0,-.97,.24]));bacakYaz(o,s,B,[e*.125,-.99,z],[e*.03,-1,z-.11],0)}
   tpsIskelet(o);o.H[1]-=Math.min(eklem('LeftFoot')[1],eklem('RightFoot')[1])-TPS.T.J[I.LeftFoot][1];return o}
