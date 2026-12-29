@@ -97,7 +97,7 @@ function battle(w){if(!live())return;w={...w};const V=k=>clamp(+w[k]||0,0,1),me=
  if(Math.abs(v-o.v)>.015||(v===0&&o.v>0)){o.v=v;o.g.gain.setTargetAtTime(Math.pow(v,.7),ac.currentTime,.18)}}}
 function drop(o,t){if(!o)return;o.dead=true;o.g.gain.setTargetAtTime(0,ac.currentTime,t/3);setTimeout(()=>{try{o.s&&o.s.stop()}catch(e){}o.g.disconnect()},t*1500)}
 function stop(){if(!ac)return;for(const k in lps)drop(lps[k],.5);lps={};for(const x of talk){try{x.s.stop(ac.currentTime+.1)}catch(e){}}talk=[]}
-function scene(n){n=n||null;if(n===ambName)return;ambName=n;kisik=-1;if(n===null||n==='harita')stop();if(!ready)return;if(amb){drop(amb,1.2);amb=null}if(n&&SND['or_'+n])amb=loop('or_'+n,busD,1);busD.gain.setTargetAtTime(1,ac.currentTime,.3)}
+function scene(n){n=n||null;if(n===ambName)return;ambName=n;kisik=-1;if(n===null||n==='harita')stop();if(!ready)return;if(amb){drop(amb,1.2);amb=null}/* kuş sesi yok (29 Aralık): bozkır ve ormanda yalnız rüzgâr */const kz=n==='cayir'||n==='orman';if(n&&SND['or_'+n])amb=loop(kz?'or_dag':'or_'+n,busD,kz?.4:1);busD.gain.setTargetAtTime(1,ac.currentTime,.3)}
 function setG(){if(master)master.gain.setTargetAtTime(muted?0:vol,ac.currentTime,.03)}
 if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(!ac||!ready)return;document.hidden?ac.suspend():ac.resume()});
 const api={say,fx,battle,scene,stop,lord:(f,ev,o)=>speak(f,null,ev,o,true),
