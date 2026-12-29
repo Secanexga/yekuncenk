@@ -1246,8 +1246,8 @@ const BIG={ejder_canavar:1,pegasus_canavar:1,yigit_canavar:1,pegasus_suvari:1,pe
 // denge payı: yüzlerce bilgisayar savaşından ölçüldü (sim.js)
 const BAL={vampir:1.109,bogaz:1.003,iskelet:.961,mahzen:.876,ejder:.85,deniz:1.053,derin:.969,pegasus:1.18,yigit:1.04,dev:1.006,sis:.959,harami:1},PACE=.85;
 const RANGE=92,GC=1.6,GN=170,st0=new Int32Array(GN*GN+2),MX=6000,cell=new Int32Array(MX),who_=new Int32Array(MX),ax=new Float32Array(MX),az=new Float32Array(MX),aR=new Float32Array(MX),aT=new Uint8Array(MX),aU=new Uint8Array(MX);
-// Zorluk: atk düşman isabeti, mb/mr düşman ve oyuncu moral payı, ai karar aralığı (adım), go saldırıya geçiş (sn), hurt erken saldırı eşiği, pw düşman liderin güç bekleme çarpanı
-const LEVELS={kolay:{atk:.68,mb:-.06,mr:.08,ai:75,go:38,hurt:60,help:26,pw:2.2},orta:{atk:.86,mb:-.02,mr:.04,ai:45,go:24,hurt:35,help:15,pw:1.4},zor:{atk:1,mb:0,mr:0,ai:30,go:12,hurt:12,help:0,pw:1}};
+// Zorluk: atk düşman isabeti, mb/mr düşman ve oyuncu moral payı, ai karar aralığı (adım), go saldırıya geçiş (sn), hurt erken saldırı eşiği, pw düşman liderin güç bekleme çarpanı. Orta'da sayılar eşittir (Fatih, 30 Aralık), düşman yalnız daha yavaş karar verir
+const LEVELS={kolay:{atk:.68,mb:-.06,mr:.08,ai:75,go:38,hurt:60,help:26,pw:2.2},orta:{atk:1,mb:0,mr:0,ai:45,go:24,hurt:35,help:15,pw:1},zor:{atk:1,mb:0,mr:0,ai:30,go:12,hurt:12,help:0,pw:1}};
 let S;const LEGD=typeof LEG!=='undefined'?LEG:require('./data.js');
 const ev=(k,o)=>{if(S.ev.length<200)S.ev.push({k,...o})}; // ses ve efekt için olaylar
 const mounted=u=>u.big,solo=u=>u.solo,isInf=u=>!u.big&&!u.solo&&u.type!=='okcu';
