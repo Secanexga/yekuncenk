@@ -7940,7 +7940,7 @@ let TPS=null;tpsSec(Object.values(TPSH)[0]||null);
 // Silah takımı: V vuruşların klip zamanları (s baş, a gerilmenin tepesi, e savuruşun sonu, n toparlanmanın sonu, 30 kare/sn; D saniye olarak gerilme, savuruş, toparlanma), boy namlu, R nişan erişimi.
 // Yeni takım tek satırdır; klip adları o beyin veri dosyasındakilerdir (ag/paket.py). Hasar burada değil, denge ayarındadır.
 const TPV=[{k:'sag',s:1,a:11,e:23,n:42,D:[.34,.25,.56]},{k:'ters',s:4,a:17,e:29,n:46,D:[.38,.26,.54]},{k:'agir',s:3,a:16,e:27,n:39,D:[.44,.27,.60]}],tpsHiz=(g,v,t)=>TPV.map(q=>({...q,D:[q.D[0]*g,q.D[1]*v,q.D[2]*t]}));
-const TKM={kutuk:{V:[{k:'sag',s:3,a:17,e:33,n:42,D:[.52,.50,.45],gd:.3},{k:'ters',s:5,a:18,e:37,n:48,D:[.50,.54,.50]},{k:'agir',s:12,a:17,e:30,n:36,D:[.62,.44,.60],gd:.42,ara:.5}],boy:1.35,R:5.2,blok:.7},tek:{V:TPV,boy:.98,R:2.9},/* kalkan: çabuk toparlar, kısa keser */kalkan:{V:tpsHiz(.95,1,.85),boy:.86,R:2.6},/* çift el: ağır gerilir, uzağa keser */cift:{V:tpsHiz(1.35,1.12,1.25),boy:1.28,R:3.5},/* iki kılıç: bir sağ bir sol, sonra ikisi birden; her vuruşta öne adım, savunması zayıf */ikiz:{V:tpsHiz(.88,1,.80).map((v,i)=>i===1?{...tpsHiz(.88,1,.80)[0],k:'sol',sol:1}:i===2?{...v,k:'cift'}:v),boy:.90,R:2.75,blok:.60}},tpsTk=u=>TKM[(tpsBey(u)||TPS).T.tk||'tek'];
+const TKM={kutuk:{V:[{k:'sag',s:3,a:17,e:33,n:42,D:[.52,.50,.45],gd:.3},{k:'ters',s:5,a:18,e:37,n:48,D:[.50,.54,.50]},{k:'agir',s:12,a:17,e:30,n:36,D:[.62,.44,.60],gd:.42,ara:.5}],boy:1.35,R:5.2,blok:.7},tek:{V:[{k:'seri',s:2,a:28,e:41,n:46,D:TPV[0].D},{k:'seri',s:44,a:56,e:67,n:74,D:TPV[1].D},{k:'seri',s:70,a:83,e:96,n:122,D:TPV[2].D}],boy:.98,R:2.9},/* kalkan: çabuk toparlar, kısa keser */kalkan:{V:tpsHiz(.95,1,.85),boy:.86,R:2.6},/* çift el: ağır gerilir, uzağa keser */cift:{V:tpsHiz(1.35,1.12,1.25),boy:1.28,R:3.5},/* iki kılıç: bir sol bir sağ, sonra ikisi birden iki yana (tek klipten: Dual Weapon Combo); her vuruşta öne adım, savunması zayıf */ikiz:{V:(H=>[{k:'seri',sol:1,s:3,a:15,e:25,n:28,D:H[0].D},{k:'seri',s:23,a:28,e:37,n:43,D:H[0].D},{k:'seri',s:64,a:75,e:85,n:103,D:H[2].D}])(tpsHiz(.88,1,.80)),boy:.90,R:2.75,blok:.60}},tpsTk=u=>TKM[(tpsBey(u)||TPS).T.tk||'tek'];
 const tpsOn=u=>{const b=tpsBey(u);if(!b||!b.ac||!u.yaya||u.bin_)return false;if(S.oyn&&S.oyn.u===u){if(TPS!==b){TPS.s=TPS.p=TPS.gec=TPS.ciz=null;tpsSec(b)}return true}return TPS===b&&b.u===u&&!u.alive};
 // Korunurken gelen vuruşu karşılama payı
 const tpsBlok=u=>tpsOn(u)&&tpsTk(u).blok||.82;
@@ -7957,17 +7957,18 @@ const TPY=[['yuru','kos'],['geri','gerikos'],['sola','solakos'],['saga','sagakos
 function tpsYol(x,z){const v=Math.hypot(x,z),W=[],w=clamp(v/1.0,0,1),t=Math.abs(x)+Math.abs(z)||1,d=[Math.max(z,0)/t,Math.max(-z,0)/t,Math.max(x,0)/t,Math.max(-x,0)/t],K=TPS.K;let boy=0;for(let i=0;i<4;i++){if(d[i]<.002)continue;const a=K[TPY[i][0]],b=K[TPY[i][1]],r=sst(a.hiz*TPK*1.15,b.hiz*TPK*.92,v);for(const[c,q]of[[a,1-r],[b,r]])if(q>.002){W.push([c,d[i]*q*w]);boy+=d[i]*q*c.hiz*(c.n-1)/30*TPK}}
   return{W,bos:1-w,hz:boy?v/boy:0}}
 function tpsDurum(o,q){const p=TPS.p,s=TPS.s,l=(a,b)=>a+(b-a)*q,x=l(p.x,s.x),z=l(p.z,s.z),Y=tpsYol(x,z),L=TPS.a,A=TPS.b;L.R.fill(0);L.H.fill(0);const f=l(p.f,s.f);
-  if(Y.bos>.002){const b=TPS.K.bos,t=(l(p.t,s.t)*30)%(b.n-1);tpsOrnek(b,t,Y.bos,L)}for(const[c,w]of Y.W)tpsOrnek(c,(f-Math.floor(f))*(c.n-1),w,L);tpsBirim(L);
+  if(Y.bos>.002){const b=TPS.K.bos,t=(Math.max(0,l(p.t,s.t)-s.bt)*30)%(b.n-1);tpsOrnek(b,t,Y.bos,L)}for(const[c,w]of Y.W)tpsOrnek(c,(f-Math.floor(f))*(c.n-1),w,L);tpsBirim(L);
   if(!s.ey){o.R.set(L.R);o.H.set(L.H);return}A.R.fill(0);A.H.fill(0);const ay=p.ey===s.ey&&!s.yeni;tpsOrnek(TPS.K[s.ey],TPS.zor??(ay?l(p.k,s.k):s.k0+(s.k-s.k0)*q),1,A);tpsBirim(A);const g=s.ey==='olum'?0:l(p.g,s.g);for(let b=0;b<TPS.nb;b++)TPW[b]=TPM[b]*g;tpsKar(o,A,L,TPW,g)}
 const TPG=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 function tpsPoz(q){const o=TPS.son;if(!TPS.s)return null;tpsDurum(o,q);const g=TPS.gec;if(g){const w=1-TPG((TPS.s.t-g.t+(q-1)*DT)/g.d);if(w>.001){if(g.ara){const b=TPS.K.bos,B=TPS.ab||(TPS.ab=TPS.D()),C=TPS.ac_||(TPS.ac_=TPS.D());B.R.fill(0);B.H.fill(0);tpsOrnek(b,0,1,B);tpsBirim(B);tpsKar(C,B,g.o,w,w);tpsKar(o,o,B,w,w);tpsKar(o,o,C,w,w)}else tpsKar(o,o,g.o,w,w)}}return o}
 // Benzetim adımı: hangi hareket, hangi kare, bacakların payı
-function tpsAdim(m,u){if(!tpsOn(u)){if(TPS)TPS.s=TPS.p=null;return}TPS.u=u;const o=S.oyn,k=o&&o.kil,t=S.t,c=Math.cos(m.yaw),n=Math.sin(m.yaw),P=TPS.s,vx=(m.vx*c-m.vz*n),vz=(m.vx*n+m.vz*c),e=1-Math.exp(-11*DT),s={t};
+function tpsAdim(m,u){if(!tpsOn(u)){if(TPS)TPS.s=TPS.p=null;return}TPS.u=u;const o=S.oyn,k=o&&o.kil,t=S.t,c=Math.cos(m.yaw),n=Math.sin(m.yaw),P=TPS.s,vx=(m.vx*c-m.vz*n),vz=(m.vx*n+m.vz*c),e=1-Math.exp(-11*DT),s={t,bt:P?P.bt:t};
   s.x=P?P.x+(vx-P.x)*e:0;s.z=P?P.z+(vz-P.z)*e:0;let ey=null,f=0,k0=0;
   if(!u.alive){ey='olum';f=P&&P.ey==='olum'?Math.min(68,P.k+55*Math.max(0,t-P.t)):2}
   else if(k&&(k.f==='ger'||k.f==='bekle'||k.f==='vur'||k.f==='top')&&k.M){const V=tpsTk(u).V[k.seri];ey=V.k;f=tpsKare(k,k.t);k0=V.s}
   else if(k&&k.f==='korun'){ey='korun';f=2+.8*Math.sin(t*1.9);k0=f}
   else if(m.stun>t&&(!P||P.ey==='darbe'||t-(TPS.dt||-9)>1)){ey='darbe';f=P&&P.ey==='darbe'?Math.min(20,P.k+1):1;TPS.dt=t}
+  if(ey||Math.hypot(s.x,s.z)>.97)s.bt=t; // bekleyiş hep sakin başından başlar; kılıç gösterisi vuruşun hemen ardına düşmez
   s.ey=ey;s.k=f;s.k0=k0||f;s.no=k?k.no_=(k.f==='ger'&&k.t<DT*1.01&&P&&(P.kf!=='ger'||P.no===undefined)?(k.no_||0)+1:k.no_||0):0;s.kf=k?k.f:'';
   const yur=o&&u.alive?Math.hypot(o.x,o.z)>.1||o.atT>0:0;s.g=P?P.g+((yur?1:0)-P.g)*(1-Math.exp(-(yur?9:6)*DT)):0;s.f=(P?P.f:0)+tpsYol(s.x,s.z).hz*DT;
   s.yeni=!!P&&(P.ey!==ey||P.no!==s.no);if(s.yeni){const G=TPS.D(),q=tpsPoz(1);G.R.set(q.R);G.H.set(q.H);const ar=ey&&k&&k.f==='ger'&&P.ey&&(tpsTk(u).V.find(v=>v.k===P.ey)||{}).ara;TPS.gec={o:G,t:P.t,ara:ar,d:ar?ar:ey==='korun'?.16:ey==='olum'?.18:ey==='darbe'?.09:ey?k&&tpsTk(u).V[k.seri].gd||.15:.26}}
