@@ -1228,7 +1228,7 @@ const T={ // sınıf tabanı: yürüme, koşma, aralık x/z, saldırı/sn, alın
   okcu:{walk:2.3,run:4.8,sx:1.45,sz:1.6,atk:.028,def:1.6,reach:1.6,rad:.5,files:18},suvari:{walk:4,run:10,sx:2.1,sz:3.5,atk:.1,def:.6,reach:2.3,rad:1,files:10},
   seckin:{walk:2.2,run:4.6,sx:1.5,sz:1.7,atk:.085,def:.8,reach:1.7,rad:.5,files:16},canavar:{walk:3.4,run:8,sx:6,sz:6,atk:1,def:.62,reach:4.2,rad:2,files:1},lider:{walk:3.8,run:9,sx:4,sz:4,atk:1,def:.62,reach:3.2,rad:1.2,files:1}};
 const FULL={kilic:120,mizrak:120,okcu:90,suvari:40,seckin:80,canavar:1,lider:1};
-const AT_BEY2={bogaz_lider:1,derin_lider:1,pegasus_lider:1,yigit_lider:1};
+const AT_BEY2={bogaz_lider:1,derin_lider:1,pegasus_lider:1,yigit_lider:1,mahzen_lider:1};
 const AT_BEY={vampir_lider:1,bogaz_lider:1,iskelet_lider:1,mahzen_lider:1,deniz_lider:1,derin_lider:1}; // binekli beyler: yalnız adım temposu değişir, hız ve güç aynı
 const BIG={ejder_canavar:1,pegasus_canavar:1,yigit_canavar:1,pegasus_suvari:1,pegasus_lider:1,ejder_lider:1}; // uçanlar
 // denge payı: yüzlerce bilgisayar savaşından ölçüldü (sim.js)
@@ -4820,7 +4820,7 @@ function kilicUzat(f,B,P,n,v0,ad,brm){if(brm==='o'||/^bey_vampir$/.test(ad)||ad=
 function yeniAg(ad,brm,l,fl){const Y=YENIV_()[ad],co=YENI_SAYI;
  const yap=i=>{const G=Object.keys(Y.ag).filter(g=>g==='*'||g.includes(brm)||brm==='a'&&g.includes(FIG_YAY?'q':'p')).map(g=>Y.ag[g][i]).filter(Boolean);let nn=0,ni=0;const C=G.map(D=>{const c={n:D[0],P:co(D[1],Int16Array),T:co(D[2],Int8Array),U:co(D[3],Uint16Array),B:co(D[4],Uint8Array),I:co(D[5],Uint16Array)};nn+=c.n;ni+=c.I.length;return c});let f=new Float32Array(nn*19),I=new Uint16Array(ni),v0=0,i0=0;const B_=new Uint8Array(nn*8);
   for(const{n,P,T,U,B,I:J}of C){for(let v=0;v<n;v++){const o=(v0+v)*19,b=v*8;f[o]=P[v*3]/8192;f[o+1]=P[v*3+1]/8192;f[o+2]=P[v*3+2]/8192;for(let e=0;e<3;e++){f[o+3+e]=T[v*6+e]/127;f[o+16+e]=T[v*6+3+e]/127}f[o+6]=B[b];f[o+7]=B[b+4];f[o+8]=U[v*2]/65535;f[o+9]=U[v*2+1]/65535;f[o+10]=B[b+6]>1?1:0;f[o+11]=B[b+7];f[o+12]=B[b+1]+1+Math.min(.99,B[b+2]/255*.99);f[o+13]=B[b+3]/200;f[o+14]=1;f[o+15]=B[b+5]}
-   if(brm==='a'||ad==='pegasus'&&brm==='s'||brm==='b'&&/^((bey_)?(pegasus|yigit)|bey_(vampir|bogaz|iskelet|mahzen|deniz|derin)|bey2_(bogaz|derin|pegasus|yigit))$/.test(ad))for(let v=0;v<n;v++){const o=(v0+v)*19,b=v*8,k=q=>q>=140?q-100:q>=50&&q<54?q+20:q;f[o+6]=k(B[b]);f[o+12]=k(B[b+1])+1+Math.min(.99,B[b+2]/255*.99)}
+   if(brm==='a'||ad==='pegasus'&&brm==='s'||brm==='b'&&/^((bey_)?(pegasus|yigit)|bey_(vampir|bogaz|iskelet|mahzen|deniz|derin)|bey2_(bogaz|derin|pegasus|yigit|mahzen))$/.test(ad))for(let v=0;v<n;v++){const o=(v0+v)*19,b=v*8,k=q=>q>=140?q-100:q>=50&&q<54?q+20:q;f[o+6]=k(B[b]);f[o+12]=k(B[b+1])+1+Math.min(.99,B[b+2]/255*.99)}
    kilicUzat(f,B,P,n,v0,ad,brm);dolguGiydir(f,B,U,n,v0,J);B_.set(B,v0*8);for(let t=0;t<J.length;t+=3)if(B[J[t]*8]!==27)for(let e=0;e<3;e++)I[i0++]=J[t+e]+v0;v0+=n} // 27: verideki eski dizgin boyna gömülüyordu, yerine dizginAg
   I=I.slice(0,i0);
   if(i<4&&(brm==='a'||brm==='b')){const z=dizginAg(ad,brm,i);if(z){const F=new Float32Array(f.length+z.f.length),J=new Uint16Array(I.length+z.I.length),B2=new Uint8Array(B_.length+z.f.length/19*8);F.set(f);F.set(z.f,f.length);J.set(I);z.I.forEach((q,k)=>J[I.length+k]=q+nn);B2.set(B_);f=F;I=J;return son(f,I,B2,i)}}
@@ -4868,8 +4868,9 @@ function makeLook(uid,flag,only=3,bow=false,eski=false,top=false){if(BOYALI[uid]
   return{lod,hp,bp,w:flag?3:L.b?8:L.w,s:L.s||1,rs,seat,sz:L.mt&&L.mt.m==='raptor'?-.12:0,mo:!!L.mt,beast:!!L.b,biped:['raptor','wyvern','phoenix','minotaur','ogre'].includes(L.mt?L.mt.m:L.b)?1:0,mer:L.mer?1:0,big:L.b?(bp.H||2)*(L.s||1)/2:(L.s||1)*(L.mt?1.2:1)}}
 const EYE=[.08,3.98,.33];
 // İkinci beyler: görünüş kimliği uid+'2' (birimin uid'i değişmez). p duruş, s ölçek, bg iriliği; bn binek (BINEK_BN anahtarı)
-const BEY2={vampir:{p:'yigit',s:1.52,bg:1.55},iskelet:{p:'mizrakT',ga:1,s:1.62,bg:1.7},mahzen:{p:'iskelet',ga:2,s:1.55,bg:1.55},ejder:{p:'mizrakT',s:1.75,bg:1.8},deniz:{p:'mizrakT',s:1.75,bg:1.75},dev:{p:'dev',ga:3,s:2.7,bg:2.6},sis:{p:'yigit',s:1.85,bg:1.85},
+const BEY2={vampir:{p:'yigit',s:1.52,bg:1.55},iskelet:{p:'mizrakT',ga:1,s:1.62,bg:1.7},mahzen:{p:'atli',s:1.36,bg:1.62,at:1,bn:'esek'},ejder:{p:'mizrakT',s:1.75,bg:1.8},deniz:{p:'mizrakT',s:1.75,bg:1.75},dev:{p:'dev',ga:3,s:2.7,bg:2.6},sis:{p:'yigit',s:1.85,bg:1.85},
  bogaz:{p:'atli',s:1.36,bg:1.62,at:1,bn:'vampir'},derin:{p:'atli',s:1.36,bg:1.62,at:1,bn:'sis'},pegasus:{p:'atli',s:1.36,bg:1.62,at:1,bn:'vampir'},yigit:{p:'atli',s:1.34,bg:1.6,at:1,bn:'yigit',yay:1}};
+BINEK_BN.esek=[1.1069,0.5454,1.4355,0.8681,1.0987,1.1371,1.2447,-0.0482,0.325,0.4982,0.1214,1.0,0.3599,-0.61,0.1611,0.1357,1.1069,-0.7054,0.62,0.0,0.6655,0.45,0.3816,0.45,0.1526,0.4182,0.145,0.0,0.6655,0.397,0.3816,0.3334,0.1611,0.3016,0.145,0.0,0.6376,-0.4192,0.3816,-0.6736,0.1357,-0.6736,0.145,0.0,0.6376,-0.3768,0.3731,-0.557,0.1272,-0.5464,0.145,0.0]; // Midas'ın iskelet eşeği
 for(const h in BEY2)if(YENI_VAR('bey2_'+h)){const L=h+'_lider',f='y2_'+h,e=BOYALI[L];LOOK[L+'2']=LOOK[L];BOYALI[L+'2']={eski:e.eski||e,ga:1,...BEY2[h],f,yeni:'bey2_'+h};FIGR[f]={...FIGR.yn_yigit_b,r:YENIV_()['bey2_'+h].r,hazir:(l,fl)=>yeniAg('bey2_'+h,'b',l,fl)};KDN[f]={k:1e-5}}
 const gorId=u=>u.bey===2&&BOYALI[u.uid+'2']?u.uid+'2':u.uid;
 
@@ -10566,7 +10567,7 @@ function kilicUzat(f,B,P,n,v0,ad,brm){if(brm==='o'||/^bey_vampir$/.test(ad)||ad=
 function yeniAg(ad,brm,l,fl){const Y=YENIV_()[ad],co=YENI_SAYI;
  const yap=i=>{const G=Object.keys(Y.ag).filter(g=>g==='*'||g.includes(brm)||brm==='a'&&g.includes(FIG_YAY?'q':'p')).map(g=>Y.ag[g][i]).filter(Boolean);let nn=0,ni=0;const C=G.map(D=>{const c={n:D[0],P:co(D[1],Int16Array),T:co(D[2],Int8Array),U:co(D[3],Uint16Array),B:co(D[4],Uint8Array),I:co(D[5],Uint16Array)};nn+=c.n;ni+=c.I.length;return c});let f=new Float32Array(nn*19),I=new Uint16Array(ni),v0=0,i0=0;const B_=new Uint8Array(nn*8);
   for(const{n,P,T,U,B,I:J}of C){for(let v=0;v<n;v++){const o=(v0+v)*19,b=v*8;f[o]=P[v*3]/8192;f[o+1]=P[v*3+1]/8192;f[o+2]=P[v*3+2]/8192;for(let e=0;e<3;e++){f[o+3+e]=T[v*6+e]/127;f[o+16+e]=T[v*6+3+e]/127}f[o+6]=B[b];f[o+7]=B[b+4];f[o+8]=U[v*2]/65535;f[o+9]=U[v*2+1]/65535;f[o+10]=B[b+6]>1?1:0;f[o+11]=B[b+7];f[o+12]=B[b+1]+1+Math.min(.99,B[b+2]/255*.99);f[o+13]=B[b+3]/200;f[o+14]=1;f[o+15]=B[b+5]}
-   if(brm==='a'||ad==='pegasus'&&brm==='s'||brm==='b'&&/^((bey_)?(pegasus|yigit)|bey_(vampir|bogaz|iskelet|mahzen|deniz|derin)|bey2_(bogaz|derin|pegasus|yigit))$/.test(ad))for(let v=0;v<n;v++){const o=(v0+v)*19,b=v*8,k=q=>q>=140?q-100:q>=50&&q<54?q+20:q;f[o+6]=k(B[b]);f[o+12]=k(B[b+1])+1+Math.min(.99,B[b+2]/255*.99)}
+   if(brm==='a'||ad==='pegasus'&&brm==='s'||brm==='b'&&/^((bey_)?(pegasus|yigit)|bey_(vampir|bogaz|iskelet|mahzen|deniz|derin)|bey2_(bogaz|derin|pegasus|yigit|mahzen))$/.test(ad))for(let v=0;v<n;v++){const o=(v0+v)*19,b=v*8,k=q=>q>=140?q-100:q>=50&&q<54?q+20:q;f[o+6]=k(B[b]);f[o+12]=k(B[b+1])+1+Math.min(.99,B[b+2]/255*.99)}
    kilicUzat(f,B,P,n,v0,ad,brm);dolguGiydir(f,B,U,n,v0,J);B_.set(B,v0*8);for(let t=0;t<J.length;t+=3)if(B[J[t]*8]!==27)for(let e=0;e<3;e++)I[i0++]=J[t+e]+v0;v0+=n} // 27: verideki eski dizgin boyna gömülüyordu, yerine dizginAg
   I=I.slice(0,i0);
   if(i<4&&(brm==='a'||brm==='b')){const z=dizginAg(ad,brm,i);if(z){const F=new Float32Array(f.length+z.f.length),J=new Uint16Array(I.length+z.I.length),B2=new Uint8Array(B_.length+z.f.length/19*8);F.set(f);F.set(z.f,f.length);J.set(I);z.I.forEach((q,k)=>J[I.length+k]=q+nn);B2.set(B_);f=F;I=J;return son(f,I,B2,i)}}
@@ -10614,8 +10615,9 @@ function makeLook(uid,flag,only=3,bow=false,eski=false,top=false){if(BOYALI[uid]
   return{lod,hp,bp,w:flag?3:L.b?8:L.w,s:L.s||1,rs,seat,sz:L.mt&&L.mt.m==='raptor'?-.12:0,mo:!!L.mt,beast:!!L.b,biped:['raptor','wyvern','phoenix','minotaur','ogre'].includes(L.mt?L.mt.m:L.b)?1:0,mer:L.mer?1:0,big:L.b?(bp.H||2)*(L.s||1)/2:(L.s||1)*(L.mt?1.2:1)}}
 const EYE=[.08,3.98,.33];
 // İkinci beyler: görünüş kimliği uid+'2' (birimin uid'i değişmez). p duruş, s ölçek, bg iriliği; bn binek (BINEK_BN anahtarı)
-const BEY2={vampir:{p:'yigit',s:1.52,bg:1.55},iskelet:{p:'mizrakT',ga:1,s:1.62,bg:1.7},mahzen:{p:'iskelet',ga:2,s:1.55,bg:1.55},ejder:{p:'mizrakT',s:1.75,bg:1.8},deniz:{p:'mizrakT',s:1.75,bg:1.75},dev:{p:'dev',ga:3,s:2.7,bg:2.6},sis:{p:'yigit',s:1.85,bg:1.85},
+const BEY2={vampir:{p:'yigit',s:1.52,bg:1.55},iskelet:{p:'mizrakT',ga:1,s:1.62,bg:1.7},mahzen:{p:'atli',s:1.36,bg:1.62,at:1,bn:'esek'},ejder:{p:'mizrakT',s:1.75,bg:1.8},deniz:{p:'mizrakT',s:1.75,bg:1.75},dev:{p:'dev',ga:3,s:2.7,bg:2.6},sis:{p:'yigit',s:1.85,bg:1.85},
  bogaz:{p:'atli',s:1.36,bg:1.62,at:1,bn:'vampir'},derin:{p:'atli',s:1.36,bg:1.62,at:1,bn:'sis'},pegasus:{p:'atli',s:1.36,bg:1.62,at:1,bn:'vampir'},yigit:{p:'atli',s:1.34,bg:1.6,at:1,bn:'yigit',yay:1}};
+BINEK_BN.esek=[1.1069,0.5454,1.4355,0.8681,1.0987,1.1371,1.2447,-0.0482,0.325,0.4982,0.1214,1.0,0.3599,-0.61,0.1611,0.1357,1.1069,-0.7054,0.62,0.0,0.6655,0.45,0.3816,0.45,0.1526,0.4182,0.145,0.0,0.6655,0.397,0.3816,0.3334,0.1611,0.3016,0.145,0.0,0.6376,-0.4192,0.3816,-0.6736,0.1357,-0.6736,0.145,0.0,0.6376,-0.3768,0.3731,-0.557,0.1272,-0.5464,0.145,0.0]; // Midas'ın iskelet eşeği
 for(const h in BEY2)if(YENI_VAR('bey2_'+h)){const L=h+'_lider',f='y2_'+h,e=BOYALI[L];LOOK[L+'2']=LOOK[L];BOYALI[L+'2']={eski:e.eski||e,ga:1,...BEY2[h],f,yeni:'bey2_'+h};FIGR[f]={...FIGR.yn_yigit_b,r:YENIV_()['bey2_'+h].r,hazir:(l,fl)=>yeniAg('bey2_'+h,'b',l,fl)};KDN[f]={k:1e-5}}
 const gorId=u=>u.bey===2&&BOYALI[u.uid+'2']?u.uid+'2':u.uid;
 
