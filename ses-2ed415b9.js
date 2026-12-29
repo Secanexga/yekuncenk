@@ -53,7 +53,7 @@ function choose(f,cls,ev,lord,o){
  if(lord){l=all.filter(x=>x[0]==='L'&&x[1]===ev);if(!l.length&&ev==='guc3')l=all.filter(x=>x[0]==='L'&&x[1]==='guc0');
   if(o&&o.karsi&&/^(selam|savasilan)$/.test(ev)){const w=(ev==='selam'?o.tavir:'dusman')+':'+o.karsi,q=all.filter(x=>x[1]===w);if(q.length&&Math.random()<.5)l=q}} // o hizbe özel söz
  else if(cls==='canavar'){const c=x=>x[0]==='C'||x[0]==='B';l=all.filter(x=>c(x)&&x[1]===ev);if(!l.length)l=all.filter(x=>c(x)&&x[1]===FALL.canavar[ev])} // B: canavarın bakıcısı
- else{const own=all.filter(x=>x[2]===cls&&x[0]!=='C'&&x[0]!=='B'&&x[1]===ev),gen=all.filter(x=>!x[2]&&x[0]!=='L'&&x[1]===ev);l=own.length&&(Math.random()<.55||!gen.length)?own:gen}
+ else{const own=all.filter(x=>(x[2]===cls||o&&o.hitap&&x[2]===cls+':'+o.hitap)&&x[0]!=='C'&&x[0]!=='B'&&x[1]===ev),gen=all.filter(x=>!x[2]&&x[0]!=='L'&&x[1]===ev);l=own.length&&(Math.random()<.55||!gen.length)?own:gen}
  if(!l.length)return null;const id=f+(lord?'L'+(o&&o.bey||1):cls)+ev;
  // tek sözlü havuz, ortak havuzla birleşir; bir önceki söz seçilmez
  if(!lord&&cls!=='canavar'&&l.length<2)l=all.filter(x=>(x[2]===cls||!x[2])&&!/[LCB]/.test(x[0])&&x[1]===ev);
