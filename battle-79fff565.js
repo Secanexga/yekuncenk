@@ -9010,7 +9010,7 @@ function vsVurus(e,u){const W=vsSilah(u),L=VS.isb.splice(0),ag=!!e.agir,pan=e.im
 // Savaşta yeni iskeletli Doruk Ata varsa kuşun gölgelendiricisi ve dokusu da hazırlanır (shaders.js, gfx.js, yeni-veri.js)
 function auModel(){return BOYALI.au_canavar?'au_canavar':'yigit_canavar'}/* Au'nun kendi modeli gelince yalnız burası değişir */
 function auGerek(){return typeof window!=='undefined'&&!!(window.TPSV&&TPSV.sis_lider)&&S.units.some(u=>u.uid==='sis_lider'&&u.bey!==2)}
-const AU={ad:'Au',model:auModel(),cok:1.05,/* yerde çömelişi, m */otur:[0,1.71,.30],/* sırttaki yer, modelin kendi ölçüsünde */
+const AU={ad:'Au',model:auModel(),cok:1.05,/* yerde çömelişi, m */otur:[0,1.865,0.15],bacak:[0.7,-0.13,0.95,0.06,-1.15,-0.55,1.0],/* uyluk yönü, baldır yönü, ayak: eyere göre *//* sırttaki yer, modelin kendi ölçüsünde */
   nida:3.2,cevap:3.7,kon:7.4,bin:.95,sure:14,uyar:3,in:.85,bek:45,hiz:12.5,itis:{r:5.5,kn:7}};
 const KRT_c={el:false,nid:0,pnid:0,nf:0,ser:0,lk:null,k0:null,son:null,ses:null,sonSes:-1};
 const auBey=u=>!!u&&u.uid==='sis_lider'&&u.bey!==2&&!!tpsBey(u)&&!!KILB.sis_lider,auHal=u=>u&&u.au?u.au.f:'',auTasir=f=>f==='bin'||f==='uc'||f==='inis'||f==='in',auCanli=f=>f==='gel'||f==='bekler'||f==='git'||auTasir(f);
@@ -9075,16 +9075,18 @@ function auKur(al,dt){if(KRT_c.lk==null&&OY.on&&auBey(OY.u)&&tpsOn(OY.u))auLk();
 // Doruk Ata'nın binişi: sırtta diz üstü oturur, sol el tüylerde, asa sağ elde arkaya yatık; dalışta öne eğilir, asa ileri uzanır
 function auPoz(b,M,dal,hz){const o=TPS.D(),e=[M,dal,hz],h=auNokta(b,M,AU.otur),H=[h[0]/TPK,h[1]/TPK,h[2]/TPK],br=.02*Math.sin(S.t*2.1),B=mm(M,euM(0,.10+.10*dal,0));
   const C=govdeYaz(o,H,B,[.10,.20+.12*hz+.34*dal+br,0],[clamp(wrap((S.oyn?S.oyn.bak:0)-b.yaw),-.9,.9)*.75,-(.16+.10*hz+.30*dal),0]);
-  for(const s of['Left','Right']){const e=s==='Left'?1:-1;bacakYaz(o,s,B,[.62*e,-.30,.72],[.02*e,-.62,-.78],1.0)}
+  for(const s of['Left','Right']){const e=s==='Left'?1:-1;const b=AU.bacak;bacakYaz(o,s,mm(M,euM(0,.10,0)),[b[0]*e,b[1],b[2]],[b[3]*e,b[4],b[5]],b[6])}
   kolYon(o,'Left',C,mvd(C,[.40,-.8,.45]),mvd(C,[-.1,-.45,.9]));kolYon(o,'Right',C,mvd(C,[-.50,-.80,.10]),mvd(C,[-.05,-.10,1]));elYon(o,'Left',C,mvd(C,[-.1,-.6,.8]));
-  const y=vT(H,mvd(M,[.20,.03,.56])),nam=vN(vL([-.22,.62,-.76],[-.10,.10,1],dal));tpsIskelet(o);solEl(o,y,1,mvd(C,[.8,-.5,-.1]),mvd(M,[-.05,-.75,.65]));tpsIskelet(o);sagUc(o,C,vT(eklem('RightArm'),mvd(C,vL([-.20,-.34,.26],[-.10,-.16,.44],dal))),mvd(M,nam),mvd(C,[-.8,-.5,-.35]));return o}
+  const y=vT(H,mvd(M,[.42,.0,.36])),nam=vN(vL([-.22,.62,-.76],[-.10,.10,1],dal));tpsIskelet(o);solEl(o,y,1,mvd(C,[.8,-.5,-.1]),mvd(M,[.25,-.5,.85]));tpsIskelet(o);sagUc(o,C,vT(eklem('RightArm'),mvd(C,vL([-.20,-.34,.26],[-.10,-.16,.44],dal))),mvd(M,nam),mvd(C,[-.8,-.5,-.35]));return o}
 const auAl=()=>{const o=TPS.D();for(let b=0;b<TPS.nb;b++){const q=mqt(TPE,b*9);for(let i=0;i<4;i++)o.R[b*4+i]=q[i]}for(let i=0;i<3;i++)o.H[i]=TPS.P[i];return o};
 {const e=tpsHazir;tpsHazir=al=>{const u=TPS&&TPS.u,a=u&&u.au;KRT_c.ser=0;TPS_ASK+=((a&&auTasir(a.f)&&a.f!=='in'?.22:ASK)-TPS_ASK)*.12;if(!a||!a.f||!auBey(u)||u.gone||!TPS.s||!tpsOn(u)){KRT_c.nid=0;return e(al)}const m=u.men[0],f=a.f;
   {const T=S.t-a.nd+(al-1)*DT,c=(f==='cagir'||f==='gel')&&T<AU.nida+.4;KRT_c.nid=c?sst(0,.45,T)*(1-sst(AU.nida-.25,AU.nida+.35,T)):0;KRT_c.nf=T<.6?14+T/.6*30:44+(T-.6)*22}
   m.fh=u.air;if(!auTasir(f)||!u.alive){if(f==='gel'&&a.t>a.D-.2)KRT_c.k0=null;e(al);return}
   if(f==='bin'&&!KRT_c.k0){e(al);KRT_c.k0={o:auAl(),x:TPS.ciz.x,y:TPS.ciz.y,z:TPS.ciz.z,yaw:m.pyaw}}
   const b=auAra(a,al),t=a.t+(al-1)*DT;b.y=a.y===a.p.y?b.y:b.y;b.y-=auCok(a,al);if(f==='uc')b.y+=(a.m.ky||0)*FLY*.6*Math.min(1,u.air);const M=auDon(b),o_=S.oyn&&S.oyn.u===u?S.oyn:null,dq=o_&&o_.dal?1:0;KRT_c.dq=(KRT_c.dq||0)+(dq-(KRT_c.dq||0))*.2;TPS.tas=1;KRT_c.ser=1;let o=auPoz(b,M,KRT_c.dq,clamp(m.sp/16,0,1));
-  const koy=(k,w,yk)=>{const R=rY(k.yaw-b.yaw),r=mvd(rY(-b.yaw),[(k.x-b.x)/TPK,(k.y-b.y)/TPK,(k.z-b.z)/TPK]),h=mvd(R,k.o.H),W=tpsDonus(k.o,R,[h[0]+r[0],h[1]+r[1],h[2]+r[2]]),q=TPS.D();tpsKar(q,W,o,w,w);q.H[1]+=yk*Math.sin(Math.PI*w);return q};
+  const koy=(k,w,yk)=>{const R=rY(k.yaw-b.yaw),r=mvd(rY(-b.yaw),[(k.x-b.x)/TPK,(k.y-b.y)/TPK,(k.z-b.z)/TPK]),h=mvd(R,k.o.H),W=tpsDonus(k.o,R,[h[0]+r[0],h[1]+r[1],h[2]+r[2]]),q=TPS.D();tpsKar(q,W,o,w,w);q.H[1]+=yk*Math.sin(Math.PI*w)+.10*Math.sin(Math.PI*w*w);
+    // karşı bacak eyerin arkasından aşar, yandan iner; örtünün içinden geçmez
+    const e=h[0]+r[0]>0?-1:1,ob=AU.bacak,g=sst(.02,.22,w);if(g>.002&&w<1){const N=TPS.D(),A=sst(.38,.66,w),Z=sst(.72,1,w)**1.5,v=(p,q_,z)=>{const d=vL(vL(p,q_,A),z,Z);return[d[0]*e,d[1],d[2]]};tpsKar(N,q,q,0,0);bacakYaz(N,e>0?'Left':'Right',mm(M,euM(0,.10,0)),v([.35,.12,-.9],[1,.45,.25],ob.slice(0,3)),v([.25,.12,-.95],[1,.02,-.15],ob.slice(3,6)),ob[6]);const Q=TPS.D();tpsKar(Q,q,N,g,g);return Q}return q};
   if(f==='bin'&&KRT_c.k0)o=koy(KRT_c.k0,sst(.04,1,t/AU.bin),.42);
   if(f==='in'){const w=1-sst(0,.96,t/AU.in),s=tpsTam(tpsPoz(al)),c=a.m1;o=koy({o:s,x:c.x,y:height(c.x,c.z),z:c.z,yaw:a.yaw},w,.42)}
   tpsIskelet(o);tpsYaz(m,al,b.x,b.y,b.z,b.yaw);if(f==='in'&&t>AU.in-.04)KRT_c.k0=null}}
