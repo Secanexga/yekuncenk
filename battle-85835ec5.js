@@ -9020,7 +9020,7 @@ const auYaz=(L,k)=>{L.f=k;L.t=0};
 {const e=oynaIn;oynaIn=()=>{const o=S.oyn,u=o&&o.u;if(!auBey(u)||!tpsOn(u))return e();const a=auVar(u);if(o.birak||!u.alive)return false;
   if(a.f==='uc'){if(a.t>1.6&&!o.dal){auYaz(a,'inis');oynaOl('auIn',{})}return true}
   if(a.f&&a.f!=='git')return true;if(a.bek>0){oynaOl('auBek',{n:Math.ceil(a.bek)});return true}
-  if(o.kil&&(o.kil.f==='vur'||o.kil.f==='ger'||o.kil.f==='bekle'))return false;auYaz(a,'cagir');a.nd=S.t;oynaOl('auCagir',{});return true}}
+  if(o.kil&&(o.kil.f==='vur'||o.kil.f==='ger'||o.kil.f==='bekle')){a.ist=S.t;/* vuruş sürerken basıldı: bitince çağrılır */return true}a.ist=null;auYaz(a,'cagir');a.nd=S.t;oynaOl('auCagir',{});return true}}
 // Yaklaşma yolu: önden sağdan yüksekten gelir, yay çizip Doruk Ata'nın soluna konar
 function auYol(a,m,bak){const s=Math.sin(bak),c=Math.cos(bak),R=[-c,s],F=[s,c];if(!a.S){a.S=[m.x+F[0]*62+R[0]*46,m.z+F[1]*62+R[1]*46];a.bak=bak;a.E=null;
     // kalabalıkta en boş yana konar: sol, sağ, sol arka, sağ arka
@@ -9029,7 +9029,9 @@ function auYol(a,m,bak){const s=Math.sin(bak),c=Math.cos(bak),R=[-c,s],F=[s,c];i
   const h=a.bak+(a.yan[0]>0?1.05:-1.05)*(a.yan[1]<0?.35:1),q=clamp(a.t/a.D,0,1),t=1-Math.pow(1-q,1.55),P0=a.S,P3=a.E,d=Math.hypot(P3[0]-P0[0],P3[1]-P0[1]),B=(t,i)=>{const p1=P0[i]+(P3[i]-P0[i])*.42+(i?-Math.sin(a.bak):-Math.cos(a.bak))*-d*.06,p2=P3[i]-(i?Math.cos(h):Math.sin(h))*d*.30,u=1-t;return u*u*u*P0[i]+3*u*u*t*p1+3*u*t*t*p2+t*t*t*P3[i]};
   const x=B(t,0),z=B(t,1),e=Math.min(1,t+.012),dx=B(e,0)-B(e-.012,0),dz=B(e,1)-B(e-.012,1),g=Math.pow(1-t,1.18)*33+.0;return{x,z,h:g,yaw:q>.995?h:Math.atan2(dx,dz),q}}
 // Her benzetim adımı: kuşun yeri ve hâli
-function auAdim(u){const a=u.au,m=u.men[0],o=S.oyn&&S.oyn.u===u?S.oyn:null,P=a.p;for(const k of['x','y','z','yaw','rl','pt','hv'])P[k]=a[k];a.t+=DT;if(a.bek>0&&(!a.f||a.f==='git'))a.bek=Math.max(0,a.bek-DT);if(!a.f)return;const K=a.m;
+function auAdim(u){const a=u.au,m=u.men[0],o=S.oyn&&S.oyn.u===u?S.oyn:null,P=a.p;for(const k of['x','y','z','yaw','rl','pt','hv'])P[k]=a[k];a.t+=DT;if(a.bek>0&&(!a.f||a.f==='git'))a.bek=Math.max(0,a.bek-DT);
+  if(a.ist!=null){const o=S.oyn;if(!u.alive||!o||o.u!==u||o.birak||S.t-a.ist>2.5)a.ist=null;else if(!(o.kil&&/^(vur|ger|bekle)$/.test(o.kil.f)))oynaIn()}
+  if(!a.f)return;const K=a.m;
   if(!u.alive&&a.f!=='git'){u.auY=auTasir(a.f)?(u.air||0)*FLY:0;u.auV=0;u.air=u.pair=0;u.fly=false;if(auCanli(a.f)){auYaz(a,'git');a.g=[a.yaw,Math.max(6,K.sp)]}else a.f='';a.bek=AU.bek;return}
   if(a.f==='cagir'||a.f==='gel'){const T=S.t-a.nd;if(a.f==='cagir'&&T>=AU.cevap){auYaz(a,'gel');a.D=AU.kon-AU.cevap;a.S=null;const bk=o?o.bak:m.yaw,q=auYol(a,m,bk);a.x=q.x;a.z=q.z;a.y=height(q.x,q.z)+q.h;a.yaw=q.yaw;a.rl=a.pt=0;Object.assign(P,{x:a.x,y:a.y,z:a.z,yaw:a.yaw,rl:0,pt:0});oynaOl('auUzak',{});K.kan=null;a.yk=0}
     if(a.f==='gel'){const q=auYol(a,m,a.bak),yr=height(q.x,q.z),k=1-Math.exp(-5*DT),dw=wrap(q.yaw-a.yaw);K.sp=Math.hypot(q.x-a.x,q.z-a.z)/DT;const vy=(yr+q.h-a.y)/DT;a.x=q.x;a.z=q.z;a.y=yr+q.h;a.yaw=wrap(a.yaw+dw*Math.min(1,.35+q.q*.3));a.rl+=(clamp(dw/DT*.42,-.6,.6)*(1-sst(.86,1,q.q))-a.rl)*k;const kab=sst(.80,.93,q.q)*(1-sst(.965,1,q.q));a.pt+=(clamp(vy/Math.max(9,K.sp)*.75,-.5,.4)*(1-kab)*(q.q<1?1:0)+.42*kab-a.pt)*k;a.hv=q.h/FLY;
