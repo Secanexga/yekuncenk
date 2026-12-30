@@ -8973,7 +8973,7 @@ if(!VIT)vurAc();
 // window.VURSESKAPALI=true eski seslere döner.
 const VSK={dev_lider:'kutuk',sis_lider:'asa'},VSB={yigit_lider:'yigit1',vampir_lider:'vampir1',dev_lider:'dev1',sis_lider:'sis1'};
 const VS={b:{},son:{},isb:[],nida:-9,aci:-9,vur:-9,sus:0,oldu:null};
-const vsSilah=u=>VSK[u.uid]||(kilT(u)===KLM?'mizrak':'kilic'),vsVar=ad=>!window.VURSESKAPALI&&!!VSV[ad],vsYuk=u=>u.bey===2?null:VSB[u.uid];
+const vsSilah=u=>VSK[u.uid]||(kilB(u)&&kilT(u)===KLM?'mizrak':'kilic'),vsVar=ad=>!window.VURSESKAPALI&&!!VSV[ad],vsYuk=u=>u.bey===2?null:VSB[u.uid];
 function vsAc(){const c=typeof LegSes!=='undefined'&&LegSes._ac;if(!c||VS.c===c)return;VS.c=c;VS.b={};for(const ad in VSV)VSV[ad].forEach(([d],i)=>c.decodeAudioData(ham64(d).buffer).then(b=>{(VS.b[ad]=VS.b[ad]||[])[i]=b}).catch(()=>{}))}
 // o: sev, pan, perde (oynama payı), hiz, tepe: en güçlü ana kaç saniye kalsın (yoksa ses hemen, baştaki sessizlik atlanarak başlar)
 function vsCal(ad,o={}){if(!vsVar(ad))return null;const L=typeof LegSes==='undefined'?{}:LegSes,c=L._ac,out=L._out;const D=VSV[ad];let i=Math.random()*D.length|0;if(D.length>1&&i===VS.son[ad])i=(i+1)%D.length;VS.son[ad]=i;const r=(o.hiz||1)*(1+(Math.random()*2-1)*(o.perde??.06)),sev=(o.sev??.6)*(.9+Math.random()*.2),k=o.tepe==null?-D[i][2]/r:o.tepe-D[i][1]/r;
