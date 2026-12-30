@@ -676,7 +676,7 @@ ${FIG_BAS}${BOS_BIL}vec3 SAC(float a){return a<.24?vec3(.018,.013,.012):a<.46?ve
  float br=sin(uT*(1.3+s1*.5)+sd*40.);
  float yay=${at?'flg||ac==1||ac==3?0.:ac==2?1.:step(.5,fract(sd*5.7+.2))':'okc?1.:0.'},cek=0.,okv=0.;
  if(ac==2&&!flg&&uAt.z<.5){ // yay: iB.w 0..1 gerer, eksi değer bırakış
-  int k=${at?'hs(vec2(floor(uT*.12+sd*9.),sd))<.5?14:17':'2'};float g=iB.w>0.?smoothstep(0.,.55,iB.w):0.,bi=iB.w<0.?clamp(-iB.w*1.4,0.,1.):0.;cek=iB.w>0.?smoothstep(.2,.95,iB.w):0.;okv=step(.12,iB.w);
+  int k=${at?'14':'2'};float g=iB.w>0.?smoothstep(0.,.55,iB.w):0.,bi=iB.w<0.?clamp(-iB.w*1.4,0.,1.):0.;cek=iB.w>0.?smoothstep(.2,.95,iB.w):0.;okv=step(.12,iB.w);
   ew0=max(g,smoothstep(0.,.5,bi));q0=mix(q0,mix(PZ(k,0),PZ(k+2,0),step(.001,bi)),ew0);q0.xyz+=vec3(.55,-.05,.6)*(1.-cek)*g*(1.-step(.001,bi))*.8;q1=mix(q1,PZ(k,1),ew0);q2=mix(q2,mix(PZ(k,2),PZ(k+2,2),step(.001,bi)),ew0);q3=mix(q3,PZ(k,3),ew0);}
  if(ac==1&&!flg){float zin=step(0.,uAt.y),kal=0.,T0=abs(uAt.y)*(.82+.42*s1),c=uAt.z<-.5?-uAt.z-1.:uT/T0+s2*7.,N=floor(c),u=c-N;
   ${at?'const float o0=0.,oa=4.;':'float o0=okc?1.:0.,oa=uAt.x-o0;'}
@@ -874,7 +874,7 @@ out float vOl;void main(){float ew0=0.;vOl=smoothstep(.15,.6,iC.z);int b=int(aB.
  float br=sin(uT*(1.3+s1*.5)+sd*40.);
  float yay=${at?'flg||ac==1||ac==3||uAt.z<-900.?0.:ac==2?1.:step(.5,fract(sd*5.7+.2))':'okc?1.:0.'},cek=0.,okv=0.;
  if(ac==2&&!flg&&uAt.z<.5){ // yay: iB.w 0..1 gerer, eksi değer bırakış
-  int k=${at?'hs(vec2(floor(uT*.12+sd*9.),sd))<.5?14:17':'2'};float g=iB.w>0.?smoothstep(0.,.55,iB.w):0.,bi=iB.w<0.?clamp(-iB.w*1.4,0.,1.):0.;cek=iB.w>0.?smoothstep(.2,.95,iB.w):0.;okv=step(.12,iB.w);
+  int k=${at?'14':'2'};float g=iB.w>0.?smoothstep(0.,.55,iB.w):0.,bi=iB.w<0.?clamp(-iB.w*1.4,0.,1.):0.;cek=iB.w>0.?smoothstep(.2,.95,iB.w):0.;okv=step(.12,iB.w);
   ew0=max(g,smoothstep(0.,.5,bi));q0=mix(q0,mix(PZ(k,0),PZ(k+2,0),step(.001,bi)),ew0);q0.xyz+=vec3(.55,-.05,.6)*(1.-cek)*g*(1.-step(.001,bi))*.8;q1=mix(q1,PZ(k,1),ew0);q2=mix(q2,mix(PZ(k,2),PZ(k+2,2),step(.001,bi)),ew0);q3=mix(q3,PZ(k,3),ew0);}
  if(ac==1&&!flg){float zin=step(0.,uAt.y),kal=0.,T0=abs(uAt.y)*(.82+.42*s1),c=uAt.z<-.5?-uAt.z-1.:uT/T0+s2*7.,N=floor(c),u=c-N;
   ${at?'const float o0=0.,oa=4.;':'float o0=okc?1.:0.,oa=uAt.x-o0;'}
@@ -6207,7 +6207,7 @@ ${FIG_BAS}${BOS_BIL}vec3 SAC(float a){return a<.24?vec3(.018,.013,.012):a<.46?ve
  float br=sin(uT*(1.3+s1*.5)+sd*40.);
  float yay=${at?'flg||ac==1||ac==3?0.:ac==2?1.:step(.5,fract(sd*5.7+.2))':'okc?1.:0.'},cek=0.,okv=0.;
  if(ac==2&&!flg&&uAt.z<.5){ // yay: iB.w 0..1 gerer, eksi değer bırakış
-  int k=${at?'hs(vec2(floor(uT*.12+sd*9.),sd))<.5?14:17':'2'};float g=iB.w>0.?smoothstep(0.,.55,iB.w):0.,bi=iB.w<0.?clamp(-iB.w*1.4,0.,1.):0.;cek=iB.w>0.?smoothstep(.2,.95,iB.w):0.;okv=step(.12,iB.w);
+  int k=${at?'14':'2'};float g=iB.w>0.?smoothstep(0.,.55,iB.w):0.,bi=iB.w<0.?clamp(-iB.w*1.4,0.,1.):0.;cek=iB.w>0.?smoothstep(.2,.95,iB.w):0.;okv=step(.12,iB.w);
   ew0=max(g,smoothstep(0.,.5,bi));q0=mix(q0,mix(PZ(k,0),PZ(k+2,0),step(.001,bi)),ew0);q0.xyz+=vec3(.55,-.05,.6)*(1.-cek)*g*(1.-step(.001,bi))*.8;q1=mix(q1,PZ(k,1),ew0);q2=mix(q2,mix(PZ(k,2),PZ(k+2,2),step(.001,bi)),ew0);q3=mix(q3,PZ(k,3),ew0);}
  if(ac==1&&!flg){float zin=step(0.,uAt.y),kal=0.,T0=abs(uAt.y)*(.82+.42*s1),c=uAt.z<-.5?-uAt.z-1.:uT/T0+s2*7.,N=floor(c),u=c-N;
   ${at?'const float o0=0.,oa=4.;':'float o0=okc?1.:0.,oa=uAt.x-o0;'}
@@ -6405,7 +6405,7 @@ out float vOl;void main(){float ew0=0.;vOl=smoothstep(.15,.6,iC.z);int b=int(aB.
  float br=sin(uT*(1.3+s1*.5)+sd*40.);
  float yay=${at?'flg||ac==1||ac==3||uAt.z<-900.?0.:ac==2?1.:step(.5,fract(sd*5.7+.2))':'okc?1.:0.'},cek=0.,okv=0.;
  if(ac==2&&!flg&&uAt.z<.5){ // yay: iB.w 0..1 gerer, eksi değer bırakış
-  int k=${at?'hs(vec2(floor(uT*.12+sd*9.),sd))<.5?14:17':'2'};float g=iB.w>0.?smoothstep(0.,.55,iB.w):0.,bi=iB.w<0.?clamp(-iB.w*1.4,0.,1.):0.;cek=iB.w>0.?smoothstep(.2,.95,iB.w):0.;okv=step(.12,iB.w);
+  int k=${at?'14':'2'};float g=iB.w>0.?smoothstep(0.,.55,iB.w):0.,bi=iB.w<0.?clamp(-iB.w*1.4,0.,1.):0.;cek=iB.w>0.?smoothstep(.2,.95,iB.w):0.;okv=step(.12,iB.w);
   ew0=max(g,smoothstep(0.,.5,bi));q0=mix(q0,mix(PZ(k,0),PZ(k+2,0),step(.001,bi)),ew0);q0.xyz+=vec3(.55,-.05,.6)*(1.-cek)*g*(1.-step(.001,bi))*.8;q1=mix(q1,PZ(k,1),ew0);q2=mix(q2,mix(PZ(k,2),PZ(k+2,2),step(.001,bi)),ew0);q3=mix(q3,PZ(k,3),ew0);}
  if(ac==1&&!flg){float zin=step(0.,uAt.y),kal=0.,T0=abs(uAt.y)*(.82+.42*s1),c=uAt.z<-.5?-uAt.z-1.:uT/T0+s2*7.,N=floor(c),u=c-N;
   ${at?'const float o0=0.,oa=4.;':'float o0=okc?1.:0.,oa=uAt.x-o0;'}
@@ -9907,7 +9907,7 @@ ${FIG_BAS}${BOS_BIL}vec3 SAC(float a){return a<.24?vec3(.018,.013,.012):a<.46?ve
  float br=sin(uT*(1.3+s1*.5)+sd*40.);
  float yay=${at?'flg||ac==1||ac==3?0.:ac==2?1.:step(.5,fract(sd*5.7+.2))':'okc?1.:0.'},cek=0.,okv=0.;
  if(ac==2&&!flg&&uAt.z<.5){ // yay: iB.w 0..1 gerer, eksi değer bırakış
-  int k=${at?'hs(vec2(floor(uT*.12+sd*9.),sd))<.5?14:17':'2'};float g=iB.w>0.?smoothstep(0.,.55,iB.w):0.,bi=iB.w<0.?clamp(-iB.w*1.4,0.,1.):0.;cek=iB.w>0.?smoothstep(.2,.95,iB.w):0.;okv=step(.12,iB.w);
+  int k=${at?'14':'2'};float g=iB.w>0.?smoothstep(0.,.55,iB.w):0.,bi=iB.w<0.?clamp(-iB.w*1.4,0.,1.):0.;cek=iB.w>0.?smoothstep(.2,.95,iB.w):0.;okv=step(.12,iB.w);
   ew0=max(g,smoothstep(0.,.5,bi));q0=mix(q0,mix(PZ(k,0),PZ(k+2,0),step(.001,bi)),ew0);q0.xyz+=vec3(.55,-.05,.6)*(1.-cek)*g*(1.-step(.001,bi))*.8;q1=mix(q1,PZ(k,1),ew0);q2=mix(q2,mix(PZ(k,2),PZ(k+2,2),step(.001,bi)),ew0);q3=mix(q3,PZ(k,3),ew0);}
  if(ac==1&&!flg){float zin=step(0.,uAt.y),kal=0.,T0=abs(uAt.y)*(.82+.42*s1),c=uAt.z<-.5?-uAt.z-1.:uT/T0+s2*7.,N=floor(c),u=c-N;
   ${at?'const float o0=0.,oa=4.;':'float o0=okc?1.:0.,oa=uAt.x-o0;'}
@@ -10105,7 +10105,7 @@ out float vOl;void main(){float ew0=0.;vOl=smoothstep(.15,.6,iC.z);int b=int(aB.
  float br=sin(uT*(1.3+s1*.5)+sd*40.);
  float yay=${at?'flg||ac==1||ac==3||uAt.z<-900.?0.:ac==2?1.:step(.5,fract(sd*5.7+.2))':'okc?1.:0.'},cek=0.,okv=0.;
  if(ac==2&&!flg&&uAt.z<.5){ // yay: iB.w 0..1 gerer, eksi değer bırakış
-  int k=${at?'hs(vec2(floor(uT*.12+sd*9.),sd))<.5?14:17':'2'};float g=iB.w>0.?smoothstep(0.,.55,iB.w):0.,bi=iB.w<0.?clamp(-iB.w*1.4,0.,1.):0.;cek=iB.w>0.?smoothstep(.2,.95,iB.w):0.;okv=step(.12,iB.w);
+  int k=${at?'14':'2'};float g=iB.w>0.?smoothstep(0.,.55,iB.w):0.,bi=iB.w<0.?clamp(-iB.w*1.4,0.,1.):0.;cek=iB.w>0.?smoothstep(.2,.95,iB.w):0.;okv=step(.12,iB.w);
   ew0=max(g,smoothstep(0.,.5,bi));q0=mix(q0,mix(PZ(k,0),PZ(k+2,0),step(.001,bi)),ew0);q0.xyz+=vec3(.55,-.05,.6)*(1.-cek)*g*(1.-step(.001,bi))*.8;q1=mix(q1,PZ(k,1),ew0);q2=mix(q2,mix(PZ(k,2),PZ(k+2,2),step(.001,bi)),ew0);q3=mix(q3,PZ(k,3),ew0);}
  if(ac==1&&!flg){float zin=step(0.,uAt.y),kal=0.,T0=abs(uAt.y)*(.82+.42*s1),c=uAt.z<-.5?-uAt.z-1.:uT/T0+s2*7.,N=floor(c),u=c-N;
   ${at?'const float o0=0.,oa=4.;':'float o0=okc?1.:0.,oa=uAt.x-o0;'}
