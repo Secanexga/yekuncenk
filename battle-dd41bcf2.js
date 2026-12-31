@@ -8557,6 +8557,9 @@ function oyKare(dt,al){
   if(SUR&&Math.abs(surS(z))<34){
     for(let i=0;i<6&&oyDuvar(...T);i++){T[0]+=c*om/5;T[2]-=s*om/5}for(let d=.4;d<D2+.5;d+=.3)if(oyDuvar(T[0]-s*cp*d,T[1]+sp*d,kay(T[2]-c*cp*d))){D2=Math.max(1.5,d-.6);break}}
   OY.D=OY.D==null||D2<OY.D?D2:OY.D+(D2-OY.D)*(1-Math.exp(-3*dt));e[0]=T[0]-s*cp*OY.D;e[1]=T[1]+sp*OY.D+Math.max(0,3-OY.D)*.55;e[2]=kay(T[2]-c*cp*OY.D);e[1]=Math.max(e[1],height(e[0],e[2])+.9);
+  // Sırtı sura dayanınca kamera Bey'e ve atına çok yaklaşır: içlerine girmez, üstlerine çıkıp aşağı bakar
+  {let k=0,g=0;const nr=D*.5,by=OY.y+H*.72,dh=Math.hypot(e[0]-OY.x,e[2]-OY.z);if(SUR&&!OY.izle&&ha<.01&&Math.abs(surS(z))<34&&dh<nr){const w=(nr-dh)/nr;k=clamp(w*4,0,1)*Math.max(0,by+Math.sqrt(nr*nr-dh*dh)-e[1]);g=clamp(w*8,0,1)*Math.max(0,Math.atan2(e[1]+k-by,dh)-.3-p)}
+  const ya=(a,b)=>a>.001||b>0?(a||0)+(b-(a||0))*(1-Math.exp(-(b>(a||0)?9:5)*dt)):0;OY.surUst=ya(OY.surUst,k);OY.surEg=ya(OY.surEg,g);e[1]+=OY.surUst}
   // Sahipsiz at kameranın yerinden geçerken kamera atın içine girmez, üstünden aşar
   {const a=!OY.izle&&u.at_;let k=0;if(a){const X=e[0]-(a.px+(a.x-a.px)*al),Z=e[2]-(a.pz+(a.z-a.pz)*al),s=Math.sin(a.yaw),c=Math.cos(a.yaw),lx=Math.abs(X*c-Z*s)-.6,lz=X*s+Z*c,ileri=(lz-2.1)/(1+Math.max(0,a.sp)*.14),q=clamp(1.15-Math.hypot(Math.max(0,lx),Math.max(0,ileri,-1.8-lz))/2.2,0,1);k=q*q*(3-2*q)*Math.max(0,height(a.x,a.z)+3.05-e[1])}
   OY.atUst=OY.atUst>.001||k>0?(OY.atUst||0)+(k-(OY.atUst||0))*(1-Math.exp(-(k>(OY.atUst||0)?16:5)*dt)):0;e[1]+=OY.atUst}
@@ -8566,7 +8569,7 @@ function oyKare(dt,al){
     e[0]-=a.x*pulse;e[2]-=a.z*pulse;e[1]+=.42*pulse;
     if(t>.24)OY.kick=null
   }
-  const S_=OY.steady?0:OY.sars*.35,ke=OY.atUst>.001?.85*Math.atan2(OY.atUst,Math.max(3,OY.D)):0,F=[s*Math.cos(p+ke),-Math.sin(p+ke),c*Math.cos(p+ke)];if(S_>.004){const t=time*47;e[0]+=Math.sin(t)*S_;e[1]+=Math.sin(t*1.31+1)*S_;e[2]+=Math.sin(t*.83+2)*S_}
+  const S_=OY.steady?0:OY.sars*.35,ke=Math.max(OY.surEg||0,OY.atUst>.001?.85*Math.atan2(OY.atUst,Math.max(3,OY.D)):0),F=[s*Math.cos(p+ke),-Math.sin(p+ke),c*Math.cos(p+ke)];if(S_>.004){const t=time*47;e[0]+=Math.sin(t)*S_;e[1]+=Math.sin(t*1.31+1)*S_;e[2]+=Math.sin(t*.83+2)*S_}
   setCam(e,[e[0]+F[0]*30,e[1]+F[1]*30,e[2]+F[2]*30],fovN);if(o)o.nisH=o.nis?oyNisH():null;
   if(o){const g=ground(.5,.5),d=Math.hypot(g[0]-x,g[2]?g[1]-z:999);{const X=e[0]+F[0]*70-x,Y=e[1]+F[1]*70-y-u.vis,Z=e[2]+F[2]*70-z;o.bakP=Math.atan2(Y,Math.hypot(X,Z));if(u.air>.3)o.bak=Math.atan2(X,Z)}if(g[2]&&d<140&&(g[0]-x)*s+(g[1]-z)*c>0){o.hx=g[0];o.hz=g[1]}else{o.hx=x+s*40;o.hz=z+c*40}}
   if(OY.e0){OY.gec+=dt/.7;if(OY.gec<1)oyKar(OY.gec,OY.fov);else OY.e0=null}
