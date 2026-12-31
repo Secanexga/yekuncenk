@@ -4871,7 +4871,7 @@ const KBZ_=(()=>{
   for(let j=0;j<m-1;j++)for(let i=0;i<n;i++){const q=j*(n+1)+i,w=q+n+1;o.I.push(q,q+1,w,q+1,w+1,w)}return o};
  // Ağa takma: eski el ve kılıç üçgenleri çıkar, yenileri girer. g: yeniAg çıktısı (19'luk köşe). kaba: uzak ağ. Sol elin yaya hali g.sol olarak ayrı durur (oyAyir)
  // Öbür beyler: yalnız eller değişir, silahları ve kolları kendi modelinden gelir. ton: gölgelendiricideki ten rengi
- const TON={bey_yigit:{t:0},bey_vampir:{t:1},bey_bogaz:{t:2,o:.88},bey_iskelet:{t:3,k:1,i:1},bey_mahzen:{t:3,k:1,o:.92},bey_deniz:{t:4,o:1.06,b:.031,i:1},bey_derin:{t:5,i:1},bey_pegasus:{t:8,b:.028,i:1},bey2_yigit:{t:6,o:.88},bey2_pegasus:{t:7,o:.92,s:.0150},bey2_bogaz:{t:2},bey2_derin:{t:8,o:.9},
+ const TON={bey_yigit:{t:0},bey_vampir:{t:1},bey_iskelet:{t:3,k:1,i:1},bey_mahzen:{t:3,k:1,o:.92},bey_deniz:{t:4,o:1.06,b:.031,i:1},bey_derin:{t:5,i:1},bey_pegasus:{t:8,b:.028,i:1},bey2_yigit:{t:6,o:.88},bey2_pegasus:{t:7,o:.92,s:.0150},bey2_bogaz:{t:2},bey2_derin:{t:8,o:.9},
   // i: uzun sapı iki elle tutar; yaya sol elin hem gevşek hem kavrayan hâli ağda durur, 13. sayı (-2 gevşek, -1 kavrayan) hangisinin çizileceğini söyler
   // y: hep yaya dövüşenler; ağları baştan yaya el kemiklerini (50, 51) taşır
   bey_sis:{t:8,o:1.36,y:1},bey_dev:{t:9,o:1.40,y:1,i:1},bey2_sis:{t:2,o:1.05,y:1},bey2_dev:{t:10,o:1.09,y:1,i:1},bey2_ejder:{t:8,o:.92,y:1},bey2_iskelet:{t:3,k:1,o:.95,y:1},bey2_vampir:{t:1,o:.90,y:1},bey2_deniz:{t:11,o:.92,y:1},bey2_mahzen:{t:12,y:1}},HAZIR={};
@@ -5178,7 +5178,9 @@ function yeniAg(ad,brm,l,fl){const Y=YENIV_()[ad],co=YENI_SAYI;
   if(ad==='bey2_yigit'&&!fl&&typeof window!=='undefined'&&window.ATBICAK){const g=BCK_({f,I},i<2?0:i<4?1:2);f=g.f;I=g.I}
   if(ad==='bey2_mahzen'&&!fl&&!window.ESKI_TOPUZ)return cizgili(TPM_.tak({f,I},i<2?0:i<4?1:2));
   if(CKB.c&&/^bey/.test(ad)&&!window.KOLYAPISIK)({f,I}=kolAyir(f,I,/^bey_sis$/.test(ad),YENIV_()[ad].r));return cizgili((CKB.c||ad==='bey_yigit')&&KBZ_.TON[ad]!=null&&!fl&&i<4&&!window.ESKI_EL?KBZ_.TON[ad].y?KBZ_.takYaya({f,I},i<2?0:1,KBZ_.TON[ad],YENIV_()[ad].r[5]):KBZ_.tak({f,I},i<2?0:1,KBZ_.TON[ad],ad==='bey_yigit',YENIV_()[ad].r[5]):{f,I})};const cizgili=g=>{g.c=yeniCizgi(g);return g};
- if(l===0)return yap(0);if(l===1){const g=yap(2);g.az=yap(3);g.uz=yap(5);return g}const g=yap(5);g.az=yap(5);return g}
+ // Kendi elleri olan bey (bey_bogaz): yayada boşta duran sol el dosyanın S takımında gelir, oyAyir takar
+ const bosEl=(g,i)=>{const D=Y.ag.S&&CKB.c&&!fl&&Y.ag.S[i];if(!D)return g;const n=D[0],P=co(D[1],Int16Array),T=co(D[2],Int8Array),U=co(D[3],Uint16Array),B=co(D[4],Uint8Array),f=new Float32Array(n*19);for(let v=0;v<n;v++){const o=v*19,b=v*8;for(let e=0;e<3;e++){f[o+e]=P[v*3+e]/8192;f[o+3+e]=T[v*6+e]/127;f[o+16+e]=T[v*6+3+e]/127}f[o+6]=B[b]+20;f[o+7]=B[b+4];f[o+8]=U[v*2]/65535;f[o+9]=U[v*2+1]/65535;f[o+12]=B[b+1]+21+Math.min(.99,B[b+2]/255*.99);f[o+14]=1}g.sol={f,I:Array.from(co(D[5],Uint16Array))};return g};
+ if(l===0)return bosEl(yap(0),0);if(l===1){const g=bosEl(yap(2),2);g.az=bosEl(yap(3),3);g.uz=bosEl(yap(5),5);return g}const g=bosEl(yap(5),5);g.az=g;return g}
 // Dizgin (kemik 27, AT_DZ): yeri modelden ölçülür. Gem halkası, boynun o hizadaki yarı genişliği ve koşumun deri rengi bir kez okunur
 const DIZGIN={};
 function dizginOlc(ad,brm){const Y=YENIV_()[ad],m=ad.match(/^(bey2?_)?(.*)$/),h=m[2],bn=BINEK_BN[m[1]==='bey2_'?BEY2[h]?.bn:h];if(!bn||m[1]==null&&brm==='b'&&!BINEK_BEY[h+'_lider'])return null;
@@ -7142,7 +7144,7 @@ const oyRahat=q=>{const a=Float32Array.from(q.a);a[8]=.20;a[9]=-.93;a[10]=.10;re
 // Oynanan Bey Cenk'te kendi gövdesiyle (CKB), ordu görünümünde eskisiyle çizilir
 function cenkGovde(u,ac){const k=LK[u.lk].k;if(ac&&!k.lodC&&/^bey/.test(k.yeni||'')){CKB.c=1;try{k.lodC=bes(makeLook(gorId(u),0,3,u.bow)).lod}finally{CKB.c=0}k.lodO=k.lod}if(k.lodC)k.lod=ac?k.lodC:k.lodO}
 function oyGor(u){CKB.c=1;try{oyGor_(u)}finally{CKB.c=0}cenkGovde(u,true)}
-function oyGor_(u){if(u.uid==='dev_lider'||u.uid==='sis_lider'&&u.bey!==2&&window.TPSV&&TPSV.sis_lider){u.lkY=u.lk;return}if(u.lkY!=null)return;const ke=OYKES[u.uid+(u.bey===2?'2':'')],K=LK[u.lk],r=K.k.r0||K.k.r,Y={...yayaBoy(u.uid+(u.bey===2?'2':'')),bel:u.bey!==2&&/^(mahzen|bogaz)_lider$/.test(u.uid)},k_=(r[2]+r[3]+Y.dy)/(r[2]+r[3]),ry=r.map((v,i)=>i===0||i===4||i===9||i===10?v+Y.dy:i===2||i===3?v*k_:i===5?v*Y.om:v),ad=FIGR[BOYALI[gorId(u)].f],G=[0,1,2].map(l=>ad.hazir(l,0)),yap=at=>{const lod=[];G.forEach((g,l)=>{lod.push(vaoFig(oyAyir(g,at,r,Y,ke)));if(l){lod.push(vaoFig(oyAyir(g.az||g,at,r,Y,ke)));if(l===1)lod.push(vaoFig(oyAyir(g.uz||g.az||g,at,r,Y,ke)))}});return lod},ekle=k=>LK.push({...K,k,iz:null,poz:null,b:[0,1,2,3,4,5].map(()=>({a:new Float32Array(48),n:0}))})-1;
+function oyGor_(u){if(u.uid==='dev_lider'||u.uid==='sis_lider'&&u.bey!==2&&window.TPSV&&TPSV.sis_lider){u.lkY=u.lk;return}if(u.lkY!=null)return;const ke=OYKES[u.uid+(u.bey===2?'2':'')],K=LK[u.lk],r=K.k.r0||K.k.r,Y={...yayaBoy(u.uid+(u.bey===2?'2':'')),bel:u.bey!==2&&/^mahzen_lider$/.test(u.uid)},k_=(r[2]+r[3]+Y.dy)/(r[2]+r[3]),ry=r.map((v,i)=>i===0||i===4||i===9||i===10?v+Y.dy:i===2||i===3?v*k_:i===5?v*Y.om:v),ad=FIGR[BOYALI[gorId(u)].f],G=[0,1,2].map(l=>ad.hazir(l,0)),yap=at=>{const lod=[];G.forEach((g,l)=>{lod.push(vaoFig(oyAyir(g,at,r,Y,ke)));if(l){lod.push(vaoFig(oyAyir(g.az||g,at,r,Y,ke)));if(l===1)lod.push(vaoFig(oyAyir(g.uz||g.az||g,at,r,Y,ke)))}});return lod},ekle=k=>LK.push({...K,k,iz:null,poz:null,b:[0,1,2,3,4,5].map(()=>({a:new Float32Array(48),n:0}))})-1;
   const boy=l=>l.length===3?[0,1,1,1,2,2].map(i=>l[i]):l;u.lkY=ekle({...K.k,r:ry,fig:4,pz:oyRahat(pozU('yigit')),bn:BN_YOK,lod:boy(yap(false))});const dz=!!(tpsBey(u)&&tpsBinen(u));oyAyir.diz=dz;const pA=dz?{pz:tpsDizgin(K.k.pz)}:{};u.lkA=ekle({...K.k,...pA,lod:boy(yap(true))});oyAyir.diz=false}
 // Boştaki kol, yaya dururken: her beyin kendi hâli (sol el, omuzdan kol boyu oranında: dışa, yukarı, öne). Yürüyünce yana iner ve adımla salınır, soluk hep sürer
 const BOS_KOL={vampir_lider:[-.15,-.50,.42],yigit_lider:[-.02,-.66,.30],bogaz_lider:[.02,-.78,.26],mahzen_lider:[-.24,-.60,.54],pegasus_lider:[.24,-.80,.16],pegasus_lider2:[.05,-.66,.24],deniz_lider:[.30,-.86,.14]},BOS_YAN=[.20,-.93,.10];
@@ -12742,7 +12744,7 @@ const KBZ_=(()=>{
   for(let j=0;j<m-1;j++)for(let i=0;i<n;i++){const q=j*(n+1)+i,w=q+n+1;o.I.push(q,q+1,w,q+1,w+1,w)}return o};
  // Ağa takma: eski el ve kılıç üçgenleri çıkar, yenileri girer. g: yeniAg çıktısı (19'luk köşe). kaba: uzak ağ. Sol elin yaya hali g.sol olarak ayrı durur (oyAyir)
  // Öbür beyler: yalnız eller değişir, silahları ve kolları kendi modelinden gelir. ton: gölgelendiricideki ten rengi
- const TON={bey_yigit:{t:0},bey_vampir:{t:1},bey_bogaz:{t:2,o:.88},bey_iskelet:{t:3,k:1,i:1},bey_mahzen:{t:3,k:1,o:.92},bey_deniz:{t:4,o:1.06,b:.031,i:1},bey_derin:{t:5,i:1},bey_pegasus:{t:8,b:.028,i:1},bey2_yigit:{t:6,o:.88},bey2_pegasus:{t:7,o:.92,s:.0150},bey2_bogaz:{t:2},bey2_derin:{t:8,o:.9},
+ const TON={bey_yigit:{t:0},bey_vampir:{t:1},bey_iskelet:{t:3,k:1,i:1},bey_mahzen:{t:3,k:1,o:.92},bey_deniz:{t:4,o:1.06,b:.031,i:1},bey_derin:{t:5,i:1},bey_pegasus:{t:8,b:.028,i:1},bey2_yigit:{t:6,o:.88},bey2_pegasus:{t:7,o:.92,s:.0150},bey2_bogaz:{t:2},bey2_derin:{t:8,o:.9},
   // i: uzun sapı iki elle tutar; yaya sol elin hem gevşek hem kavrayan hâli ağda durur, 13. sayı (-2 gevşek, -1 kavrayan) hangisinin çizileceğini söyler
   // y: hep yaya dövüşenler; ağları baştan yaya el kemiklerini (50, 51) taşır
   bey_sis:{t:8,o:1.36,y:1},bey_dev:{t:9,o:1.40,y:1,i:1},bey2_sis:{t:2,o:1.05,y:1},bey2_dev:{t:10,o:1.09,y:1,i:1},bey2_ejder:{t:8,o:.92,y:1},bey2_iskelet:{t:3,k:1,o:.95,y:1},bey2_vampir:{t:1,o:.90,y:1},bey2_deniz:{t:11,o:.92,y:1},bey2_mahzen:{t:12,y:1}},HAZIR={};
@@ -13049,7 +13051,9 @@ function yeniAg(ad,brm,l,fl){const Y=YENIV_()[ad],co=YENI_SAYI;
   if(ad==='bey2_yigit'&&!fl&&typeof window!=='undefined'&&window.ATBICAK){const g=BCK_({f,I},i<2?0:i<4?1:2);f=g.f;I=g.I}
   if(ad==='bey2_mahzen'&&!fl&&!window.ESKI_TOPUZ)return cizgili(TPM_.tak({f,I},i<2?0:i<4?1:2));
   if(CKB.c&&/^bey/.test(ad)&&!window.KOLYAPISIK)({f,I}=kolAyir(f,I,/^bey_sis$/.test(ad),YENIV_()[ad].r));return cizgili((CKB.c||ad==='bey_yigit')&&KBZ_.TON[ad]!=null&&!fl&&i<4&&!window.ESKI_EL?KBZ_.TON[ad].y?KBZ_.takYaya({f,I},i<2?0:1,KBZ_.TON[ad],YENIV_()[ad].r[5]):KBZ_.tak({f,I},i<2?0:1,KBZ_.TON[ad],ad==='bey_yigit',YENIV_()[ad].r[5]):{f,I})};const cizgili=g=>{g.c=yeniCizgi(g);return g};
- if(l===0)return yap(0);if(l===1){const g=yap(2);g.az=yap(3);g.uz=yap(5);return g}const g=yap(5);g.az=yap(5);return g}
+ // Kendi elleri olan bey (bey_bogaz): yayada boşta duran sol el dosyanın S takımında gelir, oyAyir takar
+ const bosEl=(g,i)=>{const D=Y.ag.S&&CKB.c&&!fl&&Y.ag.S[i];if(!D)return g;const n=D[0],P=co(D[1],Int16Array),T=co(D[2],Int8Array),U=co(D[3],Uint16Array),B=co(D[4],Uint8Array),f=new Float32Array(n*19);for(let v=0;v<n;v++){const o=v*19,b=v*8;for(let e=0;e<3;e++){f[o+e]=P[v*3+e]/8192;f[o+3+e]=T[v*6+e]/127;f[o+16+e]=T[v*6+3+e]/127}f[o+6]=B[b]+20;f[o+7]=B[b+4];f[o+8]=U[v*2]/65535;f[o+9]=U[v*2+1]/65535;f[o+12]=B[b+1]+21+Math.min(.99,B[b+2]/255*.99);f[o+14]=1}g.sol={f,I:Array.from(co(D[5],Uint16Array))};return g};
+ if(l===0)return bosEl(yap(0),0);if(l===1){const g=bosEl(yap(2),2);g.az=bosEl(yap(3),3);g.uz=bosEl(yap(5),5);return g}const g=bosEl(yap(5),5);g.az=g;return g}
 // Dizgin (kemik 27, AT_DZ): yeri modelden ölçülür. Gem halkası, boynun o hizadaki yarı genişliği ve koşumun deri rengi bir kez okunur
 const DIZGIN={};
 function dizginOlc(ad,brm){const Y=YENIV_()[ad],m=ad.match(/^(bey2?_)?(.*)$/),h=m[2],bn=BINEK_BN[m[1]==='bey2_'?BEY2[h]?.bn:h];if(!bn||m[1]==null&&brm==='b'&&!BINEK_BEY[h+'_lider'])return null;
