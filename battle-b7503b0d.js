@@ -2377,7 +2377,7 @@ function surAi(side,t,me,live,near,dist){
     const cik=yaya.filter(u=>(u.mrd||sizar(u))&&!st.yuk),mv=SUR.mer.some(L=>L.hp>0);
     const topcu=ser.some(u=>u.gun&&u.ammo&&!u.gun.abandoned),ic=live.filter(icte);
     if(mv)for(const L of SUR.mer)if(L.hp>0&&!G.length)G.push({x:L.x,L:3,m:1});if(!G.length)st.yuk=0;if(!gecitler().length){// geçecek yer ve onu açacak kimse kalmadıysa kuşatan çekilir
-      if(t>60&&!me.some(u=>fighting(u)&&!u.big&&!u.lord&&u.type!=='okcu'||fighting(u)&&u.ammo>0&&(u.gun||u.type==='okcu')||u.fly&&fighting(u))){for(const u of me)if(fighting(u))startRout(u);return}}const hazir=G.length>0&&(G[0].m||!topcu||G.length>1||t>150);if(hazir&&!st.yuk){st.yuk=t}
+      if(t>60&&!me.some(u=>fighting(u)&&!u.big&&!u.lord&&u.type!=='okcu'||fighting(u)&&u.ammo>0&&(u.gun||u.type==='okcu')||u.fly&&!u.lord&&fighting(u))){for(const u of me)if(fighting(u))startRout(u);return}}const hazir=G.length>0&&(G[0].m||!topcu||G.length>1||t>150);if(hazir&&!st.yuk){st.yuk=t}
     yaya.sort((a,b)=>b.n0*b.A-a.n0*a.A).forEach((u,i)=>{
       if(u.fly){const o=live.filter(e=>e.type==='okcu'&&!e.gun&&e.eng<.2),h=o.length?o:ic.length?ic:live;if(u.eng<.05&&(!u.target||!fighting(u.target))&&(t>25||st.yuk))orderAttack(u,near(u,h)[0]);return}
       if(u.eng>.08&&!(Y.kapi.hp>0&&surS(u.cz)<-1))return;
@@ -2397,7 +2397,7 @@ function surAi(side,t,me,live,near,dist){
   if(L&&fighting(L)&&!L.dive){const kav=ser.some(u=>u!==L&&u.eng>.06);
     if(L.men[0].hp/L.hp0<.35){if(side!==Y.D&&ser.length===1&&L.eng<.05&&!me.some(u=>u!==L&&fighting(u))){startRout(L);return}if(!L.order)git(L,side===Y.D?M.x:0,side===Y.D?M.z+Y.sd*8:surZ(-60),true)}
     else if(side===Y.D){const ici=live.filter(icte),[e,d]=ici.length?near(L,ici):[null,1e9];if(e&&d<34&&L.eng<.05){if(L.target!==e)orderAttack(L,e)}else if(!L.order&&L.eng<.05)git(L,0,surZ(st.cek?44:32),false)}
-    else if(st.yuk&&t>st.yuk+18&&gecitler().length){if(surS(L.cz)<5&&!L.fly){if(!L.order)orderMove(L,gecitler()[0].x,surZ(22),yon,0,true)}else{const[e,d]=near(L,live.filter(icte).length?live.filter(icte):live);if(L.eng<.05&&d<40){if(L.target!==e)orderAttack(L,e)}}}
+    else if(st.yuk&&t>st.yuk+18&&gecitler().length){if(surS(L.cz)<5&&!L.fly){if(!L.order)orderMove(L,gecitler()[0].x,surZ(22),yon,0,true)}else{const[e,d]=near(L,live.filter(icte).length?live.filter(icte):live);if(L.eng<.05&&(d<40||L.fly||!me.some(u=>u!==L&&fighting(u)))){if(L.target!==e)orderAttack(L,e)}}}
     aiPower(side,L,live,me,kav)}}
 function aiStep(t,side=BLU){const me=side?S.blues:S.reds,en=(side?S.reds:S.blues).filter(e=>e.alive&&!e.gone&&e.gor),live=en.filter(fighting),dir=side?-1:1;if(!live.length){if(S.alan)araBul(side,t,me,dir);return}
   for(const u of me)if(canHazir(u)&&!oynu(u)&&(u.type==='canavar'||u.eng>.05||beceri(u).r>25))canKullan(u,beceri(u).tur==='pike'||beceri(u).tur==='hucum'?20:14);
