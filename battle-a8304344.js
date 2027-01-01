@@ -1421,12 +1421,12 @@ function sars(m,x,z,g){if(!S.agr||m.tir>0||m.bin||m.u.air>.3)return;const l=Math
 function savur(m,v){if(S.agr&&!m.u.solo&&!(m.tir>0)&&!m.bin&&m.u.air<.3)m.hv=Math.max(m.hv,Math.min(3.4,v))}
 // Hücum savurması: hızla çarpan atlı önündeki yayaları havaya kaldırıp geri savurur; düşen yerde yatar, sonra kalkar. Kefenliler'inki ilk çarpışmada ve daha zayıftır.
 // hiz: en az çarpma hızı; ara: aynı askerin iki çarpması arası; cok: bir hücumda asker başına en çok; pay: alayın bir hücumda serebileceği, kendi sayısına göre; pencere: hücum kaç sn sürer; tek: bir çarpmada en çok; r: önündeki alan; p: olasılık; it, yuk: geri ve yukarı hız; sn: yerde kalma. spec.savurma:0 kapatır
-const CRP={atli:{hiz:5.5,ara:.3,cok:2,tek:2,pay:.7,pencere:3.5,r:1.9,p:.85,it:3.5,yuk:4.3,sn:2.3},kefenli:{hiz:3,ara:.5,cok:1,tek:1,pay:.13,pencere:3,r:1.5,p:.6,it:3,yuk:3.3,sn:1.6}};
+const CRP={atli:{hiz:5.5,ara:.3,cok:2,tek:2,pay:.7,pencere:3.5,r:1.9,p:.85,it:3.5,yuk:4.3,sn:2.3},kefenli:{hiz:3,ara:.5,cok:1,tek:1,pay:.13,pencere:3,r:1.5,p:.9,it:3,yuk:3.3,sn:1.6}};
 const yatik=m=>m.yat>S.t;
-function carpma(m,u,o,t,mo){if(!S.agr||S.spec.savurma===0)return;const C=mo?CRP.atli:u.uid==='iskelet_kefenli'?CRP.kefenli:null;if(!C||m.sp<C.hiz||m.cpT>t)return;
-  if(t-u.caT>12&&u.eng<.12){u.caT=t;u.caN=Math.ceil(u.alive*C.pay)}if(t-u.caT>C.pencere||u.caN<=0)return;
+function carpma(m,u,o,t,mo){if(!S.agr||S.spec.savurma===0)return;const C=mo?CRP.atli:u.uid==='iskelet_kefenli'?CRP.kefenli:null;if(!C||(mo?m.sp:m.cpH||0)<C.hiz||m.cpT>t||o.u.big||o.u.huge||o.u.solo)return;
+  if(t-u.caT>12&&(mo||!S.saf?u.eng:u.sfN/Math.max(1,u.alive))<.12){u.caT=t;u.caN=Math.ceil(u.alive*C.pay)}if(t-u.caT>C.pencere||u.caN<=0)return;
   m.cpT=t+C.ara;
-  if(t-m.cpB>8){m.cpB=t;m.cpN=0}if(m.cpN>=C.cok)return;const l=Math.hypot(m.vx,m.vz)||1,s=m.vx/l,c=m.vz/l;let n=0;
+  if(t-m.cpB>8){m.cpB=t;m.cpN=0}if(m.cpN>=C.cok)return;const hx=mo?m.vx:o.x-m.x,hz=mo?m.vz:o.z-m.z,l=Math.hypot(hx,hz)||1,s=hx/l,c=hz/l;let n=0;
   const dene=v=>{const w=v.u,x=v.x-m.x,z=v.z-m.z,on=x*s+z*c;if(n>=C.tek||m.cpN>=C.cok||u.caN<=0||!v.alive||v.gone||w.team===u.team||w.solo||w.big||w.huge||w.air>.3||v.tir>0||v.bin||v.yat+3>t&&v.yatB>0||on<-.2||w.siper&&onden(w.siper,x,z)||SUR&&surY(v.x,v.z)>1)return;
     if(mo&&w.type==='mizrak'&&s*Math.sin(w.yaw)+c*Math.cos(w.yaw)<.2)return; // mızrak duvarı önden savrulmaz, arkadan savrulur
     if(rnd()>C.p*Math.min(1.1,w.sav))return;n++;m.cpN++;u.caN--;
@@ -2408,7 +2408,7 @@ function manStep(m,i,t){const u=m.u;if(m.gone)return;const mo=mounted(u),k=u.kk|
   if(m.stun>t){tx=ty0(m.vx);tz=ty0(m.vz)}
   tx+=px;tz+=pz;const v=Math.hypot(tx,tz);if(v>mx){tx*=mx/v;tz*=mx/v}
   const yv=S.agr&&!mo&&!so&&m.stun<=t&&tx*tx+tz*tz<m.vx*m.vx+m.vz*m.vz; // yavaşlayan piyade birkaç adımda durur, kalkışı gecikmez
-  const ac=1-Math.exp(-(m.yh>0?.4:mo||so?3:m.stun>t?1.5:yv?3.6+1.2*Math.min(1.2,u.sav):7)*DT);m.vx+=(tx-m.vx)*ac;m.vz+=(tz-m.vz)*ac;if(kiyi&&SUG)suYuru(m,mo,so);if(SUR&&!air)surYuru(m,u,mo,so);else if(ENG&&!air)yuru(m,u,mo);else{m.x+=m.vx*DT;m.z+=m.vz*DT}m.sp=Math.hypot(m.vx,m.vz);
+  const ac=1-Math.exp(-(m.yh>0?.4:mo||so?3:m.stun>t?1.5:yv?3.6+1.2*Math.min(1.2,u.sav):7)*DT);m.vx+=(tx-m.vx)*ac;m.vz+=(tz-m.vz)*ac;if(kiyi&&SUG)suYuru(m,mo,so);if(SUR&&!air)surYuru(m,u,mo,so);else if(ENG&&!air)yuru(m,u,mo);else{m.x+=m.vx*DT;m.z+=m.vz*DT}m.sp=Math.hypot(m.vx,m.vz);if(u.uid==='iskelet_kefenli')m.cpH=Math.max(m.sp,(m.cpH||0)-4*DT); // safta son adımda yavaşlar: hücum hızı kısa süre hatırlanır
   if(m.sp>(cem?3.2:sf?2.2:1.3)&&!(g&&m.hit))yaw=Math.atan2(m.vx,m.vz);
   if(S.agr)cenkBody(m,u);
   m.yaw+=wrap(yaw-m.yaw)*(1-Math.exp(-7*DT));
