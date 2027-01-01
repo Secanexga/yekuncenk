@@ -10086,8 +10086,8 @@ const omAra=(a,b,w)=>tpDon(a,nrm(a.map((v,i)=>v*(1-w)+b[i]*w)));
 {const e=tpsKam;tpsKam=u=>u&&u.om?{D:5.4,H:2.45,om:1.0}:e(u)}
 {const e=oyDur;oyDur=u=>u&&u.om?'om-'+u.om.sil:e(u)}
 {const e=oyTuslar;oyTuslar=(u,izle)=>{const L=e(u,izle);if(izle||!omVar(u))return L;const mz=!u.om||u.om.sil==='mizrak';return[['W A S D',DIL_S('yürü')],['Shift',DIL_S('koş')],[DIL_S('Sol tık'),mz?DIL_S('mızrağı savur, üçüncüsü uzağa saplanır; basılı tut, art arda'):DIL_S('yumruk at, dördüncüsü ileri iten tekmedir')],[DIL_S('Sağ tık'),DIL_S('kendini koru')],[DIL_S('Boşluk'),DIL_S('geriye takla at, aranı aç')],['Z',mz?DIL_S('mızrağı sırtına al, elle dövüş'):DIL_S('mızrağını al')],...L.filter(t=>/^[TYUQNHC]$|^T Y U|^Tab$/.test(t[0])),['X',DIL_S('yakın kamera')]]}}
-// ---- TEMAS (deneme, yalnız Omfale'nin mızrağı): mızrağın ucunun değdiği yerde, değdiği yüzeye göre kısa bir iz.
-// Zırh ve kalkan kıvılcım, et koyu az kan, kemik ve taş kırıntı ile toz. Yalnız görüntüdür. window.TEMASKAPALI eski hâline döndürür.
+// ---- TEMAS (Cenk, bütün Hükümdarlar): silahın değdiği yerde, değdiği yüzeye göre kısa bir iz.
+// Zırh ve kalkan kıvılcım, et koyu az kan, kemik ve taş kırıntı ile toz. Kütük ve asa (temKut) kıvılcım yerine kıymık ve toz çıkarır. Yalnız görüntüdür. window.TEMASKAPALI eski hâline döndürür.
 const TEMS={q:[],p:[],uc:null,on:null,no:0,L:0,EN:110};
 // Hangi birliğe değince ne çıkar. Yazılmayan ettir; sayı, kalkanın ya da zırhın karşılama payıdır
 const TEMZ={vampir_kilic:.6,vampir_boykalkan:1,ejder_kilic:.8,ejder_mizrak:.8,ejder_seckin:1,deniz_seckin:1,pegasus_kilic:.9,pegasus_mizrak:.9,yigit_kilic:.5,yigit_pusatli:1,yigit_seckin:.4,bogaz_kilic:.7,bogaz_mizrak:.9,bogaz_suvari:.7,bogaz_seckin:1,derin_kilic:.9,derin_mizrak:1,derin_okcu:.5,derin_suvari:.8,derin_seckin:1};
@@ -10099,18 +10099,22 @@ function temUc(M,p,x,h,z,yw){if(!TEMS.L){const A=TPSH.dev_lider2.ag,D=new DataVi
 // Vurulan, darbenin olduğu adımda sıraya girer: ucun altındaki hemen, savuruşun ötesindekiler uç oraya varınca
 function temKuy(e){const v=e.v,m=OY.m;if(!v||!m)return;const u=v.u,b=Math.atan2(v.x-m.x,v.z-m.z),U=TEMS.uc,ua=U?Math.atan2(U.w[0]-m.x,U.w[2]-m.z):b,f=Math.min(.07,Math.abs(wrap(b-ua))*.05);if(time-(TEMS.vt||-9)>.05){TEMS.vt=time;TEMS.no=0}
   const tur=temTur(v),tas=tur==='tas';TEMS.q.push({t:time+f,v,olu:e.olu,n:TEMS.no++,tur});TEMS.q.sort((a,c)=>a.t-c.t);
-  const d=Math.hypot(v.x-m.x,v.z-m.z)||1,nx=(v.x-m.x)/d,nz=(v.z-m.z)/d,c=ozuK(u),g=height(v.x,v.z),ke=c[0]>.4;
+  temYerde(e,tas)}
+function temYerde(e,tas){const v=e.v,m=OY.m,u=v.u,d=Math.hypot(v.x-m.x,v.z-m.z)||1,nx=(v.x-m.x)/d,nz=(v.z-m.z)/d,c=ozuK(u),g=height(v.x,v.z),ke=c[0]>.4;
   if(e.olu&&!u.solo){yerLeke(v.x+nx*.4,v.z+nz*.4,rasg(.55,.95)*(u.huge?1.6:1),ke||tas?[.34,.31,.26,.45]:[c[0]*.55,c[1]*.6,c[2]*.6,.78],30);etEkle({k:'puf',x:v.x,y:g+.25,z:v.z,vx:nx*.8,vy:.3,vz:nz*.8,s:.8,c:tozRen(),a:.34,om:1.3,b:2})}
   etSay(v,e,g+(u.solo?u.vis*1.3:1.35)+.5)}
-function temAt(q){const v=q.v,m=OY.m,U=TEMS.uc;if(!m||!U)return;const u=v.u,dx=v.x-m.x,dz=v.z-m.z,d=Math.hypot(dx,dz)||1,nx=dx/d,nz=dz/d,g=height(v.x,v.z),bo=u.solo?u.vis*.5:u.huge?.55:.30;
+function temAt(q){const v=q.v,m=OY.m,U=q.yer?{w:q.yer,el:q.yer}:TEMS.uc;if(!m||!U)return;const u=v.u,dx=v.x-m.x,dz=v.z-m.z,d=Math.hypot(dx,dz)||1,nx=dx/d,nz=dz/d,g=height(v.x,v.z),bo=u.solo?u.vis*.5:u.huge?.55:.30;
   // değdiği yer: bedenin mızraktan yana yüzü; uç o bedene yetişiyorsa ucun kendisi
-  const ux=U.w[0]-m.x,uz=U.w[2]-m.z,ud=Math.hypot(ux,uz)||1,ya=Math.hypot(U.w[0]-v.x,U.w[2]-v.z)<bo+.35,r=Math.min(ud,Math.max(.6,d-bo)),ey=U.el[1]+(U.w[1]-U.el[1])*clamp(r/ud,0,1),bu=u.huge?1.5:1;
-  let x=ya?U.w[0]:m.x+nx*r,z=ya?U.w[2]:m.z+nz*r,y=clamp(ya?U.w[1]:ey,g+.95*bu,g+1.6*bu);{const a=cam.p[0]-x,b=cam.p[1]-y,c=cam.p[2]-z,l=Math.hypot(a,b,c)||1,o=.42*bu/l;x+=a*o;y+=b*o;z+=c*o} // bedenin içinde kalmasın: bakana doğru bir karış
-  const Y=TEMS.yon||[nx,0,nz],k=q.n<2?1:q.n<4?.6:.35,uz_=1-.5*clamp((Math.hypot(x-cam.p[0],z-cam.p[2])-10)/25,0,1),N=n=>Math.max(1,Math.round(n*k*uz_));
-  const ek=o=>{if(TEMS.p.length<TEMS.EN){const p={t:0,x,y,z,...o},h=p.k==='kiv'?.035:p.k==='kan'||p.k==='kir'?.04:0;if(h){p.x+=p.vx*h;p.y+=p.vy*h;p.z+=p.vz*h}TEMS.p.push(p)}},sa=(h,ya,ar,yu)=>({vx:Y[0]*h-nx*ar+rasg(-ya,ya),vy:yu+rasg(-ya*.6,ya),vz:Y[2]*h-nz*ar+rasg(-ya,ya)});
-  const tur=q.tur;if(tur==='zirh'){ek({k:'isik',s:.13*k+.04,om:.075});for(let i=0,n=N(12);i<n;i++)ek({k:'kiv',...sa(rasg(2,8),4.2,rasg(.5,2.5),rasg(.2,3)),s:rasg(.009,.017),om:rasg(.11,.26)});if(!q.olu)return}
-  if(tur==='zirh'||tur==='et'){const c=ozuK(u),z0=tur==='zirh'?.5:1;for(let i=0,n=N(10*z0);i<n;i++)ek({k:'kan',...sa(rasg(1,4.6),1.7,-rasg(0,1),rasg(.3,2.2)),s:rasg(.016,.034),c,om:rasg(.18,.38)});ek({k:'toz',vx:Y[0]*1.2,vy:.15,vz:Y[2]*1.2,s:.34*k+.06,c:[c[0]*.9,c[1]*1.2,c[2]*1.2],a:.62,om:.17});return}
-  const c=tur==='kemik'?[.66,.60,.46]:u.fac==='mahzen'?[.42,.30,.20]:[.36,.34,.31];for(let i=0,n=N(8);i<n;i++)ek({k:'kir',...sa(rasg(1,4.4),2.3,rasg(0,1.6),rasg(.6,3.2)),s:rasg(.022,.050),c:u.fac==='mahzen'&&Math.random()<.35?[.07,.36,.36]:c.map(a=>a*rasg(.75,1.1)),om:rasg(.24,.45)});
+  const ux=U.w[0]-m.x,uz=U.w[2]-m.z,ud=Math.hypot(ux,uz)||1,ya=!!q.yer||Math.hypot(U.w[0]-v.x,U.w[2]-v.z)<bo+.35,r=Math.min(ud,Math.max(.6,d-bo)),ey=U.el[1]+(U.w[1]-U.el[1])*clamp(r/ud,0,1),bu=u.huge?1.5:1;
+  let x=ya?U.w[0]:m.x+nx*r,z=ya?U.w[2]:m.z+nz*r,y=u.solo&&q.yer?U.w[1]:clamp(ya?U.w[1]:ey,g+.95*bu,g+1.6*bu);{const a=cam.p[0]-x,b=cam.p[1]-y,c=cam.p[2]-z,l=Math.hypot(a,b,c)||1,o=.42*bu/l;x+=a*o;y+=b*o;z+=c*o} // bedenin içinde kalmasın: bakana doğru bir karış
+  const Y=q.yer?q.yon||[nx,0,nz]:TEMS.yon||[nx,0,nz],k=q.n<2?1:q.n<4?.6:.35,uz_=1-.5*clamp((Math.hypot(x-cam.p[0],z-cam.p[2])-10)/25,0,1),N=n=>Math.max(1,Math.round(n*k*uz_));
+  const Ol=q.yer?clamp(Math.hypot(cam.p[0]-x,cam.p[1]-y,cam.p[2]-z)/4.2,1,2.4):1,Oh=Math.sqrt(Ol); // at ve dev kamerası uzaktır: iz ekranda aynı büyüklükte kalsın
+  const ton=(c,a,b)=>{const q=rasg(a,b);return c.map(k=>k*q)}; // bütün kanallar birlikte: renk kaymasın
+  const ek=o=>{if(TEMS.p.length<TEMS.EN){const p={t:0,x,y,z,...o},h=p.k==='kiv'?.035:p.k==='kan'||p.k==='kir'?.04:0;if(q.yer&&p.k==='kan')p.s*=.45;if(!q.yer&&p.k==='kir')p.s*=1.7;if(Ol>1){p.s*=p.k==='toz'||p.k==='isik'?Ol:Math.min(Ol,p.k==='kir'?1.7:1.15);p.uz=Oh;p.om*=Oh;if(h){p.vx*=Oh;p.vy*=Oh;p.vz*=Oh}}if(h){p.x+=p.vx*h;p.y+=p.vy*h;p.z+=p.vz*h}TEMS.p.push(p)}},sa=(h,ya,ar,yu)=>({vx:Y[0]*h-nx*ar+rasg(-ya,ya),vy:yu+rasg(-ya*.6,ya),vz:Y[2]*h-nz*ar+rasg(-ya,ya)});
+  const tur=q.tur;if(q.kut){if(tur==='zirh'||tur==='et'){for(let i=0,n=N(tur==='zirh'?12:6);i<n;i++)ek({k:'kir',...sa(rasg(1,4),2.4,rasg(0,1.5),rasg(.6,3)),s:rasg(.026,.056),c:ton([.40,.28,.16],.7,1.15),om:rasg(.22,.42)});ek({k:'toz',vx:Y[0]*.9,vy:.3,vz:Y[2]*.9,s:.36*k+.1,c:tozRen(),a:.45,om:.34});if(tur==='zirh'&&!q.olu)return}}
+  else if(tur==='zirh'){ek({k:'isik',s:.13*k+.04,om:.075});for(let i=0,n=N(12);i<n;i++)ek({k:'kiv',...sa(rasg(2,8),4.2,rasg(.5,2.5),rasg(.2,3)),s:rasg(.009,.017),om:rasg(.11,.26)});if(!q.olu)return}
+  if(tur==='zirh'||tur==='et'){const c=ozuK(u),z0=q.kut?.45:tur==='zirh'?.5:1;for(let i=0,n=N(10*z0);i<n;i++)ek({k:'kan',...sa(rasg(1,4.6),1.7,-rasg(0,1),rasg(.3,2.2)),s:rasg(.016,.034),c,om:rasg(.18,.38)});ek({k:'toz',vx:Y[0]*1.2,vy:.15,vz:Y[2]*1.2,s:.34*k+.06,c:[c[0]*.9,c[1]*1.2,c[2]*1.2],a:.62,om:.17});return}
+  const c=tur==='kemik'?q.yer?[.52,.40,.24]:[.66,.56,.40]:u.fac==='mahzen'?[.42,.30,.20]:[.36,.34,.31];for(let i=0,n=N(q.yer?12:8);i<n;i++)ek({k:'kir',...sa(rasg(1,4.4),2.3,rasg(0,1.6),rasg(.6,3.2)),s:rasg(.022,.050),c:u.fac==='mahzen'&&Math.random()<.35?[.07,.36,.36]:ton(c,.6,1.05),om:rasg(.24,.45)});
   ek({k:'toz',vx:Y[0]*.9-nx*.4,vy:.35,vz:Y[2]*.9-nz*.4,s:.26*k+.08,c:c.map(a=>a*.95),a:.42,om:.34})}
 // Başı kalın, kuyruğu sivri çizgi
 function temIz(a,b,w,c){const d=sub(b,a),v=sub(a,cam.p),n=nrm(cross(d,v)),h=Math.max(w,Math.hypot(...v)*.0008),o=n.map(k=>k*h);qq(sub(a,o),[a[0]+o[0],a[1]+o[1],a[2]+o[2]],b,b,c,0)}
@@ -10118,9 +10122,16 @@ function temIz(a,b,w,c){const d=sub(b,a),v=sub(a,cam.p),n=nrm(cross(d,v)),h=Math
 {const e=etCiz;etCiz=()=>{e();const gc=S.spec.scene==='gece'?.6:1;for(const p of TEMS.p){const f=p.t/p.om;
   if(p.k==='isik')bill(p.x,p.y,p.z,p.s*(1+f),[1.5*gc*(1-f),.85*gc*(1-f),.32*gc*(1-f),-1],1);
   else if(p.k==='toz')bill(p.x,p.y,p.z,p.s*(.6+f*1.5),[p.c[0],p.c[1],p.c[2],p.a*(1-f)*Math.min(1,.4+f*6)],lekeK(9,p.s*9.1));
-  else if(p.k==='kir'){const a=p.t*19+p.s*900,l=p.s*.9,X=Math.cos(a)*l,Q=Math.sin(a)*l;line([p.x-X,p.y-Q,p.z],[p.x+X,p.y+Q,p.z+X*.5],p.s*.55*(1-f*f*.6),[p.c[0],p.c[1],p.c[2],1])}
-  else{const k=p.k==='kiv',l=k?.034:.045,h=1-f*f;temIz([p.x,p.y,p.z],[p.x-p.vx*l,p.y-p.vy*l,p.z-p.vz*l],p.s*(k?h:1-f*.5),k?[2.6*gc*h,1.45*gc*h*h,.5*gc*h*h,-1]:[p.c[0]*.68,p.c[1]*.6,p.c[2]*.6,.95*h])}}}}
-{const e=oyOlay;oyOlay=q=>{if(q.k==='isb'&&!window.TEMASKAPALI&&OY.u&&OY.u.om&&OY.u.om.sil==='mizrak'){temKuy(q);TEMS.sus=1;try{return e(q)}finally{TEMS.sus=0}}return e(q)}}
+  else if(p.k==='kir'){const a=p.t*19+p.s*900,l=p.s*1.1,X=Math.cos(a)*l,Q=Math.sin(a)*l;temIz([p.x-X,p.y-Q,p.z],[p.x+X,p.y+Q,p.z+X*.5],p.s*.27*(1-f*f*.6),[p.c[0],p.c[1],p.c[2],1])} // ince, sivri kıymık
+  else{const k=p.k==='kiv',l=(k?.034:.045)*(p.uz||1),h=1-f*f,b=sub([p.x,p.y,p.z],cam.p),en=.09*l*Math.hypot(...cross([p.vx,p.vy,p.vz],b))/(Math.hypot(...b)||1);temIz([p.x,p.y,p.z],[p.x-p.vx*l,p.y-p.vy*l,p.z-p.vz*l],Math.min(en,p.s*(k?h:1-f*.5)),k?[2.6*gc*h,1.45*gc*h*h,.5*gc*h*h,-1]:[p.c[0]*.68,p.c[1]*.6,p.c[2]*.6,.95*h])}}}}
+// Öteki Hükümdarlar: savaş hesabının bulduğu gerçek değme yeri, eski kıvılcım çağrısından alınır (spark zarını yine atar, savaş değişmez; yalnız eski parça çizilmez)
+const temKut=u=>{const s=vsSilah(u);return s==='kutuk'||s==='asa'||u.bey===2&&/^(sis|iskelet)_lider$/.test(u.uid)},temMi=u=>!window.TEMASKAPALI&&!!u&&!(u.om&&u.om.sil==='mizrak');
+{const e=spark;spark=(x,y,z)=>{const o=S.oyn,q=o&&o.ol[o.ol.length-1],n=S.parts.length;e(x,y,z);if(!q||q.k!=='isb'||q.yer||!OY.on||!temMi(o.u)||Math.hypot(q.v.x-x,q.v.z-z)>3.5+(q.v.u.k.rad||0))return;q.yer=[x,y,z];const p=o.kil&&o.kil.p0;q.p0=p?[p[0],p[1],p.length>5?p[5]:0]:null;S.parts.length=n}}
+function temOteki(e){const u=OY.u,v=e.v,m=OY.m;if(!v||!m)return;if(time-(TEMS.vt||-9)>.05){TEMS.vt=time;TEMS.no=0}const tur=temTur(v),p=S.oyn&&S.oyn.kil&&S.oyn.kil.p0,a=e.p0;let yon=null;
+  if(a&&p){const d=[p[0]-a[0],p.length>5?p[5]-a[2]:0,p[1]-a[1]],l=Math.hypot(...d);if(l>.05)yon=d.map(k=>k/l)}
+  if(!yon){const d=Math.hypot(v.x-m.x,v.z-m.z)||1,s=TEMS.no%2?1:-1;yon=[(v.x-m.x)/d*.6-(v.z-m.z)/d*.8*s,0,(v.z-m.z)/d*.6+(v.x-m.x)/d*.8*s]}
+  temAt({v,olu:e.olu,n:TEMS.no++,tur,yer:e.yer,yon,kut:temKut(u)});temYerde(e,tur==='tas')}
+{const e=oyOlay;oyOlay=q=>{if(q.k==='isb'&&!window.TEMASKAPALI&&OY.u&&OY.u.om&&OY.u.om.sil==='mizrak'){temKuy(q);TEMS.sus=1}else if(q.k==='isb'&&q.yer&&temMi(OY.u)){temOteki(q);TEMS.sus=1}try{return e(q)}finally{TEMS.sus=0}}}
 // Eski kan ve toz yalnız burada susar; askerin sarsılması ve sesler olduğu gibi çalışır
 {const e=etVur;etVur=q=>{if(!TEMS.sus)return e(q)}}
 // ---- VURULAN ASKERİN ACI SESİ (Cenk): yalnız ses, savaş hesabına ve zar sırasına dokunmaz (Math.random kullanır).
